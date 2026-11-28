@@ -1,0 +1,180 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository. The [README](README.md) is the
+user-facing manual (full CLI options, GUI controls, policy descriptions). This file covers what a
+contributor needs before changing code.
+
+## Project
+
+`mill-yard` is a MECH559 (McGill) course project: a SimPy discrete-event simulation of a forestry
+mill yard. Trucks arrive, queue in unloading areas, and occupy bays. Loaders move wood from trucks
+to piles and infeeds, and mills consume from the infeeds. Dispatch policies decide loader
+assignments. The model is deterministic, and the example data is illustrative, not calibrated.
+Policy weights and yard layout can each be optimized separately (`mill-yard optimize`). How they
+will be coupled into one MDO problem (and whether to add subsystems such as fleet size) is still
+undecided. Stochastic inputs and backward replay are not built yet.
+
+Units are fixed everywhere: **minutes, metres, tonnes**. Speeds are m/min, and handling and
+consumption rates are t/min.
+
+## Commands
+
+The project uses uv and Python 3.12 (`.python-version`). Run commands from the repo root. On
+Windows/PowerShell, use `uv run` or activate `.venv\Scripts\Activate.ps1`.
+
+```powershell
+uv sync --all-extras --group dev          # full dev environment (Arcade GUI + OMADS/SciPy extras)
+uv run pytest                             # all tests; pytest-xdist runs them in parallel (-n auto)
+uv run pytest tests/policies/test_fifo.py # one file
+uv run pytest tests/simulation/test_engine.py -k horizon -n 0   # one test, no xdist (easier debugging)
+uv run ruff check --fix . ; uv run ruff format .                # what the pre-commit hooks run
+uv run mill-yard run configs/experiments/traffic/1area_shared__003trucks_1loader_180min.yaml --policy fifo --validate
+uv run mill-yard gui <experiment.yaml> [--backend arcade] [--human]
+uv run mill-yard optimize configs/optimization/layout/1area_multi_mill__004trucks__2piles.yaml --budget 20
+uv run python scripts/compare_traffic.py  # also compare_queues.py, compare_feature_profiles.py (print CSV)
+```
+
+- The full test suite is slow (~7 min, ~300 tests). Run the relevant test file first. A
+  "tk wasn't installed properly" message and one skipped test are expected when Tk is unavailable.
+- Ruff uses line length 100, targets py312, and enables rules `E,F,I,B,UP,SIM,C4,NPY,PT,RUF`
+  (E501 ignored). `mill_yard` is first-party for isort.
+- `--validate` turns on `model.invariants.check_invariants` at every transition. Use it when you
+  change engine or feasibility code.
+- `runs/` (saved outputs) and `docs/dev_materials/` are gitignored. `docs/course_materials/` is
+  untracked course material; don't commit it unless asked.
+
+## Architecture
+
+The execution path is `config.loader` → `YardScenario` → `YardSimulation` (SimPy) ↔
+`DispatchPolicy` → `Recorder` → `YardResult`. The UML diagram is in
+[docs/images/uml.png](docs/images/uml.png), with source in [docs/uml.dot](docs/uml.dot).
+Regenerate the image with `dot -Tpng -Gdpi=150 docs/uml.dot -o docs/images/uml.png` when classes
+change.
+
+`src/mill_yard/` packages:
+
+- `model/`: no SimPy here.
+  - `scenario.py`: immutable specs (`YardScenario`, `StopSpec`, `PileSpec`, `InfeedSpec`,
+    `LoaderSpec`, `UnloadingAreaSpec`).
+  - `state.py`: mutable `YardState` and `Assignment`.
+  - `feasibility.py`: `candidates`, `reserve`, and `validate_joint`.
+  - `timing.py`: travel and handling durations. Policies and execution both use it.
+  - `invariants.py`: conservation and capacity checks.
+  - `model/yard.py` and `policies/joint.py` are compatibility re-exports only. New code imports
+    from the dedicated modules.
+- `simulation/`:
+  - `engine.py`: `YardSimulation` and `run_yard`.
+  - `loaders.py`: job phases (travel → handling slot → pickup → travel → slot → deposit).
+  - `trucks.py`: area-specific arrivals and bay admission.
+  - `consumption.py`: analytical infeed consumption plus boundary/starvation events.
+- `policies/`: one module per policy. `factory.py` holds `POLICY_NAMES` and `create_policy`.
+  Shared helpers live in `features.py`, `bay_release.py`, and `truck_dispatch.py`.
+- `config/`: strict YAML adapters. `loader.py` composes split inputs. `policy.py` loads
+  policy/feature YAML. `optimization.py` loads problem YAML (`kind: policy_optimization` or
+  `layout_optimization`).
+- `records/`: `Recorder` (summary/events/snapshots), event schema (`SCHEMA_VERSION = 4` in
+  `events.py`), and `persistence.py`, which writes `runs/<id>/{metadata,summary}.json` and
+  `events.jsonl`.
+- `evaluations/`: `metrics.py` (pure metric functions) and `objective.py` (the normalized
+  objective shared by every optimization problem).
+- `optimization/`: see [docs/optimization.md](docs/optimization.md). Problems
+  (`policy.py`, `layout.py`) implement the `Problem` protocol in `problem.py`. Each maps a
+  bounded design vector to an `Evaluation` (objective, constraints `g <= 0`). Solvers (`omads.py`,
+  `coordinate_search.py`, `differential_evolution.py`) are selected by `solve.py` and must work
+  on any problem. `weight_space.py` holds the trainable/fixed feature weights and the stick-breaking
+  encoding.
+- `gui/`: two frontends over one shared `session.SimulationSession`. `app.py` is Tkinter (the
+  default). `arcade_*.py` is the optional OpenGL frontend, imported only for `--backend arcade`.
+  `presentation.py` and `controls.py` hold the shared display and operator-draft logic.
+- `cli.py`: argparse entry point (`mill-yard run|gui`), a thin adapter over the Python API.
+
+### Engine semantics (read before touching `simulation/`)
+
+- **Same-time coordination:** physical events call `_wake()`. That schedules one
+  `_CoordinationEvent` at SimPy priority 2, so it runs *after* all ordinary events at the same
+  timestamp. It then advances consumption, admits trucks, settles starvation, and dispatches only
+  if a dispatch was requested.
+- **Horizon:** events at the inclusive horizon are processed, but no new jobs start at or after
+  the horizon. Unfinished work stays unfinished; overtime is not simulated.
+- **Dispatch:** the policy receives `deepcopy(state)` and a `PolicyContext`. The context
+  deliberately **excludes future arrivals**, so never pass the scenario to a policy. The engine
+  calls `validate_joint` on the whole assignment set before calling `reserve` on any assignment.
+  Each job reserves source material and destination capacity up front.
+- **Human/nonblocking:** a policy can return a `DecisionRequest`. `step()` then pauses with
+  `pending_decision` set, and `submit_decision()` resumes. `run()` raises if input is needed.
+  `TerminalHumanPolicy` is the blocking variant.
+- **Single use:** `YardSimulation` instances can't be rerun. Create a new instance for each run.
+- **Wake modes:** `interval` (default `wake_interval: 5`) or `policy`. In `policy` mode the policy's
+  `wake_levels()` returns the inventory crossings to wake on.
+- **Determinism:** equal-time arrivals are ordered by truck ID, free bays by YAML order, and
+  handling slots by SimPy FIFO order. Policies must break ties deterministically. `random` is
+  seeded (default 0).
+
+### Adding or changing a policy
+
+- Policies implement the structural `DispatchPolicy` protocol in `policies/base.py` without
+  inheriting from it. They need `choose(state, context)` and `wake_levels(state, context)`. The
+  optional `metadata()` method is saved in run metadata, and the optional `get_state()` method is
+  recorded in snapshots.
+- Register a new policy in `policies/factory.py` (`POLICY_NAMES`, `create_policy`). The CLI and
+  both GUIs read the policy list from there. CLI parameter flags are policy-specific in `cli.py`.
+  Passing a policy's flags with a different policy is an error, not silently ignored. Keep that
+  behaviour.
+- `scored` (original) and `feature-scored` are separate policies; keep `scored` unchanged.
+  Feature-scored weights are ordered `truck, mill, inventory, cost, bay_release` and must sum
+  to 1. Legacy profiles in `configs/policies/legacy/` must keep reproducing their versions.
+  Details are in [docs/feature_scored_policy.md](docs/feature_scored_policy.md),
+  [docs/fifo_policy.md](docs/fifo_policy.md), and [docs/queue_policies.md](docs/queue_policies.md).
+
+### Optimization conventions
+
+- Keep subsystems as separate `Problem`s, and keep solvers problem-agnostic. A future coupled
+  MDO formulation should compose problems, not modify them.
+- Layout candidates edit `YardDesign` and go through `compose_scenario`; don't patch a
+  resolved `YardScenario`.
+- Optimize the existing `feature-scored` policy through `FeatureWeightSpace`; don't add
+  parallel policy classes.
+- OMADS and SciPy are the optional `optimization` extra. Import them only inside their solver
+  (`solve.require_method` checks availability), and guard tests with `pytest.importorskip`.
+- OMADS is pinned to 2610.0. `optimization/omads.py` works around its global side effects
+  (it reconfigures root logging with `force=True`, leaves its log file open on Windows, and
+  changes NumPy's global RNG) and its unreliable stop messages. Re-check these if you upgrade.
+- A decision-sequence (tree search) benchmark is planned but needs a redesign. Read the lessons
+  in docs/optimization.md before starting.
+
+## Configuration
+
+Scenarios are composed from three independent YAML files plus an experiment preset:
+
+- `configs/yards/` holds geometry, capacities, equipment, and mill rates.
+- `configs/truck_schedules/` holds arrivals and the default horizon.
+- `configs/initial_conditions/` holds starting stock and loader positions. These must match an
+  exact yard variant.
+- `configs/optimization/{policy,layout}/` holds optimization problems that reference the above.
+- `configs/experiments/` holds presets that reference the three files by paths **relative to the
+  experiment file**.
+
+Policy choice is deliberately not part of an experiment. Every file declares `kind` and
+`schema_version: 1`. The loader is strict: unknown keys and duplicate keys are errors.
+Follow the naming convention in [configs/README.md](configs/README.md):
+`<Narea_family>__<variant>`, with three-digit truck counts and horizons. `configs/archive/` is
+historical regression data and is excluded from comparison batches. More detail is in
+[docs/configuration.md](docs/configuration.md).
+
+## Tests
+
+Tests are organized as `tests/{config,gui,policies,simulation}/` plus `test_cli.py`. The shared
+fixtures in `tests/conftest.py` (`tiny_yard`, `multi_area_yard`) build `YardScenario` objects
+directly in Python. Build small scenarios inline the same way, not from YAML. GUI tests cover the
+session, controls, and presentation logic. The `slow` marker is registered, and markers are strict.
+
+## Docs to keep in sync
+
+When behaviour changes, update the README and the relevant file in `docs/`:
+
+- `model_assumptions.md`: the model contract.
+- `discrete_event_simulation.md`
+- the policy docs (`feature_scored_policy.md`, `fifo_policy.md`, `queue_policies.md`).
+- `configs/README.md`.
+
+If you change saved output fields, bump `SCHEMA_VERSION` in `records/events.py`.

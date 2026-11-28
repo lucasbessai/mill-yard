@@ -1,0 +1,155 @@
+"""Policy-weight and layout problems built from small in-memory yards."""
+
+from dataclasses import replace
+
+import pytest
+
+from mill_yard.evaluations.objective import evaluate_objective
+from mill_yard.model.configuration import (
+    InfeedDesign,
+    InitialConditions,
+    InitialStock,
+    LoaderDesign,
+    LoaderStart,
+    PileDesign,
+    ScheduledArrival,
+    TruckSchedule,
+    YardDesign,
+)
+from mill_yard.model.scenario import StopSpec
+from mill_yard.model.types import Point
+from mill_yard.optimization import layout as layout_module
+from mill_yard.optimization.layout import LayoutProblem, MovableAsset
+from mill_yard.optimization.policy import PolicyWeightProblem
+from mill_yard.optimization.weight_space import FeatureWeightSpace
+from mill_yard.policies.feature_scored import FeatureScoredParameters, FeatureScoredPolicy
+from mill_yard.policies.features import FeatureWeights
+from mill_yard.policies.threshold import ThresholdPolicy
+from mill_yard.simulation.engine import run_yard
+
+
+@pytest.fixture
+def components():
+    yard = YardDesign(
+        stops=(StopSpec("bay", Point(0, 0), 2),),
+        piles=(PileDesign("p1", Point(50, 0), 200), PileDesign("p2", Point(50, 40), 200)),
+        infeeds=(InfeedDesign("mill", Point(100, 0), 50, 1, 10, 30, 2),),
+        loaders=(LoaderDesign("l1", 10, 50, 5, 5),),
+    )
+    schedule = TruckSchedule(60, tuple(ScheduledArrival(t, 20, f"t{t}") for t in (0, 10, 20, 30)))
+    initial = InitialConditions(
+        piles=(InitialStock("p1", 40),),
+        infeeds=(InitialStock("mill", 20),),
+        loaders=(LoaderStart("l1", Point(0, 0)),),
+    )
+    return yard, schedule, initial
+
+
+def make_layout(components, **kwargs):
+    yard, schedule, initial = components
+    defaults = {
+        "assets": (MovableAsset("pile", "p1", (0, 150), (-50, 50)),),
+        "min_spacing": 10.0,
+    }
+    return LayoutProblem(yard, schedule, initial, **(defaults | kwargs))
+
+
+def test_weight_space_unit_coordinates_round_trip_and_cover_the_simplex():
+    space = FeatureWeightSpace()
+    weights = FeatureWeights(0.25, 0.4, 0.15, 0.2)
+    coordinates = space.to_unit_coordinates(weights)
+    assert vars(space.from_unit_coordinates(coordinates)) == pytest.approx(vars(weights))
+    assert space.from_unit_coordinates((1, 0, 0)).truck == 1
+    assert space.from_unit_coordinates((0, 0, 0)).cost == 1
+    partial = FeatureWeightSpace(fixed_weights={"bay_release": 0.2})
+    assert sum(vars(partial.from_unit_coordinates((0.5, 0.5, 0.5))).values()) == pytest.approx(1)
+    with pytest.raises(ValueError, match="fixed value"):
+        space.to_unit_coordinates(FeatureWeights(0.2, 0.35, 0.1, 0.15, 0.2))
+
+
+def test_policy_problem_scores_the_feature_scored_policy(tiny_yard, multi_area_yard):
+    problem = PolicyWeightProblem({"tiny": tiny_yard, "areas": multi_area_yard})
+    assert [v.name for v in problem.variables] == ["stick_truck", "stick_mill", "stick_inventory"]
+    x = (0.5, 0.5, 0.5)
+    evaluation = problem.evaluate(x)
+    expected = [
+        evaluate_objective(
+            run_yard(scenario, FeatureScoredPolicy(problem.policy_parameters(x)), record="summary")
+        ).total
+        for scenario in (tiny_yard, multi_area_yard)
+    ]
+    assert evaluation.objective == pytest.approx(sum(expected) / 2)
+    assert evaluation.simulations == 2
+    assert evaluation.details["weights"]["truck"] == 0.5
+    assert problem.describe(x)["weights"]["cost"] == pytest.approx(0.125)
+
+
+def test_policy_problem_rejects_incompatible_inputs(tiny_yard):
+    with pytest.raises(ValueError, match="at least one scenario"):
+        PolicyWeightProblem({})
+    legacy = FeatureScoredParameters(feature_version=2)
+    five = FeatureWeightSpace(
+        trainable_weights=("truck", "mill", "inventory", "cost", "bay_release"), fixed_weights={}
+    )
+    with pytest.raises(ValueError, match="version 2"):
+        PolicyWeightProblem({"tiny": tiny_yard}, legacy, five)
+
+
+def test_layout_moves_assets_through_the_yard_design(components):
+    problem = make_layout(components)
+    assert [v.name for v in problem.variables] == ["pile.p1.x", "pile.p1.y"]
+    assert problem.baseline == (50, 0)
+    scenario = problem.scenario((120, -20))
+    assert {p.id: p.location for p in scenario.piles}["p1"] == Point(120, -20)
+    assert {p.id: p.initial for p in scenario.piles} == {"p1": 40, "p2": 0}
+    assert scenario.horizon == 60
+
+
+def test_spacing_constraints_cover_every_located_asset_and_skip_simulation(components, monkeypatch):
+    problem = make_layout(components)
+    # p1 against bay, p2, and mill; fixed pairs are not constraints.
+    assert problem.constraint_count == 3
+    assert max(problem.constraints((95, 0))) == pytest.approx(5)
+
+    def fail(*args, **kwargs):
+        raise AssertionError("Infeasible layouts must not be simulated")
+
+    monkeypatch.setattr(layout_module, "run_yard", fail)
+    evaluation = problem.evaluate((95, 0))
+    assert not evaluation.feasible
+    assert evaluation.objective == float("inf")
+    assert evaluation.simulations == 0
+
+
+def test_layout_evaluation_matches_a_direct_run(components):
+    problem = make_layout(components, policy="threshold")
+    evaluation = problem.evaluate((80, 10))
+    result = run_yard(problem.scenario((80, 10)), ThresholdPolicy(), record="summary")
+    direct = evaluate_objective(result)
+    assert evaluation.feasible
+    assert evaluation.objective == pytest.approx(direct.total)
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"assets": ()}, "at least one"),
+        ({"assets": (MovableAsset("pile", "missing", (0, 1), (0, 1)),)}, "no pile"),
+        ({"assets": (MovableAsset("pile", "p1", (60, 70), (0, 1)),)}, "outside its bounds"),
+        ({"policy": "human"}, "automated"),
+    ],
+)
+def test_layout_rejects_invalid_selections(components, kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        make_layout(components, **kwargs)
+
+
+def test_moving_a_stop_still_runs_yard_validation(components):
+    yard, schedule, initial = components
+    problem = make_layout(
+        (yard, schedule, initial),
+        assets=(MovableAsset("stop", "bay", (-20, 20), (-20, 20)),),
+        min_spacing=0.0,
+    )
+    assert problem.constraint_count == 0
+    assert problem.yard_design((5, 5)).stops[0] == replace(yard.stops[0], location=Point(5, 5))

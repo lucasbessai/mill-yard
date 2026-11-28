@@ -2,7 +2,8 @@
 
 A Python discrete-event simulation and decision-support toolkit for forestry mill-yard
 operations. The current model compares dispatch policies under deterministic truck
-arrivals and fixed mill demand. The repository includes dispatch weight optimization.
+arrivals and fixed mill demand. Feature-scored dispatch weights and yard layouts can be
+optimized separately with OMADS, coordinate search, or differential evolution.
 
 ## Setup
 
@@ -24,7 +25,9 @@ uv sync --all-extras --group dev
 For a basic installation without development tools or optional extras, use
 `uv sync --no-dev` instead. The default desktop interface uses Tkinter from the
 selected Python installation. The optional `gui` extra installs Arcade for the
-alternative OpenGL interface (`uv sync --extra gui`).
+alternative OpenGL interface (`uv sync --extra gui`). The optional `optimization`
+extra installs OMADS and SciPy for those solvers (`uv sync --extra optimization`);
+coordinate search needs neither.
 
 Activate the environment using the command for your shell:
 
@@ -305,11 +308,14 @@ mill-yard/
 │   ├── initial_conditions/    Starting inventories and loader positions
 │   ├── experiments/           Reusable input combinations
 │   ├── policies/              Dispatch rules and feature settings
-│   └── optimization/          Trainable/fixed weight profiles
+│   └── optimization/          Weight spaces; policy/ and layout/ problem definitions
 ├── docs/                      Project and simulation documentation
 ├── scripts/
 │   ├── compare_traffic.py     Compare five policies on traffic examples
-│   └── compare_queues.py      Compare three operator policies across unloading areas
+│   ├── compare_queues.py      Compare three operator policies across unloading areas
+│   ├── compare_objectives.py  Rank automated policies by the optimization objective
+│   ├── compare_optimizers.py  Solve one problem with several methods
+│   └── sweep_policy_weights.py  One-at-a-time weight sensitivity
 ├── src/mill_yard/
 │   ├── cli.py                 Command-line entry point
 │   ├── config/                Strict YAML adapters and file selections
@@ -322,8 +328,8 @@ mill-yard/
 │   │   └── result.py          Run result data
 │   ├── policies/              Threshold, queue heuristics, random, scored, and human dispatch
 │   ├── records/               Event recording, summaries, persistence
-│   ├── evaluations/          Pure metrics, including unfinished work
-│   ├── optimization/          Dispatch weight search and trainable/fixed weight spaces
+│   ├── evaluations/           Pure metrics and the normalized objective
+│   ├── optimization/          Policy-weight and layout problems, solvers, results
 │   └── gui/                   Tkinter/Arcade frontends, shared session, map controls
 ├── tests/                     Simulation and policy behavior tests
 ├── pyproject.toml             Package, dependencies, and tool settings
@@ -458,7 +464,7 @@ queued admission wait saved by final pickups, jointly accounting for commitments
 The default config fixes its weight at zero; `feature_scored__v4_5weights.yaml` enables it.
 `legacy/feature_scored__v3_4weights.yaml` / `legacy/feature_scored__v3_5weights.yaml` reproduce version 3;
 `legacy/feature_scored__v2_4weights.yaml` reproduces version 2. Named trainable/fixed profiles in
-`configs/optimization/` can exclude the fifth variable from a future optimizer.
+`configs/optimization/` can exclude the fifth variable from the policy optimizer.
 The YAML file separates those optimization variables from fixed references,
 mixing coefficients, demand-coverage settings, and cost assumptions. Both GUI
 policy menus also offer `feature-scored`.
@@ -523,55 +529,38 @@ species, the entrance scale, and backward replay remain future work.
 See [the model contract and limits](docs/model_assumptions.md) for the current
 physical assumptions, decision semantics, and checkpoint limitations.
 
-### Compare end-of-run objectives
+## Optimization
 
-```bash
-uv run python scripts/compare_objectives.py configs/archive/legacy_single_bay_14h/experiment.yaml
-uv run python scripts/compare_objectives.py configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml --shortfall-weight 3
+Policy weights and yard layout are separate subsystems. Each is a problem over
+bounded variables that returns an objective and constraints `g <= 0`; OMADS,
+coordinate search, and differential evolution (unconstrained problems only) work
+on either. A problem YAML under `configs/optimization/policy/` or
+`configs/optimization/layout/` references existing experiments and policy files.
+OMADS and differential evolution need the `optimization` extra
+(`uv sync --extra optimization`); coordinate search does not.
+
+```powershell
+uv run mill-yard optimize configs/optimization/policy/1area_shared__015trucks_2loaders__4weights.yaml --save --plot runs/optimization/policy.png
+uv run mill-yard optimize configs/optimization/policy/1area_shared__traffic6__4weights.yaml --budget 100
+uv run mill-yard optimize configs/optimization/layout/1area_multi_mill__004trucks__2piles.yaml --layout-plot runs/optimization/layout.png
+uv run mill-yard optimize configs/optimization/layout/3areas_central__042trucks__4piles.yaml --method omads --save
 ```
 
-This script runs threshold, scored, and random (seed 42 by default) on the same
-scenario and ranks their objective scores, lowest first. It also prints raw
-outcomes and unfinished truck counts. If your editable installation cannot find
-`mill_yard`, prefix the command with `PYTHONPATH="$PWD/src"` on macOS/Linux.
+`--method`, `--budget`, and `--seed` override the file's `solver` block. Budgets
+count unique designs; a policy design with six experiments runs six simulations.
+The policy problem tunes trainable `feature-scored` weights from a weight space,
+starting at the policy file's weights. The layout problem moves selected piles,
+stops, or infeeds, starting at the yard file's coordinates, while keeping every
+moved asset `min_spacing` metres from every other located asset; layouts that
+violate spacing are not simulated. `--save` writes `optimization.json` and
+`history.csv` under `runs/optimization/`.
 
-`optimization/objective.py` defines tunable example references: 60 total truck
-waiting minutes, 5,000 metres of fleet travel, and 10 tonnes of production
-shortfall. The score is the weighted average of each outcome divided by its
-reference; weights default to equal importance. These are illustrative scales,
-not calibrated monetary costs. Scores can exceed one. CLI overrides include
-`--reference-wait`, `--reference-distance`, `--reference-shortfall`, `--wait-weight`,
-`--distance-weight`, and `--shortfall-weight`.
-
-Waiting includes unfinished trucks' wait so far. Travel includes partial journeys
-at the horizon. Shortfall is each infeed's constant consumption rate multiplied
-by its starvation minutes, summed across infeeds. No work beyond the horizon is
-estimated. Keep the references, preferences, scenario, and horizon fixed when
-comparing policies. A single random seed is an illustrative comparison, not a
-statistical evaluation. Objective preferences judge completed runs; they are
-separate from the scored policy's dispatch weights. No optimizer is run here.
-
-### Optimize dispatch weights
-
-```bash
-PYTHONPATH=src uv run python scripts/optimize_policy.py configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml --method both --output runs/optimization/medium.json --plot runs/optimization/medium.png
+```powershell
+uv run python scripts/compare_objectives.py configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml
+uv run python scripts/compare_optimizers.py configs/optimization/policy/1area_shared__015trucks_2loaders__4weights.yaml --methods omads de coordinate --budget 100 --plot runs/optimization/methods.png
+uv run python scripts/sweep_policy_weights.py configs/optimization/policy/1area_shared__015trucks_2loaders__4weights.yaml --plot runs/optimization/sweep.png
 ```
 
-OMADS poll is the default. Use `--method de` to run differential evolution,
-`--method both` to compare the methods with a cap of 200 simulations each, or
-`--full-mads` to enable the Latin hypercube search phase in OMADS. The script
-reports the best weights found, objective and operational metrics before and
-after optimization, and evaluation counts. See the
-[optimizer documentation](docs/optimizable_policy.md#optimize-dispatch-weights)
-for the Python API, settings, and output format.
-
-
-To optimize one shared policy across all six traffic scenarios, run:
-
-```bash
-PYTHONPATH=src uv run python scripts/optimize_policy.py --mode batch --method both --output runs/optimization/batch.json --plot runs/optimization/batch.png
-```
-
-Batch mode minimizes the arithmetic mean of the scenario objectives. Its default
-cap of 200 candidate policies allows up to 1,200 simulations per method across
-the six traffic scenarios.
+The objective normalizes total truck waiting, loader travel, and mill shortfall
+by illustrative references (60 minutes, 5 km, 10 tonnes) and averages them with
+preference weights. See [optimization problems, solvers, and outputs](docs/optimization.md).

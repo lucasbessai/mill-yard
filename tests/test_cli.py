@@ -353,3 +353,49 @@ def test_area_queue_policy_cli_saves_v4_membership_and_shared_settings(
     assert metadata["policy_parameters"]["queue_rule"] == policy.replace("-", "_")
     assert set(metrics["queues"]) == {"north", "south"}
     assert set(metrics["unloading_areas"]) == {"north", "south"}
+
+
+def test_optimize_command_saves_a_layout_run(tmp_path, monkeypatch, capsys):
+    config = (
+        Path(__file__).resolve().parents[1]
+        / "configs/optimization/layout/1area_multi_mill__004trucks__2piles.yaml"
+    )
+    monkeypatch.chdir(tmp_path)
+    plot = tmp_path / "layout.png"
+    assert (
+        main(
+            [
+                "optimize",
+                str(config),
+                "--budget",
+                "6",
+                "--quiet",
+                "--save",
+                "--layout-plot",
+                str(plot),
+            ]
+        )
+        == 0
+    )
+    output = capsys.readouterr().out
+    assert "Method: coordinate" in output
+    assert plot.is_file()
+    (run,) = (tmp_path / "runs" / "optimization").iterdir()
+    payload = json.loads((run / "optimization.json").read_text(encoding="utf-8"))
+    assert payload["evaluations"] <= 6
+    assert payload["problem"]["kind"] == "layout"
+    assert payload["problem_source"]["kind"] == "layout_optimization"
+    assert (
+        len((run / "history.csv").read_text(encoding="utf-8").splitlines())
+        == payload["evaluations"] + 1
+    )
+
+
+def test_optimize_command_rejects_layout_plot_for_policy_problems(capsys):
+    config = (
+        Path(__file__).resolve().parents[1]
+        / "configs/optimization/policy/1area_shared__015trucks_2loaders__4weights.yaml"
+    )
+    with pytest.raises(SystemExit):
+        main(["optimize", str(config), "--layout-plot", "x.png"])
+    assert "--layout-plot requires" in capsys.readouterr().err

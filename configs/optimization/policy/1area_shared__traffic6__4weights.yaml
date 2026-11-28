@@ -1,0 +1,17 @@
+# One shared weight vector for all six traffic cases; minimizes their mean objective.
+# Each candidate runs six simulations, so a budget of 200 is up to 1,200 runs.
+kind: policy_optimization
+schema_version: 1
+experiments:
+  - ../../experiments/traffic/1area_shared__003trucks_1loader_180min.yaml
+  - ../../experiments/traffic/1area_shared__003trucks_2loaders_180min.yaml
+  - ../../experiments/traffic/1area_shared__015trucks_1loader_180min.yaml
+  - ../../experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml
+  - ../../experiments/traffic/1area_shared__045trucks_1loader_180min.yaml
+  - ../../experiments/traffic/1area_shared__045trucks_2loaders_180min.yaml
+policy_config: ../../policies/feature_scored__v4_4weights.yaml
+weight_space: ../feature_scored__4trainable_weights.yaml
+solver:
+  method: omads
+  budget: 200
+  seed: 42

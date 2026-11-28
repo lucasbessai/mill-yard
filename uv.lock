@@ -889,9 +889,7 @@ source = { editable = "." }
 dependencies = [
     { name = "matplotlib" },
     { name = "numpy" },
-    { name = "omads" },
     { name = "pyyaml" },
-    { name = "scipy" },
     { name = "simpy" },
 ]
 
@@ -901,6 +899,7 @@ gui = [
 ]
 optimization = [
     { name = "omads" },
+    { name = "scipy" },
 ]
 
 [package.dev-dependencies]
@@ -916,13 +915,12 @@ requires-dist = [
     { name = "arcade", marker = "extra == 'gui'", specifier = ">=3.3.3,<4" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "numpy", specifier = ">=1.26" },
-    { name = "omads", specifier = "==2610.0" },
     { name = "omads", marker = "extra == 'optimization'", specifier = "==2610.0" },
     { name = "pyyaml", specifier = ">=6.0" },
-    { name = "scipy", specifier = ">=1.15" },
+    { name = "scipy", marker = "extra == 'optimization'", specifier = ">=1.15" },
     { name = "simpy", specifier = ">=4.1" },
 ]
-provides-extras = ["gui", "optimization"]
+provides-extras = ["optimization", "gui"]
 
 [package.metadata.requires-dev]
 dev = [

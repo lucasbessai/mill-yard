@@ -1,15 +1,21 @@
 """Check objective units, material accounting, and preference behavior."""
 
+from pathlib import Path
+
 import pytest
 
-from mill_yard.config.loader import DEFAULT_OBJECTIVE_PATH, load_yard_scenario
-from mill_yard.optimization.objective import ObjectiveParameters, evaluate_objective
-from mill_yard.policies.joint import ThresholdPolicy
+from mill_yard.config.loader import load_yard_scenario
+from mill_yard.evaluations.objective import ObjectiveParameters, evaluate_objective
+from mill_yard.policies.threshold import ThresholdPolicy
 from mill_yard.simulation.engine import run_yard
+
+LEGACY = (
+    Path(__file__).resolve().parents[2] / "configs/archive/legacy_single_bay_14h/experiment.yaml"
+)
 
 
 def test_shortfall_matches_requested_minus_consumed():
-    scenario = load_yard_scenario(DEFAULT_OBJECTIVE_PATH)
+    scenario = load_yard_scenario(LEGACY)
     result = run_yard(scenario, ThresholdPolicy(), record="summary")
     score = evaluate_objective(result)
     requested = sum(x.consumption_rate * result.state.time for x in scenario.infeeds)

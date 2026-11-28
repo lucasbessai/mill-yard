@@ -1,0 +1,24 @@
+# Move the four central piles of the eight-hour, three-area yard under FIFO dispatch.
+# Baseline coordinates come from the yard file. Spacing applies to every located asset.
+kind: layout_optimization
+schema_version: 1
+experiment: ../../experiments/queues/3areas_central__042trucks_waves_480min.yaml
+policy: fifo
+policy_config: ../../policies/fifo.yaml
+assets:
+  - {kind: pile, id: p1}
+  - {kind: pile, id: p2}
+  - {kind: pile, id: p3}
+  - {kind: pile, id: p4}
+bounds:
+  x: [-1000, 1000]
+  y: [-1000, 1000]
+min_spacing: 30
+# Travel is excluded so the layout trades starvation against truck waiting only.
+objective:
+  distance_weight: 0.0
+solver:
+  method: coordinate
+  budget: 100
+  coordinate:
+    poll: exhaustive

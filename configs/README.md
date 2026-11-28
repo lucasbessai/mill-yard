@@ -7,7 +7,7 @@
 | [initial_conditions/](initial_conditions/) | Starting inventories and loader positions |
 | [experiments/](experiments/) | Small presets referencing those three files |
 | [policies/](policies/) | Dispatch feature settings and weights |
-| [optimization/](optimization/) | Trainable/fixed weight profiles |
+| [optimization/](optimization/) | Trainable/fixed weight profiles; `policy/` and `layout/` problem definitions |
 | [archive/](archive/) | Retired demonstrations, kept for historical regression |
 
 Every split input declares `kind` and `schema_version: 1`. Experiment paths are
@@ -27,6 +27,8 @@ Family prefixes begin with area count so related configurations sort together.
 | Experiment | `<family>__<workload>[_fleet]_<MMM>min.yaml` | `1area_shared__015trucks_2loaders_180min.yaml` |
 | Feature-policy profile | `feature_scored__v<version>_<N>weights.yaml` | `feature_scored__v4_5weights.yaml` |
 | Optimization weight space | `feature_scored__<N>trainable_weights.yaml` | `feature_scored__4trainable_weights.yaml` |
+| Policy optimization problem | `policy/<family>__<workload>__<N>weights.yaml` | `policy/1area_shared__traffic6__4weights.yaml` |
+| Layout optimization problem | `layout/<family>__<NNN>trucks__<moved_assets>.yaml` | `layout/3areas_central__042trucks__4piles.yaml` |
 
 Truck counts and horizons use three digits for consistent sorting. Horizons are
 in minutes, not the last-arrival time. Yard counts describe the baseline design;
@@ -39,7 +41,9 @@ identify the **exact yard variant** because their loader IDs and starting positi
 must match. Names aid discovery; the actual IDs, capacities, and routing are still
 validated by composition. Filename similarity is not a compatibility guarantee.
 Optimization candidates should be built in memory rather than saved as a new YAML
-file for every evaluation.
+file for every evaluation. Problem files (`kind: policy_optimization` or
+`layout_optimization`) reference experiments, policy files, and weight spaces;
+see [optimization problems](../docs/optimization.md#problem-files).
 
 ## Active families
 

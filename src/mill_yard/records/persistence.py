@@ -25,11 +25,8 @@ def create_run_directory(directory="runs") -> Path:
     return path
 
 
-def save_run(result, directory="runs", *, run_path=None) -> Path:
-    """Write metadata and metrics, preserving an already streamed event file."""
-    now = datetime.now(UTC)
-    path = Path(run_path) if run_path is not None else create_run_directory(directory)
-    path.mkdir(parents=True, exist_ok=True)
+def source_revision() -> tuple[str | None, bool | None]:
+    """Return the source checkout's Git revision and dirty flag, if available."""
     source_root = Path(__file__).resolve().parents[3]
     try:
         revision = subprocess.run(
@@ -49,8 +46,16 @@ def save_run(result, directory="runs", *, run_path=None) -> Path:
             ).stdout.strip()
         )
     except (OSError, subprocess.SubprocessError):
-        revision = None
-        dirty = None
+        return None, None
+    return revision, dirty
+
+
+def save_run(result, directory="runs", *, run_path=None) -> Path:
+    """Write metadata and metrics, preserving an already streamed event file."""
+    now = datetime.now(UTC)
+    path = Path(run_path) if run_path is not None else create_run_directory(directory)
+    path.mkdir(parents=True, exist_ok=True)
+    revision, dirty = source_revision()
     scenario_data = asdict(result.scenario)
     sources = scenario_data.pop("configuration_sources", [])
     metadata = {

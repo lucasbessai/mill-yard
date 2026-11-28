@@ -42,6 +42,23 @@ def load_fifo_policy_parameters(path):
         raise ValueError(f"Invalid FIFO policy config: {exc}") from exc
 
 
+def load_policy_parameters(name, path=None):
+    """Return runtime parameters for a built-in policy name and optional YAML file.
+
+    Policies without a configuration file return None, which create_policy treats
+    as its defaults.
+    """
+    from mill_yard.policies.factory import OPERATOR_POLICY_NAMES
+
+    if name == "feature-scored":
+        return load_feature_policy_parameters(path) if path else FeatureScoredParameters()
+    if name in OPERATOR_POLICY_NAMES:
+        return load_fifo_policy_parameters(path) if path else FifoParameters()
+    if path is not None:
+        raise ValueError(f"Policy {name} does not take a configuration file")
+    return None
+
+
 def load_feature_weight_space(path):
     """Load an optimization search space separately from runtime policy settings."""
     try:

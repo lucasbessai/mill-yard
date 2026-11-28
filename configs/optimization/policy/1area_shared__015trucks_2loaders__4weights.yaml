@@ -1,0 +1,20 @@
+# Tune four feature-scored weights on one traffic case; bay release stays fixed at zero.
+# The baseline is the weight vector in policy_config. Units: minutes, metres, tonnes.
+kind: policy_optimization
+schema_version: 1
+experiments:
+  - ../../experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml
+policy_config: ../../policies/feature_scored__v4_4weights.yaml
+weight_space: ../feature_scored__4trainable_weights.yaml
+# Illustrative references: one reference unit of each outcome counts equally.
+objective:
+  reference_wait: 60.0
+  reference_distance: 5000.0
+  reference_shortfall: 10.0
+  wait_weight: 1.0
+  distance_weight: 1.0
+  shortfall_weight: 1.0
+solver:
+  method: omads
+  budget: 200
+  seed: 42
