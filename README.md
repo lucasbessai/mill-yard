@@ -344,16 +344,24 @@ Independent `YardDesign`, `TruckSchedule`, and `InitialConditions` inputs compos
 into a `YardScenario`. The multi-location model builds a `YardState` and
 passes that state to a dispatch policy. The simulation checks the returned
 assignments for feasibility, runs their phases using SimPy, and records the result.
-The diagram groups the main classes by their package directory and shows their
-relationships in this execution path, and how the optimization subsystems reach it:
-problems turn design vectors into `PolicyRun` jobs, which a `RunPool` executes
-through the same simulation.
+The diagrams group the main classes by their package directory. The first shows
+the simulation's execution path:
 
-![UML class diagram of the multi-location yard simulation](docs/images/uml.png)
+![UML class diagram of the multi-location yard simulation](docs/images/uml_simulation.png)
 
-The [DOT source](docs/uml.dot) can be rendered with Graphviz:
+The second shows how the optimization subsystems reach it: problems turn design
+vectors into `PolicyRun` jobs, which a `RunPool` executes through the same
+simulation. Grey nodes are simulation classes from the first diagram.
+
+![UML class diagram of the optimization subsystems](docs/images/uml_optimization.png)
+
+A [combined diagram](docs/images/uml.png) of both remains as a reference. Render
+the DOT sources ([simulation](docs/uml_simulation.dot),
+[optimization](docs/uml_optimization.dot), [combined](docs/uml.dot)) with Graphviz:
 
 ```powershell
+dot -Tpng -Gdpi=150 docs/uml_simulation.dot -o docs/images/uml_simulation.png
+dot -Tpng -Gdpi=150 docs/uml_optimization.dot -o docs/images/uml_optimization.png
 dot -Tpng -Gdpi=150 docs/uml.dot -o docs/images/uml.png
 ```
 

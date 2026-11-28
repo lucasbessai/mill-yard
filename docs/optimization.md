@@ -35,6 +35,11 @@ contract, so every solver works on every problem.
 Problems depend on the model and the simulation. They never depend on a solver or
 on YAML.
 
+![UML class diagram of the optimization subsystems](images/uml_optimization.png)
+
+Grey nodes are simulation classes (see the README's simulation diagram). The DOT
+source is [uml_optimization.dot](uml_optimization.dot).
+
 ## Objective
 
 `evaluate_objective(result, ObjectiveParameters())` scores a run at its horizon.

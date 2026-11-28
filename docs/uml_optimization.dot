@@ -1,0 +1,84 @@
+// Optimization subsystems and how they reach the simulation. Grey nodes belong to
+// uml_simulation.dot; uml.dot is the combined reference. Render with:
+// dot -Tpng -Gdpi=150 docs/uml_optimization.dot -o docs/images/uml_optimization.png
+digraph MillYardOptimization {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, nodesep=0.35, ranksep=0.55,
+         splines=polyline, fontname="Arial", fontsize=12, compound=true];
+  node [shape=record, fontname="Arial", fontsize=11, color="#334155",
+        penwidth=1.1, style="filled", fillcolor="#f8fafc", margin="0.10,0.06"];
+  edge [fontname="Arial", fontsize=9, color="#64748b", arrowsize=0.7];
+
+  subgraph cluster_config {
+    label="mill_yard.config"; color="#8bbbd2"; style="rounded,filled"; fillcolor="#f2f9fc";
+    OptimizationConfig [label="{OptimizationConfig|problem, solver settings, source\lload_optimization_config()\l}", fillcolor="#e0f2fe"];
+    PolicyLoaders [label="{config.policy|load_policy_parameters()\lload_feature_weight_space()\l}"];
+    ScenarioFiles [label="{ScenarioFiles|experiment → yard, schedule,\linitial conditions\l}", fillcolor="#eef2f6", color="#94a3b8"];
+    OptimizationConfig -> ScenarioFiles [style=dashed, label="experiments"];
+    OptimizationConfig -> PolicyLoaders [style=dashed, label="policy_config,\nweight_space"];
+  }
+
+  subgraph cluster_optimization {
+    label="mill_yard.optimization"; color="#b0a2cb"; style="rounded,filled"; fillcolor="#f8f5fc";
+    Solvers [label="{solve(problem, settings) → SolverResult|omads · coordinate_search\ldifferential_evolution\l}", fillcolor="#ede9fe"];
+    SolverSettings [label="{SolverSettings|method, budget, seed, workers\lOmadsSettings / CoordinateSettings\lDifferentialEvolutionSettings\l}"];
+    SolverResult [label="{SolverResult|baseline / best design\lhistory, termination reason\l}"];
+    CachedProblem [label="{CachedProblem|cache, budget, incumbent, history\levaluate_many(xs)\lblackbox(x) → [f, [g]]\l}", fillcolor="#ede9fe"];
+    Problem [label="{«protocol»\nProblem|variables, constraint_count\l+ jobs(x) / reduce(x, outcomes)\l+ evaluate(x) / describe(x)\l}", fillcolor="#ede9fe"];
+    DesignVariable [label="{DesignVariable|name, lower, upper, baseline\l}"];
+    Evaluation [label="{Evaluation|objective, constraints g ≤ 0\ldetails, rank\l}"];
+    PolicyParameterProblem [label="{PolicyParameterProblem|scenarios, policy, parameters\lspace, seeds, objective\l}"];
+    LayoutProblem [label="{LayoutProblem|yard, schedule, initial\lassets, min_spacing, seeds\lyard_design(x) / scenario(x)\l}"];
+    MovableAsset [label="{MovableAsset|pile / stop / infeed\lx and y bounds\l}"];
+    ParameterSpace [label="{«protocol»\nParameterSpace|variables(base)\ldecode(x, base)\l}", fillcolor="#ede9fe"];
+    FeatureWeightSpace [label="{FeatureWeightSpace|trainable / fixed weights\lstick-breaking unit coordinates\l}"];
+    FieldSpace [label="{FieldSpace|bounded numeric fields\l(dotted names for nested)\l}"];
+    Results [label="{results / plots|optimization.json, history.csv\lconvergence and layout figures\l}"];
+    { rank=same; PolicyParameterProblem; LayoutProblem; }
+    Solvers -> SolverSettings;
+    Solvers -> CachedProblem [label="evaluates through"];
+    Solvers -> SolverResult [style=dashed, label="returns"];
+    SolverResult -> Results [style=dashed];
+    CachedProblem -> Problem;
+    Problem -> {DesignVariable Evaluation} [style=dashed];
+    {PolicyParameterProblem LayoutProblem} -> Problem [arrowhead=empty, style=dashed];
+    PolicyParameterProblem -> ParameterSpace;
+    {FeatureWeightSpace FieldSpace} -> ParameterSpace [arrowhead=empty, style=dashed];
+    LayoutProblem -> MovableAsset [arrowtail=diamond, dir=back];
+  }
+
+  subgraph cluster_evaluations {
+    label="mill_yard.evaluations"; color="#d2b269"; style="rounded,filled"; fillcolor="#fffbeb";
+    RunPool [label="{RunPool|workers: serial or processes\lmap(runs) in submission order\l}", fillcolor="#fef3c7"];
+    PolicyRun [label="{PolicyRun|scenario, policy, parameters, seed\lobjective\l__call__() → RunOutcome\l}", fillcolor="#fef3c7"];
+    RunOutcome [label="{RunOutcome|score, metrics\lunfinished trucks, seconds\l}"];
+    ObjectiveParameters [label="{ObjectiveParameters|references: wait, distance, shortfall\lpreference weights\levaluate_objective() → ObjectiveScore\l}"];
+    RunPool -> PolicyRun [label="executes"];
+    PolicyRun -> RunOutcome [style=dashed, label="returns"];
+    PolicyRun -> ObjectiveParameters;
+  }
+
+  subgraph cluster_boundary {
+    label="from the simulation (uml_simulation.dot)"; color="#94a3b8"; style="rounded,dashed,filled"; fillcolor="#f8fafc";
+    node [fillcolor="#eef2f6", color="#94a3b8", fontcolor="#475569"];
+    PolicySpec [label="{PolicySpec|POLICIES registry\lcreate_policy()\l}"];
+    PolicyParameters [label="{policy parameters|FeatureScoredParameters\lFifoParameters / ScoredParameters\l}"];
+    FeatureWeights [label="{FeatureWeights|truck, mill, inventory, cost\lbay_release; sum = 1\l}"];
+    YardInputs [label="{YardDesign · TruckSchedule\lInitialConditions|compose_scenario() → YardScenario\l}"];
+    YardSimulation [label="{run_yard / YardSimulation|→ YardResult\l}"];
+    PolicyParameters -> FeatureWeights [arrowtail=diamond, dir=back];
+  }
+
+  OptimizationConfig -> {PolicyParameterProblem LayoutProblem SolverSettings} [style=dashed, label="builds"];
+  ScenarioFiles -> YardInputs [style=dashed, label="loads"];
+  PolicyLoaders -> PolicyParameters [style=dashed, label="loads"];
+  PolicyLoaders -> PolicySpec [style=dashed];
+  CachedProblem -> RunPool [label="runs jobs"];
+  {PolicyParameterProblem LayoutProblem} -> PolicyRun [style=dashed, label="jobs(x)"];
+  {PolicyParameterProblem LayoutProblem} -> ObjectiveParameters [style=dashed];
+  PolicyParameterProblem -> PolicyParameters [label="baseline"];
+  FeatureWeightSpace -> FeatureWeights [style=dashed, label="builds"];
+  FieldSpace -> PolicyParameters [style=dashed, label="decodes"];
+  LayoutProblem -> YardInputs [label="moves assets,\ncomposes"];
+  PolicyRun -> PolicySpec [label="create_policy"];
+  PolicyRun -> YardSimulation [label="run_yard"];
+}

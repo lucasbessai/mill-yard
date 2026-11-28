@@ -46,10 +46,11 @@ uv run python scripts/compare_traffic.py  # also compare_queues.py, compare_feat
 ## Architecture
 
 The execution path is `config.loader` → `YardScenario` → `YardSimulation` (SimPy) ↔
-`DispatchPolicy` → `Recorder` → `YardResult`. The UML diagram is in
-[docs/images/uml.png](docs/images/uml.png), with source in [docs/uml.dot](docs/uml.dot).
-Regenerate the image with `dot -Tpng -Gdpi=150 docs/uml.dot -o docs/images/uml.png` when classes
-change.
+`DispatchPolicy` → `Recorder` → `YardResult`. UML diagrams live in `docs/`:
+`uml_simulation.dot` (simulation), `uml_optimization.dot` (optimization), and `uml.dot`
+(combined reference), each rendered to `docs/images/<name>.png`. When classes change, update
+the affected focused diagram and the combined one, then re-render with
+`dot -Tpng -Gdpi=150 docs/<name>.dot -o docs/images/<name>.png` (Graphviz).
 
 `src/mill_yard/` packages:
 
