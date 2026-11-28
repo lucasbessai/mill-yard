@@ -5,9 +5,8 @@ from dataclasses import asdict
 from pathlib import Path
 
 from mill_yard.config.loader import load_yard_scenario
-from mill_yard.evaluations.objective import ObjectiveParameters, evaluate_objective
-from mill_yard.policies.factory import create_policy
-from mill_yard.simulation.engine import run_yard
+from mill_yard.evaluations.objective import ObjectiveParameters
+from mill_yard.evaluations.runs import PolicyRun, run_all
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml"
@@ -18,6 +17,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario", nargs="?", type=Path, default=DEFAULT)
     parser.add_argument("--seed", type=int, default=42, help="Random-policy seed")
+    parser.add_argument("--workers", type=int, default=1, help="Processes (0 = one per CPU)")
     for name, default in asdict(ObjectiveParameters()).items():
         parser.add_argument("--" + name.replace("_", "-"), type=float, default=default)
     args = parser.parse_args()
@@ -27,10 +27,11 @@ def main() -> None:
     scenario = load_yard_scenario(args.scenario)
     print(f"Horizon: {scenario.horizon:g} minutes; random seed: {args.seed}")
     print(f"Objective parameters: {asdict(parameters)}")
-    rows = []
-    for name in POLICIES:
-        result = run_yard(scenario, create_policy(name, seed=args.seed), record="summary")
-        rows.append((name, evaluate_objective(result, parameters), len(result.state.trucks)))
+    runs = [PolicyRun(scenario, name, seed=args.seed, objective=parameters) for name in POLICIES]
+    rows = [
+        (name, outcome.score, outcome.unfinished_trucks)
+        for name, outcome in zip(POLICIES, run_all(runs, args.workers), strict=True)
+    ]
     print("policy,objective,wait_minutes,travel_metres,shortfall_tonnes,unfinished_trucks")
     for name, score, unfinished in sorted(rows, key=lambda row: row[1].total):
         print(

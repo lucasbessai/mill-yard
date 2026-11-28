@@ -7,8 +7,9 @@ from mill_yard.optimization.solve import SolverOutcome
 def run(cached, settings, log) -> SolverOutcome:
     """Poll +/- one step per coordinate from the incumbent; halve steps on failure.
 
-    Exhaustive polling evaluates every in-bounds move before accepting the best
-    one; it stops rather than start a poll the budget cannot finish. Opportunistic
+    Exhaustive polling evaluates every in-bounds move (as one parallel batch)
+    before accepting the best one; it stops rather than start a poll the budget
+    cannot finish. Opportunistic
     polling accepts each improvement immediately. Moves outside the bounds are
     skipped. Ranking puts feasibility before objective (see Evaluation.rank).
     """
@@ -36,8 +37,7 @@ def run(cached, settings, log) -> SolverOutcome:
                     return SolverOutcome(
                         "evaluation_budget", "Budget cannot complete the next poll.", iterations
                     )
-                for candidate in poll:
-                    cached(candidate)
+                cached.evaluate_many(poll)  # One batch, so a pool can run it in parallel.
                 if cached.best_x != x:
                     x, improved = cached.best_x, True
             else:

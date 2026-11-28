@@ -21,11 +21,16 @@ def main():
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=["omads", "de"])
     parser.add_argument("--budget", type=int, help="Override the problem's budget")
     parser.add_argument("--seed", type=int, help="Override the problem's seed")
+    parser.add_argument("--workers", type=int, help="Simulation processes (0 = one per CPU)")
     parser.add_argument("--plot", type=Path, help="Save overlaid convergence histories")
     parser.add_argument("--save", action="store_true", help="Save each run under runs/")
     args = parser.parse_args()
     config = load_optimization_config(args.config)
-    overrides = {k: v for k, v in (("budget", args.budget), ("seed", args.seed)) if v is not None}
+    overrides = {
+        k: v
+        for k, v in (("budget", args.budget), ("seed", args.seed), ("workers", args.workers))
+        if v is not None
+    }
     results = {}
     print(
         "method,baseline_objective,best_objective,improvement_percent,evaluations,"

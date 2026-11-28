@@ -284,7 +284,7 @@ The command-line interface is an adapter between terminal commands and package f
 mill-yard = "mill_yard.cli:main"
 ```
 
-then installation creates a `mill-yard` command that calls `main()` in `src/mill_yard/cli.py` [2]. The CLI can eventually provide commands such as running a simulation, evaluating a policy, optimizing policy parameters, printing a resolved configuration, or opening a replay in the GUI.
+then installation creates a `mill-yard` command that calls `main()` in `src/mill_yard/cli.py` [2]. (The project has since grown `cli.py` into a `cli/` package, with one module per command and `main()` in `cli/__init__.py`; the entry point is unchanged.) The CLI can eventually provide commands such as running a simulation, evaluating a policy, optimizing policy parameters, printing a resolved configuration, or opening a replay in the GUI.
 
 Keep the CLI focused on parsing arguments and coordinating calls. The simulation rules belong in the engine/model; optimization algorithms belong in `optimization/`. This allows the GUI and command-line tools to use the same underlying functionality.
 

@@ -1,6 +1,5 @@
-"""Command-line entry point for running a yard scenario."""
+"""The run and gui commands: select inputs and a policy, then simulate or open a window."""
 
-import argparse
 from dataclasses import fields, replace
 from math import isfinite
 
@@ -16,25 +15,8 @@ from mill_yard.records.persistence import create_run_directory, save_run
 from mill_yard.simulation.engine import run_yard
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Parse arguments and print a compact run summary."""
-    parser = argparse.ArgumentParser(prog="mill-yard", description=__doc__)
-    commands = parser.add_subparsers(dest="command", required=True)
-    run = commands.add_parser("run", help="Run a YAML scenario, optionally with terminal input")
-    gui = commands.add_parser("gui", help="Watch or operate a yard in a desktop window")
-    optimize = commands.add_parser(
-        "optimize", help="Optimize policy weights or a yard layout from a problem YAML"
-    )
-    optimize.add_argument("config", help="Policy or layout optimization problem YAML")
-    optimize.add_argument(
-        "--method", choices=("omads", "coordinate", "de"), help="Override the solver method"
-    )
-    optimize.add_argument("--budget", type=int, help="Override the unique-evaluation budget")
-    optimize.add_argument("--seed", type=int, help="Override the solver seed")
-    optimize.add_argument("--save", action="store_true", help="Save results under runs/")
-    optimize.add_argument("--plot", metavar="PATH", help="Save a convergence plot")
-    optimize.add_argument("--layout-plot", metavar="PATH", help="Save the layout search path")
-    optimize.add_argument("--quiet", action="store_true", help="Suppress progress messages")
+def add_arguments(run, gui):
+    """Add the shared scenario, policy, and recording options to run and gui."""
     for command in (run, gui):
         command.add_argument(
             "scenario", nargs="?", help="Experiment preset or legacy combined scenario"
@@ -103,9 +85,10 @@ def main(argv: list[str] | None = None) -> int:
         default=5.0,
         help="Playback speed in simulation minutes per real second",
     )
-    args = parser.parse_args(argv)
-    if args.command == "optimize":
-        return _optimize(args, parser)
+
+
+def execute(args, parser) -> int:
+    """Resolve policy parameters, then run the scenario or launch the desktop viewer."""
     components = (args.yard, args.truck_schedule, args.initial_conditions)
     if args.scenario is not None and any(x is not None for x in components):
         parser.error("Choose an experiment path or --yard/--truck-schedule/--initial-conditions")
@@ -246,73 +229,3 @@ def main(argv: list[str] | None = None) -> int:
     if args.save:
         print(f"Saved run: {save_run(result, run_path=path)}")
     return 0
-
-
-def _rounded(value, digits=6):
-    """Round floats in nested design descriptions for terminal output."""
-    if isinstance(value, float):
-        return float(f"{value:.{digits}g}")
-    if isinstance(value, dict):
-        return {k: _rounded(v, digits) for k, v in value.items()}
-    return value
-
-
-def _optimize(args, parser) -> int:
-    """Run one optimization problem and print the baseline and best designs."""
-    from mill_yard.config.optimization import load_optimization_config
-    from mill_yard.optimization.solve import solve
-
-    try:
-        config = load_optimization_config(args.config)
-        overrides = {
-            key: value
-            for key, value in (
-                ("method", args.method),
-                ("budget", args.budget),
-                ("seed", args.seed),
-            )
-            if value is not None
-        }
-        settings = replace(config.solver, **overrides)
-    except (OSError, ValueError) as exc:
-        parser.error(str(exc))
-    problem = config.problem
-    if args.layout_plot and problem.kind != "layout":
-        parser.error("--layout-plot requires a layout optimization problem")
-    try:
-        result = solve(problem, settings, log=None if args.quiet else print)
-    except (ImportError, ValueError) as exc:
-        parser.error(str(exc))
-    improvement = result.improvement_percent
-    print(f"Method: {result.method}; stopped by {result.termination_reason}: {result.message}")
-    print(
-        f"Evaluations: {result.evaluations} unique, {result.simulations} simulations, "
-        f"{result.runtime_seconds:.1f} s"
-    )
-    for label, x, evaluation in (
-        ("Baseline", result.baseline_x, result.baseline),
-        ("Best", result.best_x, result.best),
-    ):
-        print(
-            f"{label}: objective {evaluation.objective:.6g}, violation {evaluation.violation:.3g}; "
-            f"{_rounded(problem.describe(x))}"
-        )
-    if improvement is not None:
-        print(f"Improvement: {improvement:.2f}%")
-    if args.plot:
-        from mill_yard.optimization.plots import plot_convergence
-
-        print(f"Convergence plot: {plot_convergence({result.method: result}, args.plot)}")
-    if args.layout_plot:
-        from mill_yard.optimization.plots import plot_layout
-
-        print(f"Layout plot: {plot_layout(problem, result, args.layout_plot)}")
-    if args.save:
-        from mill_yard.optimization.results import save_optimization
-
-        print(f"Saved optimization: {save_optimization(problem, result, source=config.source)}")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

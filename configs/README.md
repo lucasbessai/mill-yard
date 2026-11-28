@@ -10,7 +10,9 @@
 | [optimization/](optimization/) | Trainable/fixed weight profiles; `policy/` and `layout/` problem definitions |
 | [archive/](archive/) | Retired demonstrations, kept for historical regression |
 
-Every split input declares `kind` and `schema_version: 1`. Experiment paths are
+Every split input, policy file, weight space, and optimization problem declares
+`kind` and `schema_version: 1` (policy files use `feature_scored_policy`,
+`fifo_policy`, or `scored_policy`; weight spaces use `feature_weight_space`). Experiment paths are
 relative to the experiment file, not the working directory. Policy selection
 remains a separate CLI/GUI choice so a preset can be compared across policies.
 
@@ -27,7 +29,7 @@ Family prefixes begin with area count so related configurations sort together.
 | Experiment | `<family>__<workload>[_fleet]_<MMM>min.yaml` | `1area_shared__015trucks_2loaders_180min.yaml` |
 | Feature-policy profile | `feature_scored__v<version>_<N>weights.yaml` | `feature_scored__v4_5weights.yaml` |
 | Optimization weight space | `feature_scored__<N>trainable_weights.yaml` | `feature_scored__4trainable_weights.yaml` |
-| Policy optimization problem | `policy/<family>__<workload>__<N>weights.yaml` | `policy/1area_shared__traffic6__4weights.yaml` |
+| Policy optimization problem | `policy/<family>__<workload>__<variables>.yaml` | `policy/1area_shared__traffic6__4weights.yaml` |
 | Layout optimization problem | `layout/<family>__<NNN>trucks__<moved_assets>.yaml` | `layout/3areas_central__042trucks__4piles.yaml` |
 
 Truck counts and horizons use three digits for consistent sorting. Horizons are

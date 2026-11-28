@@ -9,7 +9,7 @@ from mill_yard.optimization.solve import SolverOutcome
 
 
 def run(cached, settings, log) -> SolverOutcome:
-    """Serial DE seeded with the baseline plus a Latin hypercube population.
+    """DE seeded with the baseline plus a Latin hypercube population.
 
     DE has no native treatment of black-box constraints here, so constrained
     problems are rejected rather than silently penalized.
@@ -26,9 +26,17 @@ def run(cached, settings, log) -> SolverOutcome:
     population = np.vstack((np.asarray(start_u), samples))
     generations = []
 
-    def objective(u):
+    def design(u):
         u = tuple(float(value) for value in u)
-        return cached(start_x if u == start_u else from_unit(variables, u)).objective
+        return start_x if u == start_u else from_unit(variables, u)
+
+    def objective(u):
+        return cached(design(u)).objective
+
+    def evaluate_population(func, population):
+        # SciPy calls this instead of map(func, population): evaluating the whole
+        # population as one batch lets the run pool parallelize it.
+        return [e.objective for e in cached.evaluate_many([design(u) for u in population])]
 
     def record(intermediate_result):
         generations.append(int(intermediate_result.nit))
@@ -49,7 +57,10 @@ def run(cached, settings, log) -> SolverOutcome:
             atol=options.atol,
             polish=False,
             callback=record,
-            workers=1,
+            # Deferred updating evaluates each generation as a batch; it is used
+            # for any worker count so results never depend on parallelism.
+            updating="deferred",
+            workers=evaluate_population,
         )
     except BudgetExhausted:
         return SolverOutcome(

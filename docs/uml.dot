@@ -1,4 +1,4 @@
-// Main classes in the multi-location simulation. Render with:
+// Main classes in the multi-location simulation and the optimization subsystems. Render with:
 // dot -Tpng -Gdpi=150 docs/uml.dot -o docs/images/uml.png
 digraph MillYard {
   graph [rankdir=TB, bgcolor="white", pad=0.18, nodesep=0.28, ranksep=0.45,
@@ -46,6 +46,10 @@ digraph MillYard {
     label="mill_yard.config"; color="#8bbbd2"; style="rounded,filled"; fillcolor="#f2f9fc";
     ScenarioFiles [label="{ScenarioFiles|yard, truck_schedule, initial_conditions\loptional experiment / overrides\lload()\l}"];
     ScenarioFiles -> {YardDesign TruckSchedule InitialConditions} [style=dashed, label="loads YAML"];
+    OptimizationConfig [label="{OptimizationConfig|problem, solver settings, source\lload_optimization_config()\l}"];
+    PolicyLoaders [label="{config.policy|PARAMETER_LOADERS by parameter type\lstrict kind / schema_version\l}"];
+    OptimizationConfig -> ScenarioFiles [style=dashed, label="experiments"];
+    OptimizationConfig -> PolicyLoaders [style=dashed];
   }
 
   subgraph cluster_dispatch {
@@ -69,6 +73,8 @@ digraph MillYard {
     DispatchFeatures [label="{DispatchFeatures|truck, mill, inventory, cost\lbay_release; each in [0, 1]\l}"];
     BayReleaseForecast [label="{BayReleaseForecast|marginal queued admission wait\llast pickup; committed baseline\l}"];
     PolicyContext [label="{PolicyContext|equipment, horizon\l(no future arrivals)\l}"];
+    PolicySpec [label="{PolicySpec|POLICIES registry: name, build()\lparameters_type, operator, automated\lcreate_policy()\l}", fillcolor="#dcfce7"];
+    PolicySpec -> DispatchPolicy [style=dashed, label="builds"];
     HumanControlledPolicy [label="{HumanControlledPolicy}"];
     TerminalHumanPolicy [label="{TerminalHumanPolicy}"];
     DecisionRequest [label="{DecisionRequest|state, context\l}"];
@@ -112,11 +118,50 @@ digraph MillYard {
     EventRecord [label="{EventRecord|sequence, time, event\ldetails, state\l}"];
     Recorder -> EventRecord [style=dashed];
   }
+  subgraph cluster_evaluations {
+    label="mill_yard.evaluations"; color="#d2b269"; style="rounded,filled"; fillcolor="#fffbeb";
+    ObjectiveParameters [label="{ObjectiveParameters|references: wait, distance, shortfall\lpreference weights\levaluate_objective() → ObjectiveScore\l}"];
+    PolicyRun [label="{PolicyRun|scenario, policy, parameters, seed\l__call__() → RunOutcome\l}", fillcolor="#fef3c7"];
+    RunOutcome [label="{RunOutcome|score, metrics, unfinished, seconds\l}"];
+    RunPool [label="{RunPool|workers (serial or processes)\lmap(runs) in submission order\l}"];
+    RunPool -> PolicyRun [label="executes"];
+    PolicyRun -> RunOutcome [style=dashed, label="returns"];
+    PolicyRun -> ObjectiveParameters;
+  }
   subgraph cluster_optimization {
     label="mill_yard.optimization"; color="#b0a2cb"; style="rounded,filled"; fillcolor="#f8f5fc";
-    FeatureWeightSpace [label="{FeatureWeightSpace|trainable / fixed named weights\lbuild_weights() / from_vector()\l}"];
-    FeatureWeightSpace -> FeatureWeights [style=dashed, label="builds"];
+    Problem [label="{«protocol»\nProblem|variables, constraint_count\l+ jobs(x) / reduce(x, outcomes)\l+ evaluate(x) → Evaluation\l}", fillcolor="#ede9fe"];
+    DesignVariable [label="{DesignVariable|name, lower, upper, baseline\l}"];
+    Evaluation [label="{Evaluation|objective, constraints g ≤ 0\ldetails, rank\l}"];
+    PolicyParameterProblem [label="{PolicyParameterProblem|scenarios, policy, parameters\lspace, seeds, objective\l}"];
+    LayoutProblem [label="{LayoutProblem|yard, schedule, initial\lassets, min_spacing, seeds\l}"];
+    MovableAsset [label="{MovableAsset|pile / stop / infeed, bounds\l}"];
+    ParameterSpace [label="{«protocol»\nParameterSpace|variables(base) / decode(x, base)\l}", fillcolor="#ede9fe"];
+    FeatureWeightSpace [label="{FeatureWeightSpace|trainable / fixed named weights\lstick-breaking unit coordinates\l}"];
+    FieldSpace [label="{FieldSpace|bounded numeric fields\l(dotted names for nested)\l}"];
+    CachedProblem [label="{CachedProblem|cache, budget, incumbent, history\levaluate_many(xs)\l}"];
+    SolverSettings [label="{SolverSettings|method, budget, seed, workers\lomads / coordinate / de options\l}"];
+    Solvers [label="{solve() → SolverResult|omads · coordinate_search\ldifferential_evolution\l}", fillcolor="#ede9fe"];
+    {PolicyParameterProblem LayoutProblem} -> Problem [arrowhead=empty, style=dashed];
+    Problem -> {DesignVariable Evaluation} [style=dashed];
+    PolicyParameterProblem -> ParameterSpace;
+    {FeatureWeightSpace FieldSpace} -> ParameterSpace [arrowhead=empty, style=dashed];
+    LayoutProblem -> MovableAsset [arrowtail=diamond, dir=back];
+    Solvers -> SolverSettings;
+    Solvers -> CachedProblem [label="evaluates through"];
+    CachedProblem -> Problem;
   }
+  FeatureWeightSpace -> FeatureWeights [style=dashed, label="builds"];
+  FieldSpace -> FifoParameters [style=dashed, label="decodes any parameters"];
+  FieldSpace -> {ScoredParameters FeatureScoredParameters} [style=dashed];
+  LayoutProblem -> YardDesign [style=dashed, label="moves assets, composes"];
+  {PolicyParameterProblem LayoutProblem} -> PolicyRun [style=dashed, label="jobs"];
+  {PolicyParameterProblem LayoutProblem} -> ObjectiveParameters [style=dashed];
+  RunPool -> CachedProblem [dir=back, label="runs jobs"];
+  PolicyRun -> PolicySpec [label="create_policy"];
+  PolicyRun -> YardSimulation [label="run_yard"];
+  OptimizationConfig -> {PolicyParameterProblem LayoutProblem SolverSettings} [style=dashed, label="builds"];
+  PolicyLoaders -> PolicySpec [style=dashed];
   subgraph cluster_gui {
     label="mill_yard.gui"; color="#c19b87"; style="rounded,filled"; fillcolor="#fff5ef";
     YardApplication [label="{YardApplication|Tk canvas and controls\l}"];

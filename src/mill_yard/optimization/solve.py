@@ -7,6 +7,7 @@ from importlib.util import find_spec
 from math import isfinite
 from time import perf_counter
 
+from mill_yard.evaluations.runs import RunPool, resolve_workers
 from mill_yard.optimization.problem import CachedProblem, Evaluation, HistoryPoint, Problem
 
 METHODS = ("omads", "coordinate", "de")
@@ -91,11 +92,16 @@ class DifferentialEvolutionSettings:
 
 @dataclass(frozen=True)
 class SolverSettings:
-    """Method choice, shared limits, and each method's own options."""
+    """Method choice, shared limits, and each method's own options.
+
+    ``workers`` sets how many processes run simulations (0 = one per CPU).
+    Results do not depend on it: jobs are independent and recorded in order.
+    """
 
     method: str = "omads"
     budget: int | None = 200
     seed: int = 0
+    workers: int = 1
     omads: OmadsSettings = field(default_factory=OmadsSettings)
     coordinate: CoordinateSettings = field(default_factory=CoordinateSettings)
     de: DifferentialEvolutionSettings = field(default_factory=DifferentialEvolutionSettings)
@@ -109,12 +115,14 @@ class SolverSettings:
             raise ValueError("seed must be an integer in [0, 2**32)")
         if self.method == "omads" and self.budget is None:
             raise ValueError("OMADS requires a finite budget")
+        resolve_workers(self.workers)
 
     def metadata(self) -> dict:
         return {
             "method": self.method,
             "budget": self.budget,
             "seed": self.seed,
+            "workers": self.workers,
             self.method: asdict(getattr(self, self.method)),
         }
 
@@ -170,11 +178,12 @@ def solve(
     runner = require_method(settings.method).run
     log = log or (lambda message: None)
     start = perf_counter()
-    cached = CachedProblem(problem, settings.budget)
-    baseline_x = tuple(v.baseline for v in problem.variables)
-    baseline = cached(baseline_x)
-    log(f"Baseline: objective={baseline.objective:.6g}, violation={baseline.violation:.6g}")
-    outcome = runner(cached, settings, log)
+    with RunPool(settings.workers) as pool:
+        cached = CachedProblem(problem, settings.budget, pool)
+        baseline_x = tuple(v.baseline for v in problem.variables)
+        baseline = cached(baseline_x)
+        log(f"Baseline: objective={baseline.objective:.6g}, violation={baseline.violation:.6g}")
+        outcome = runner(cached, settings, log)
     log(f"Stopped: {outcome.termination_reason} after {cached.evaluations} evaluations")
     return SolverResult(
         method=settings.method,

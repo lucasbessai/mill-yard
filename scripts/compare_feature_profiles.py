@@ -1,15 +1,11 @@
 """Compare untuned four/five-feature profiles with physical invariant checks."""
 
 import argparse
-import sys
 from pathlib import Path
-from time import perf_counter
 
 from mill_yard.config.loader import load_yard_scenario
 from mill_yard.config.policy import load_feature_policy_parameters
-from mill_yard.evaluations.metrics import summary
-from mill_yard.policies.feature_scored import FeatureScoredPolicy
-from mill_yard.simulation.engine import run_yard
+from mill_yard.evaluations.runs import PolicyRun, run_all
 
 
 def main():
@@ -21,6 +17,7 @@ def main():
         action="store_true",
         help="Also compare profiles without area waiting urgency",
     )
+    parser.add_argument("--workers", type=int, default=1, help="Processes (0 = one per CPU)")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     paths = args.scenarios or sorted((root / "configs/experiments/queues").glob("*.yaml"))
@@ -31,24 +28,25 @@ def main():
         )
     if args.include_legacy:
         profiles.append("legacy/feature_scored__v2_4weights")
+    parameters = {
+        p: load_feature_policy_parameters(root / f"configs/policies/{p}.yaml") for p in profiles
+    }
+    rows = [(path, profile) for path in paths for profile in profiles]
+    scenarios = {path: load_yard_scenario(path) for path in paths}
+    runs = [
+        PolicyRun(scenarios[path], "feature-scored", parameters[profile], validate=True)
+        for path, profile in rows
+    ]
     print("scenario,profile,wait_total,starvation,travel_metres,unfinished,seconds", flush=True)
-    for path in paths:
-        scenario = load_yard_scenario(path)
-        for profile in profiles:
-            print(f"Running {path.stem}: {profile}", file=sys.stderr, flush=True)
-            parameters = load_feature_policy_parameters(root / f"configs/policies/{profile}.yaml")
-            start = perf_counter()
-            result = run_yard(
-                scenario, FeatureScoredPolicy(parameters), record="summary", validate=True
-            )
-            metrics = summary(result)
-            wait = metrics["completed_truck_wait_total"] + metrics["unfinished_truck_wait_so_far"]
-            print(
-                f"{path.stem},{profile},{wait:.2f},{sum(metrics['starvation'].values()):.2f},"
-                f"{metrics['loader_travel_distance_total']:.2f},{len(result.state.trucks)},"
-                f"{perf_counter() - start:.2f}",
-                flush=True,
-            )
+    for (path, profile), outcome in zip(rows, run_all(runs, args.workers), strict=True):
+        metrics = outcome.metrics
+        wait = metrics["completed_truck_wait_total"] + metrics["unfinished_truck_wait_so_far"]
+        print(
+            f"{path.stem},{profile},{wait:.2f},{sum(metrics['starvation'].values()):.2f},"
+            f"{metrics['loader_travel_distance_total']:.2f},{outcome.unfinished_trucks},"
+            f"{outcome.seconds:.2f}",
+            flush=True,
+        )
 
 
 if __name__ == "__main__":

@@ -14,6 +14,9 @@ from dataclasses import asdict
 from pathlib import Path
 
 from mill_yard.config.optimization import load_optimization_config
+from mill_yard.evaluations.runs import RunPool
+from mill_yard.optimization.problem import CachedProblem
+from mill_yard.optimization.weight_space import FeatureWeightSpace
 from mill_yard.policies.features import FeatureWeights
 
 TRIALS = (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
@@ -35,12 +38,13 @@ def main():
     parser.add_argument("--weights", nargs="+", default=None, help="Trainable weights to sweep")
     parser.add_argument("--output", type=Path, default=Path("runs/optimization/sweep.csv"))
     parser.add_argument("--plot", type=Path, help="Save mean objective against each weight")
+    parser.add_argument("--workers", type=int, default=1, help="Processes (0 = one per CPU)")
     args = parser.parse_args()
     config = load_optimization_config(args.config)
     problem = config.problem
-    if problem.kind != "policy_weights":
-        parser.error("Sweeps require a policy optimization problem")
-    space = problem.weight_space
+    if problem.kind != "policy_parameters" or not isinstance(problem.space, FeatureWeightSpace):
+        parser.error("Sweeps require a feature-scored policy problem with a weight space")
+    space = problem.space
     reference = asdict(problem.parameters.weights)
     if args.result:
         best = json.loads(args.result.read_text(encoding="utf-8"))["best"]["design"]["weights"]
@@ -48,7 +52,7 @@ def main():
     names = args.weights or list(space.trainable_weights)
     if set(names) - set(space.trainable_weights):
         parser.error(f"Only trainable weights can be swept: {space.trainable_weights}")
-    rows, means = [], {}
+    trials = []
     for name in names:
         for value in (v * space.trainable_budget for v in TRIALS):
             weights = FeatureWeights(
@@ -57,19 +61,26 @@ def main():
                     reference, name, value, space.trainable_weights, space.trainable_budget
                 ),
             )
-            print(f"{name}={value:.3g}", file=sys.stderr, flush=True)
-            evaluation = problem.evaluate(space.to_unit_coordinates(weights))
-            means.setdefault(name, []).append((value, evaluation.objective))
-            for scenario_id, score in evaluation.details["scenarios"].items():
-                rows.append(
-                    {
-                        "swept": name,
-                        "value": value,
-                        **asdict(weights),
-                        "scenario": scenario_id,
-                        **score,
-                    }
-                )
+            trials.append((name, value, weights))
+    print(f"Evaluating {len(trials)} weight vectors", file=sys.stderr, flush=True)
+    # One batch: every trial's simulations share the worker pool.
+    with RunPool(args.workers) as pool:
+        evaluations = CachedProblem(problem, pool=pool).evaluate_many(
+            [space.to_unit_coordinates(weights) for _, _, weights in trials]
+        )
+    rows, means = [], {}
+    for (name, value, weights), evaluation in zip(trials, evaluations, strict=True):
+        means.setdefault(name, []).append((value, evaluation.objective))
+        for scenario_id, score in evaluation.details["scenarios"].items():
+            rows.append(
+                {
+                    "swept": name,
+                    "value": value,
+                    **asdict(weights),
+                    "scenario": scenario_id,
+                    **score,
+                }
+            )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))

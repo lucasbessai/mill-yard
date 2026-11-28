@@ -380,9 +380,9 @@ fixed feature settings, dispatch rule, and feature-definition version.
 | `policies/features.py` | Immutable weights/feature settings, feature vector, stockout and reservation-aware feature extraction. |
 | `policies/feature_scored.py` | Complete feasible assignment-set search, deterministic ties, idle behavior, metadata. |
 | `policies/bay_release.py` | Common-observation pickup timelines and marginal bay-admission benefit. |
-| `optimization/weight_space.py` | Named trainable/fixed weight adapter; no optimization algorithm. |
+| `optimization/weight_space.py` | Named trainable/fixed weights and their stick-breaking encoding; optimized by `optimization/policy.py`. |
 | `config/policy.py` | Strict YAML loading and validation. |
-| `policies/factory.py`, `cli.py` | Named selection and parameter-family integration. |
+| `policies/factory.py`, `cli/` | Policy registry (`POLICIES`) and command-line selection. |
 | `scripts/compare_traffic.py` | Compare threshold, operator FIFO, existing scored, feature-scored, and seeded random policies. |
 
 For Python optimization, construct `FeatureWeights` and `FeatureScoredParameters`

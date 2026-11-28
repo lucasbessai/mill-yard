@@ -33,15 +33,23 @@ def test_nonzero_fixed_weight_reserves_its_simplex_budget():
     assert space.fixed_weights["bay_release"] == 0.2
 
 
+HEADER = "kind: feature_weight_space\nschema_version: 1\n"
+
+
 @pytest.mark.parametrize(
     "content",
     [
-        "trainable_weights: [truck, truck]\nfixed_weights: {}",
-        "trainable_weights: [truck, mill, inventory, cost, typo]\nfixed_weights: {}",
-        "trainable_weights: [truck, mill, inventory, cost]\nfixed_weights: {bay_release: -.1}",
-        "trainable_weights: [truck, mill, inventory, cost]\nfixed_weights: {bay_release: 1}",
-        "trainable_weights: [truck, mill, inventory, cost]\nfixed_weights: {bay_release: .nan}",
-        "trainable_weights: [truck, mill, inventory, cost]\nfixed_weights: {bay_release: .2}\nextra: 1",
+        HEADER + "trainable_weights: [truck, truck]\nfixed_weights: {}",
+        HEADER + "trainable_weights: [truck, mill, inventory, cost, typo]\nfixed_weights: {}",
+        HEADER
+        + "trainable_weights: [truck, mill, inventory, cost]\nfixed_weights: {bay_release: -.1}",
+        HEADER
+        + "trainable_weights: [truck, mill, inventory, cost]\nfixed_weights: {bay_release: 1}",
+        HEADER
+        + "trainable_weights: [truck, mill, inventory, cost]\nfixed_weights: {bay_release: .nan}",
+        HEADER
+        + "trainable_weights: [truck, mill, inventory, cost]\nfixed_weights: {bay_release: .2}\nextra: 1",
+        "trainable_weights: [truck, mill, inventory, cost]\nfixed_weights: {bay_release: 0}",
     ],
 )
 def test_invalid_weight_spaces_are_rejected(tmp_path, content):

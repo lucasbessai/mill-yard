@@ -1,4 +1,6 @@
 # Illustrative five-feature weights; not optimized.
+kind: feature_scored_policy
+schema_version: 1
 feature_version: 4
 weights:
   truck: 0.20

@@ -2,7 +2,9 @@
 
 The repository optimizes two subsystems **separately**:
 
-- **Dispatch policy:** the trainable weights of the `feature-scored` policy.
+- **Dispatch policy:** the parameters of any parameterized policy. By default these
+  are the trainable weights of `feature-scored`; FIFO thresholds, scored weights,
+  or feature scales can be chosen instead.
 - **Yard layout:** the coordinates of selected piles, truck stops, or infeeds.
 
 How the subsystems will be coupled into one MDO problem is still open. The code is
@@ -18,14 +20,17 @@ contract, so every solver works on every problem.
 | Module | Responsibility |
 | --- | --- |
 | `evaluations/objective.py` | `ObjectiveParameters` and `evaluate_objective`: the shared normalized end-of-run objective. |
-| `optimization/problem.py` | `DesignVariable`, `Evaluation`, the `Problem` protocol, and `CachedProblem` (cache, budget, incumbent, history). |
-| `optimization/policy.py` | `PolicyWeightProblem`: the feature-scored weights, evaluated on one or more scenarios. |
+| `evaluations/runs.py` | `PolicyRun` (one policy, scenario, and seed, scored) and `RunPool` (serial or process-parallel, order-preserving). Also used by the comparison scripts. |
+| `optimization/problem.py` | `DesignVariable`, `Evaluation`, the `Problem` protocol, and `CachedProblem` (cache, budget, incumbent, history, batched evaluation). |
+| `optimization/policy.py` | `PolicyParameterProblem`: one policy's parameters, evaluated on one or more scenarios and seeds. |
+| `optimization/parameter_space.py` | The `ParameterSpace` protocol and `FieldSpace` (bounded numeric fields of any parameter dataclass). |
 | `optimization/layout.py` | `LayoutProblem`: asset coordinates on a `YardDesign`, with spacing constraints. |
 | `optimization/weight_space.py` | `FeatureWeightSpace`: trainable and fixed weights, and the stick-breaking unit-cube encoding. |
 | `optimization/solve.py` | `SolverSettings`, the per-method settings, `SolverResult`, and `solve(problem, settings)`. |
 | `optimization/omads.py`, `coordinate_search.py`, `differential_evolution.py` | One solver each. |
 | `optimization/results.py`, `plots.py` | `optimization.json` and `history.csv`; convergence and layout figures. |
 | `config/optimization.py` | Strict loader for problem YAML. |
+| `cli/optimize.py` | The `mill-yard optimize` command. |
 
 Problems depend on the model and the simulation. They never depend on a solver or
 on YAML.
@@ -49,23 +54,32 @@ The references are illustrative scales, not calibrated costs. Keep them fixed
 when comparing designs. A preference weight can be zero; for example, the four-pile
 layout problem ignores travel.
 
-## Policy-weight problem
+## Policy-parameter problem
 
-`PolicyWeightProblem(scenarios, parameters, weight_space, objective)`:
+`PolicyParameterProblem(scenarios, policy="feature-scored", parameters, space, objective, seeds)`:
 
-- `parameters` (`FeatureScoredParameters`) supplies fixed feature definitions, the
-  feature version, and the **baseline** weights.
-- `weight_space` (`FeatureWeightSpace`) chooses the trainable weights. Fixed weights
-  must equal the baseline's values for those names.
-- **Design variables** are `n - 1` stick-breaking coordinates in `[0, 1]` for `n`
-  trainable weights. Coordinate `k` is weight `k`'s share of whatever the earlier
-  weights left over, and the last weight takes the remainder. Every point of the
-  cube is a valid simplex vector, so box-bounded solvers need no extra constraint.
-- **Evaluation** runs `FeatureScoredPolicy` on every scenario and returns the
-  mean objective. Each scenario counts equally, which in practice lets the
-  heavy-traffic cases dominate. The details hold each scenario's score.
+- **`policy`** is any registered policy that has a parameter type (`feature-scored`,
+  `scored`, or the FIFO family).
+- **`parameters`** supply every fixed value and the **baseline** design. They
+  default to the policy's defaults.
+- **`space`** (a `ParameterSpace`) decides which values change:
+  - `FeatureWeightSpace` (the default for `feature-scored`) uses `n - 1`
+    stick-breaking coordinates in `[0, 1]` for `n` trainable weights. Coordinate
+    `k` is weight `k`'s share of whatever the earlier weights left over, and the
+    last weight takes the remainder. Every point is a valid simplex vector, so
+    there are no constraints. Fixed weights must equal the baseline's values.
+  - `FieldSpace({"low_fraction": (0.05, 0.5), ...})` bounds named numeric fields
+    of any parameter dataclass. Nested fields use dotted names, such as
+    `features.wait_reference`. The parameter class's own validation still
+    applies: a design it rejects (for example, FIFO with `low >= target`) is
+    reported as infeasible through one binary constraint and is not simulated.
+- **`seeds`** (default `[0]`) are replications. Each design runs once per scenario
+  and seed, and the objective is the mean over all of them. Today only `random`
+  uses the seed. Because the list is fixed, every design sees the same random
+  numbers, which is also what keeps the design-only cache valid.
 
-There are no constraints. The original `scored` policy is not optimized here.
+Each scenario counts equally, which in practice lets the heavy-traffic cases
+dominate. The details hold each scenario's averaged outcomes.
 
 ## Layout problem
 
@@ -82,7 +96,7 @@ There are no constraints. The original `scored` policy is not optimized here.
   pile pairs. A layout that violates spacing is **not simulated**; its objective
   is reported as infinite.
 - **Dispatch** uses any automated built-in policy with its normal parameter file,
-  held fixed while the layout changes.
+  held fixed while the layout changes. `seeds` works as in the policy problem.
 - **Not modelled yet:** loader starting positions come from the initial
   conditions and do not follow moved assets. Unloading-area queue anchors are
   display-only and are not variables.
@@ -101,10 +115,13 @@ files, and weight spaces instead of copying them.
 kind: policy_optimization
 schema_version: 1
 experiments: [../../experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml]
-policy_config: ../../policies/feature_scored__v4_4weights.yaml   # baseline + fixed features
-weight_space: ../feature_scored__4trainable_weights.yaml
+policy: feature-scored                # default; any parameterized policy
+policy_config: ../../policies/feature_scored__v4_4weights.yaml   # baseline + fixed values
+weight_space: ../feature_scored__4trainable_weights.yaml         # feature-scored only
+# or, for any policy:  parameter_bounds: {low_fraction: [0.05, 0.5], ...}
+seeds: [0]                            # replications; the mean is optimized
 objective: {reference_wait: 60, wait_weight: 1, distance_weight: 1, shortfall_weight: 1}
-solver: {method: omads, budget: 200, seed: 42}
+solver: {method: omads, budget: 200, seed: 42, workers: 1}
 ```
 
 ```yaml
@@ -130,17 +147,29 @@ The file names follow `<family>__<workload>__<variables>.yaml`.
 | --- | --- | --- |
 | `policy/1area_shared__015trucks_2loaders__4weights.yaml` | 3 | One traffic case. |
 | `policy/1area_shared__traffic6__4weights.yaml` | 3 | Mean over the six traffic cases. |
+| `policy/2areas_uneven__012trucks__fifo_thresholds.yaml` | 3 | FIFO replenishment thresholds (`parameter_bounds`). |
 | `layout/1area_multi_mill__004trucks__2piles.yaml` | 4 | Small, quick (about 0.2 s per simulation). |
 | `layout/3areas_central__042trucks__4piles.yaml` | 8 | Eight-hour, three-area yard. |
 
 ## Solvers
 
-`SolverSettings(method, budget, seed, omads=..., coordinate=..., de=...)`. OMADS
+`SolverSettings(method, budget, seed, workers, omads=..., coordinate=..., de=...)`. OMADS
 and SciPy come from the optional `optimization` extra (`uv sync --extra
 optimization`). `solve` imports only the selected solver and fails before any
 simulation if its package is missing; coordinate search has no extra
 dependencies. Every method starts by evaluating the baseline. `budget` counts **unique** designs;
 cache hits are free.
+
+**Parallel evaluation.** `workers` (CLI `--workers`, `0` = one per CPU) runs the
+independent simulations of each batch in worker processes. A batch is everything
+a solver evaluates at once: every scenario and seed of one design, plus every
+design in an exhaustive coordinate poll or a DE generation. Jobs are recorded in
+submission order, so results don't depend on the worker count (the tests check
+this). OMADS polls one design at a time, so it parallelizes only across scenarios
+and seeds. For example, on the six-case traffic batch, 6 workers sped up
+coordinate search 2.2× but OMADS only 1.4×. On Windows, starting the worker
+processes costs a few seconds, so use `workers` for runs longer than about a
+minute.
 
 - **`omads`** (`OmadsSettings`): the OMADS 2610 poll step, or full MADS with
   Latin hypercube search (`full_mads: true`). The adapter maps every variable to
@@ -162,8 +191,9 @@ cache hits are free.
     that improves.
   - Designs are ranked by violation, then objective.
 - **`de`** (`DifferentialEvolutionSettings`): SciPy differential evolution, seeded
-  with the baseline plus a Latin hypercube population. It accepts unconstrained
-  problems only and is useful as a global comparison for the policy problem.
+  with the baseline plus a Latin hypercube population. It evaluates each generation
+  as one batch (`updating: deferred`). It accepts unconstrained problems only and is
+  useful as a global comparison for the policy problem.
 
 ## Outputs and Python API
 
@@ -187,7 +217,8 @@ print(result.best.objective, config.problem.describe(result.best_x))
 ```
 
 Problems can also be built directly from Python objects, without YAML. For
-example, `PolicyWeightProblem({"case": scenario})` or
+example, `PolicyParameterProblem({"case": scenario})`,
+`PolicyParameterProblem(scenarios, "fifo", space=FieldSpace({...}))`, or
 `LayoutProblem(yard, schedule, initial, assets)`.
 
 ## Toward MDO
@@ -196,8 +227,8 @@ The coupling is undecided. What exists now for it:
 
 - **A uniform problem contract.** Every subsystem exposes the same contract, so an
   MDF-style formulation can be a new `Problem` whose vector concatenates layout and
-  weight variables and whose evaluation builds the layout's scenario and runs the
-  policy weights on it. An IDF- or ATC-style formulation can instead wrap each
+  weight variables and whose `jobs` build the layout's scenario and run the policy
+  weights on it. It inherits batching, parallel runs, and seeds. An IDF- or ATC-style formulation can instead wrap each
   subsystem with target variables.
 - **The same solvers.** Any new problem works with all three without changes.
 - **A path for a fleet-size subsystem.** It would edit `YardDesign.loaders` and

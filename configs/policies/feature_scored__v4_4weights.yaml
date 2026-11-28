@@ -1,5 +1,7 @@
 # Queue-aware definitions; R defaults to zero for a four-weight comparison.
 # These weights are illustrative, not optimized.
+kind: feature_scored_policy
+schema_version: 1
 feature_version: 4
 weights:
   truck: 0.25

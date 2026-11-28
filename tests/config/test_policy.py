@@ -4,9 +4,16 @@ from pathlib import Path
 
 import pytest
 
-from mill_yard.config.policy import load_feature_policy_parameters, load_fifo_policy_parameters
+from mill_yard.config.policy import (
+    load_feature_policy_parameters,
+    load_fifo_policy_parameters,
+    load_policy_parameters,
+)
 from mill_yard.policies.feature_scored import FeatureScoredParameters
 from mill_yard.policies.fifo import FifoParameters
+
+FEATURE_HEADER = "kind: feature_scored_policy\nschema_version: 1\n"
+FIFO_HEADER = "kind: fifo_policy\nschema_version: 1\n"
 
 
 def test_example_feature_configuration_matches_python_defaults():
@@ -39,13 +46,16 @@ def test_previous_local_queue_profiles_remain_available():
     "content",
     [
         "[]",
-        "other: 1",
-        "features: {typo: 2}",
-        "weights: {truck: 1}",
-        "features: {wait_reference: 0}",
-        "features: []",
-        "weights: {truck: .nan}",
-        "bad: [",
+        FEATURE_HEADER + "other: 1",
+        FEATURE_HEADER + "features: {typo: 2}",
+        FEATURE_HEADER + "weights: {truck: 1}",
+        FEATURE_HEADER + "features: {wait_reference: 0}",
+        FEATURE_HEADER + "features: []",
+        FEATURE_HEADER + "weights: {truck: .nan}",
+        FEATURE_HEADER + "bad: [",
+        "features: {wait_reference: 10}",  # Missing kind and schema_version.
+        FIFO_HEADER + "low_fraction: 0.2",  # Another policy's kind.
+        FEATURE_HEADER + "feature_version: 4\nfeature_version: 3",  # Duplicate key.
     ],
 )
 def test_invalid_policy_yaml_is_rejected(tmp_path, content):
@@ -61,10 +71,41 @@ def test_fifo_example_configuration_matches_python_defaults():
 
 
 @pytest.mark.parametrize(
-    "content", ["[]", "other: 1", "low_fraction: 0.8", "buffer_cycles: -1", "bad: ["]
+    "content",
+    [
+        "[]",
+        FIFO_HEADER + "other: 1",
+        FIFO_HEADER + "low_fraction: 0.8",
+        FIFO_HEADER + "buffer_cycles: -1",
+        FIFO_HEADER + "bad: [",
+        "low_fraction: 0.2",  # Missing kind and schema_version.
+    ],
 )
 def test_invalid_fifo_policy_yaml_is_rejected(tmp_path, content):
     path = tmp_path / "fifo.yaml"
     path.write_text(content, encoding="utf-8")
     with pytest.raises(ValueError, match=r"FIFO|Invalid FIFO"):
         load_fifo_policy_parameters(path)
+
+
+def test_policy_parameters_follow_the_registry(tmp_path):
+    scored = tmp_path / "scored.yaml"
+    scored.write_text(
+        "kind: scored_policy\nschema_version: 1\ntruck_weight: 3.0\n", encoding="utf-8"
+    )
+    assert load_policy_parameters("scored", scored).truck_weight == 3.0
+    assert load_policy_parameters("longest-queue-first") == FifoParameters()
+    assert load_policy_parameters("threshold") is None
+    with pytest.raises(ValueError, match="does not take"):
+        load_policy_parameters("random", scored)
+    with pytest.raises(ValueError, match="Unknown policy"):
+        load_policy_parameters("greedy")
+
+
+def test_every_parameterized_policy_has_a_file_loader():
+    from mill_yard.config.policy import PARAMETER_LOADERS
+    from mill_yard.policies.factory import POLICIES
+
+    for spec in POLICIES.values():
+        if spec.parameters_type is not None:
+            assert spec.parameters_type in PARAMETER_LOADERS, spec.name

@@ -283,12 +283,14 @@ uv run mill-yard run configs/experiments/traffic/1area_shared__015trucks_2loader
 
 ```powershell
 uv run python scripts/compare_traffic.py
-uv run python scripts/compare_queues.py
+uv run python scripts/compare_queues.py --workers 4
 uv run mill-yard run --help
 ```
 
 The comparison script runs threshold, FIFO, scored, feature-scored, and seed-42 random policies on
-each traffic scenario and prints CSV rows to the terminal. The help command lists
+each traffic scenario and prints CSV rows to the terminal. Every comparison script
+accepts `--workers N` to run its independent simulations in N processes
+(0 = one per CPU); the rows are identical to a serial run. The help command lists
 all CLI options and scored-policy parameter overrides.
 The queue comparison runs FIFO, empty-queue-first, and longest-queue-first on
 four multi-area examples, reporting waiting, tail wait, starvation, travel, and
@@ -317,7 +319,7 @@ mill-yard/
 │   ├── compare_optimizers.py  Solve one problem with several methods
 │   └── sweep_policy_weights.py  One-at-a-time weight sensitivity
 ├── src/mill_yard/
-│   ├── cli.py                 Command-line entry point
+│   ├── cli/                   Command-line entry point: run/gui and optimize commands
 │   ├── config/                Strict YAML adapters and file selections
 │   ├── model/                 Specifications, state, timing, feasibility, invariants
 │   ├── simulation/
@@ -328,8 +330,8 @@ mill-yard/
 │   │   └── result.py          Run result data
 │   ├── policies/              Threshold, queue heuristics, random, scored, and human dispatch
 │   ├── records/               Event recording, summaries, persistence
-│   ├── evaluations/           Pure metrics and the normalized objective
-│   ├── optimization/          Policy-weight and layout problems, solvers, results
+│   ├── evaluations/           Pure metrics, the normalized objective, parallel policy runs
+│   ├── optimization/          Policy-parameter and layout problems, solvers, results
 │   └── gui/                   Tkinter/Arcade frontends, shared session, map controls
 ├── tests/                     Simulation and policy behavior tests
 ├── pyproject.toml             Package, dependencies, and tool settings
@@ -343,7 +345,9 @@ into a `YardScenario`. The multi-location model builds a `YardState` and
 passes that state to a dispatch policy. The simulation checks the returned
 assignments for feasibility, runs their phases using SimPy, and records the result.
 The diagram groups the main classes by their package directory and shows their
-relationships in this execution path.
+relationships in this execution path, and how the optimization subsystems reach it:
+problems turn design vectors into `PolicyRun` jobs, which a `RunPool` executes
+through the same simulation.
 
 ![UML class diagram of the multi-location yard simulation](docs/images/uml.png)
 
@@ -358,9 +362,11 @@ not inherit from it. Policies receive a copied `YardState` and a `PolicyContext`
 with equipment and operating settings, excluding the future arrival schedule.
 Automated policies return assignments; the nonblocking human policy returns a
 `DecisionRequest` that the GUI resolves through the engine's submission API.
+Each built-in policy is registered once as a `PolicySpec` in `policies/factory.py`;
+the CLI, both GUIs, policy YAML loading, and optimization all read that registry.
 `model/scenario.py` defines immutable inputs, while `model/state.py` holds mutable
-physical state. `model.feasibility` generates candidates and validates assignment sets. The CLI and
-`config.loader` are adapters around the same Python API:
+physical state. `model.feasibility` generates candidates and validates assignment sets. The CLI
+(`cli/`, one module per command) and `config.loader` are adapters around the same Python API:
 
 ```python
 from mill_yard.config.loader import load_yard_scenario
@@ -513,8 +519,8 @@ decision snapshots represent settled observations.
 The CLI streams saved events; the Python API retains history by default and supports
 `events_path=...` with `retain_events=False`. Output schema version 4 records the
 policy parameters, effective random seed, Python/SimPy versions, and source Git
-revision/dirty status. `model.yard` and `policies.joint` remain compatibility imports;
-new code should use the dedicated scenario, state, and policy modules.
+revision/dirty status. Import scenario, state, and policy types from their dedicated
+modules (`model.scenario`, `model.state`, `policies.*`).
 Schema 4 snapshots contain `queues` by area and truck `area_id`; summaries retain
 the aggregate queue and add per-area counts and waiting metrics. Older saved files
 are not rewritten.
@@ -546,10 +552,13 @@ uv run mill-yard optimize configs/optimization/layout/1area_multi_mill__004truck
 uv run mill-yard optimize configs/optimization/layout/3areas_central__042trucks__4piles.yaml --method omads --save
 ```
 
-`--method`, `--budget`, and `--seed` override the file's `solver` block. Budgets
-count unique designs; a policy design with six experiments runs six simulations.
-The policy problem tunes trainable `feature-scored` weights from a weight space,
-starting at the policy file's weights. The layout problem moves selected piles,
+`--method`, `--budget`, `--seed`, and `--workers` override the file's `solver`
+block; `--workers N` runs simulations in N processes (0 = one per CPU) without
+changing results. Budgets count unique designs; a policy design with six
+experiments runs six simulations per seed. The policy problem tunes trainable
+`feature-scored` weights from a weight space, or bounded fields of any
+parameterized policy (`parameter_bounds`, for example FIFO thresholds), starting
+from the policy file's values. The layout problem moves selected piles,
 stops, or infeeds, starting at the yard file's coordinates, while keeping every
 moved asset `min_spacing` metres from every other located asset; layouts that
 violate spacing are not simulated. `--save` writes `optimization.json` and

@@ -15,23 +15,18 @@ from mill_yard.config.loader import (
     load_truck_schedule,
     load_yard_design,
 )
-from mill_yard.config.policy import (
-    load_feature_policy_parameters,
-    load_feature_weight_space,
-    load_policy_parameters,
-)
+from mill_yard.config.policy import load_feature_weight_space, load_policy_parameters
 from mill_yard.evaluations.objective import ObjectiveParameters
 from mill_yard.model.types import ConfigurationSource
 from mill_yard.optimization.layout import LayoutProblem, MovableAsset
-from mill_yard.optimization.policy import PolicyWeightProblem
+from mill_yard.optimization.parameter_space import FieldSpace
+from mill_yard.optimization.policy import PolicyParameterProblem
 from mill_yard.optimization.solve import (
     CoordinateSettings,
     DifferentialEvolutionSettings,
     OmadsSettings,
     SolverSettings,
 )
-from mill_yard.optimization.weight_space import FeatureWeightSpace
-from mill_yard.policies.feature_scored import FeatureScoredParameters
 
 PROBLEM_KINDS = ("policy_optimization", "layout_optimization")
 
@@ -40,7 +35,7 @@ PROBLEM_KINDS = ("policy_optimization", "layout_optimization")
 class OptimizationConfig:
     """A loaded problem, its solver settings, and the problem file's provenance."""
 
-    problem: PolicyWeightProblem | LayoutProblem
+    problem: PolicyParameterProblem | LayoutProblem
     solver: SolverSettings
     source: ConfigurationSource
 
@@ -69,6 +64,22 @@ def _solver(data) -> SolverSettings:
     return SolverSettings(**data, **options)
 
 
+def _seeds(data):
+    seeds = data.pop("seeds", [0])
+    if not isinstance(seeds, list):
+        raise ValueError("seeds must be a list of integers")
+    return tuple(seeds)
+
+
+def _policy_settings(path, data):
+    policy = data.pop("policy", None)
+    policy_config = data.pop("policy_config", None)
+    config = (
+        None if policy_config is None else _relative(path.parent, policy_config, "policy_config")
+    )
+    return policy, load_policy_parameters(policy, config)
+
+
 def _policy_problem(path, data):
     paths = data.pop("experiments")
     if not isinstance(paths, list) or not paths:
@@ -79,17 +90,28 @@ def _policy_problem(path, data):
         if experiment.stem in scenarios:
             raise ValueError(f"Experiment names must be unique: {experiment.stem}")
         scenarios[experiment.stem] = load_scenario_files(experiment).load()
-    policy_config = data.pop("policy_config", None)
+    data.setdefault("policy", "feature-scored")
+    policy, parameters = _policy_settings(path, data)
     weight_space = data.pop("weight_space", None)
-    return PolicyWeightProblem(
-        scenarios,
-        load_feature_policy_parameters(_relative(path.parent, policy_config, "policy_config"))
-        if policy_config is not None
-        else FeatureScoredParameters(),
+    bounds = data.pop("parameter_bounds", None)
+    if weight_space is not None and bounds is not None:
+        raise ValueError("Choose weight_space or parameter_bounds, not both")
+    if bounds is not None and not isinstance(bounds, dict):
+        raise ValueError("parameter_bounds must map field names to [lower, upper]")
+    space = (
         load_feature_weight_space(_relative(path.parent, weight_space, "weight_space"))
         if weight_space is not None
-        else FeatureWeightSpace(),
+        else FieldSpace(bounds)
+        if bounds is not None
+        else None
+    )
+    return PolicyParameterProblem(
+        scenarios,
+        policy,
+        parameters,
+        space,
         ObjectiveParameters(**_mapping(data, "objective")),
+        _seeds(data),
     )
 
 
@@ -116,21 +138,16 @@ def _layout_problem(path, data):
                 item.get("y", bounds.get("y")),
             )
         )
-    policy = data.pop("policy", "fifo")
-    policy_config = data.pop("policy_config", None)
+    data.setdefault("policy", "fifo")
+    policy, parameters = _policy_settings(path, data)
     return LayoutProblem(
         yard=load_yard_design(files.yard),
         schedule=load_truck_schedule(files.truck_schedule),
         initial=load_initial_conditions(files.initial_conditions),
         assets=tuple(movable),
         policy=policy,
-        policy_parameters=load_policy_parameters(
-            policy,
-            None
-            if policy_config is None
-            else _relative(path.parent, policy_config, "policy_config"),
-        ),
-        seed=data.pop("seed", 0),
+        policy_parameters=parameters,
+        seeds=_seeds(data),
         min_spacing=float(data.pop("min_spacing", 0.0)),
         objective=ObjectiveParameters(**_mapping(data, "objective")),
         horizon=base.horizon,

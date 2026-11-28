@@ -1,2 +1,4 @@
+kind: feature_weight_space
+schema_version: 1
 trainable_weights: [truck, mill, inventory, cost, bay_release]
 fixed_weights: {}

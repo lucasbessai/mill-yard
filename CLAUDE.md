@@ -60,33 +60,39 @@ change.
   - `feasibility.py`: `candidates`, `reserve`, and `validate_joint`.
   - `timing.py`: travel and handling durations. Policies and execution both use it.
   - `invariants.py`: conservation and capacity checks.
-  - `model/yard.py` and `policies/joint.py` are compatibility re-exports only. New code imports
-    from the dedicated modules.
 - `simulation/`:
   - `engine.py`: `YardSimulation` and `run_yard`.
   - `loaders.py`: job phases (travel → handling slot → pickup → travel → slot → deposit).
   - `trucks.py`: area-specific arrivals and bay admission.
   - `consumption.py`: analytical infeed consumption plus boundary/starvation events.
-- `policies/`: one module per policy. `factory.py` holds `POLICY_NAMES` and `create_policy`.
-  Shared helpers live in `features.py`, `bay_release.py`, and `truck_dispatch.py`.
+- `policies/`: one module per policy. `factory.py` is the registry: one `PolicySpec` per name
+  (builder, parameter type, FIFO-family flag, automated flag). `POLICY_NAMES` and
+  `create_policy` derive from it. Shared helpers live in `features.py`, `bay_release.py`, and
+  `truck_dispatch.py`.
 - `config/`: strict YAML adapters. `loader.py` composes split inputs. `policy.py` loads
   policy/feature YAML. `optimization.py` loads problem YAML (`kind: policy_optimization` or
   `layout_optimization`).
 - `records/`: `Recorder` (summary/events/snapshots), event schema (`SCHEMA_VERSION = 4` in
   `events.py`), and `persistence.py`, which writes `runs/<id>/{metadata,summary}.json` and
   `events.jsonl`.
-- `evaluations/`: `metrics.py` (pure metric functions) and `objective.py` (the normalized
-  objective shared by every optimization problem).
+- `evaluations/`: `metrics.py` (pure metric functions), `objective.py` (the normalized
+  objective shared by every optimization problem), and `runs.py`. `runs.py` has `PolicyRun`
+  (one picklable, scored policy run) and `RunPool` (serial or process-parallel, in order).
+  Problems and the comparison scripts all run simulations through it.
 - `optimization/`: see [docs/optimization.md](docs/optimization.md). Problems
   (`policy.py`, `layout.py`) implement the `Problem` protocol in `problem.py`. Each maps a
   bounded design vector to an `Evaluation` (objective, constraints `g <= 0`). Solvers (`omads.py`,
   `coordinate_search.py`, `differential_evolution.py`) are selected by `solve.py` and must work
-  on any problem. `weight_space.py` holds the trainable/fixed feature weights and the stick-breaking
-  encoding.
+  on any problem. Simulation-backed problems expose `jobs(x)` (PolicyRuns) and `reduce(x,
+  outcomes)`, so `CachedProblem` can batch and parallelize them (`SolverSettings.workers`).
+  `policy.py` optimizes any parameterized policy through a `ParameterSpace`. The two spaces are
+  `weight_space.py` (feature weights, stick breaking) and `parameter_space.py` (`FieldSpace`,
+  bounded fields of any parameter dataclass).
 - `gui/`: two frontends over one shared `session.SimulationSession`. `app.py` is Tkinter (the
   default). `arcade_*.py` is the optional OpenGL frontend, imported only for `--backend arcade`.
   `presentation.py` and `controls.py` hold the shared display and operator-draft logic.
-- `cli.py`: argparse entry point (`mill-yard run|gui`), a thin adapter over the Python API.
+- `cli/`: argparse entry point. `__init__.py` has `main`. `simulate.py` has `run`/`gui`, and
+  `optimize.py` has `optimize`. It is a thin adapter over the Python API.
 
 ### Engine semantics (read before touching `simulation/`)
 
@@ -116,10 +122,11 @@ change.
   inheriting from it. They need `choose(state, context)` and `wake_levels(state, context)`. The
   optional `metadata()` method is saved in run metadata, and the optional `get_state()` method is
   recorded in snapshots.
-- Register a new policy in `policies/factory.py` (`POLICY_NAMES`, `create_policy`). The CLI and
-  both GUIs read the policy list from there. CLI parameter flags are policy-specific in `cli.py`.
-  Passing a policy's flags with a different policy is an error, not silently ignored. Keep that
-  behaviour.
+- Register a new policy by adding a `PolicySpec` to `POLICIES` in `policies/factory.py`. The
+  CLI, both GUIs, configs, and optimization read it from there. If it has a new parameter type,
+  add a loader to `PARAMETER_LOADERS` in `config/policy.py` (strict YAML with its own `kind`).
+  CLI parameter flags are policy-specific in `cli/simulate.py`. Passing a policy's flags with a
+  different policy is an error, not silently ignored. Keep that behaviour.
 - `scored` (original) and `feature-scored` are separate policies; keep `scored` unchanged.
   Feature-scored weights are ordered `truck, mill, inventory, cost, bay_release` and must sum
   to 1. Legacy profiles in `configs/policies/legacy/` must keep reproducing their versions.
@@ -132,8 +139,13 @@ change.
   MDO formulation should compose problems, not modify them.
 - Layout candidates edit `YardDesign` and go through `compose_scenario`; don't patch a
   resolved `YardScenario`.
-- Optimize the existing `feature-scored` policy through `FeatureWeightSpace`; don't add
-  parallel policy classes.
+- Optimize existing policies through a `ParameterSpace` (`FeatureWeightSpace` or `FieldSpace`);
+  don't add parallel policy classes.
+- Results must not depend on `workers`. Keep jobs independent, pure, and picklable (top-level
+  classes, no lambdas or open files), and return outcomes in submission order.
+- Evaluations are cached by design vector alone, which is valid only because each problem has a
+  fixed `seeds` list (common random numbers). Keep that true when adding stochastic scenario
+  samplers (`mill_yard.scenarios`): drive the sample from the `PolicyRun` seed.
 - OMADS and SciPy are the optional `optimization` extra. Import them only inside their solver
   (`solve.require_method` checks availability), and guard tests with `pytest.importorskip`.
 - OMADS is pinned to 2610.0. `optimization/omads.py` works around its global side effects
@@ -154,8 +166,8 @@ Scenarios are composed from three independent YAML files plus an experiment pres
 - `configs/experiments/` holds presets that reference the three files by paths **relative to the
   experiment file**.
 
-Policy choice is deliberately not part of an experiment. Every file declares `kind` and
-`schema_version: 1`. The loader is strict: unknown keys and duplicate keys are errors.
+Policy choice is deliberately not part of an experiment. Every file, including policy
+parameter files and weight spaces, declares `kind` and `schema_version: 1`. The loader is strict: unknown keys and duplicate keys are errors.
 Follow the naming convention in [configs/README.md](configs/README.md):
 `<Narea_family>__<variant>`, with three-digit truck counts and horizons. `configs/archive/` is
 historical regression data and is excluded from comparison batches. More detail is in
@@ -163,7 +175,8 @@ historical regression data and is excluded from comparison batches. More detail 
 
 ## Tests
 
-Tests are organized as `tests/{config,gui,policies,simulation}/` plus `test_cli.py`. The shared
+Tests are organized as `tests/{config,evaluations,gui,optimization,policies,simulation}/` plus
+`test_cli.py`. The shared
 fixtures in `tests/conftest.py` (`tiny_yard`, `multi_area_yard`) build `YardScenario` objects
 directly in Python. Build small scenarios inline the same way, not from YAML. GUI tests cover the
 session, controls, and presentation logic. The `slow` marker is registered, and markers are strict.

@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 
 from mill_yard.evaluations.objective import evaluate_objective
+from mill_yard.evaluations.runs import RunPool
 from mill_yard.model.configuration import (
     InfeedDesign,
     InitialConditions,
@@ -18,12 +19,14 @@ from mill_yard.model.configuration import (
 )
 from mill_yard.model.scenario import StopSpec
 from mill_yard.model.types import Point
-from mill_yard.optimization import layout as layout_module
 from mill_yard.optimization.layout import LayoutProblem, MovableAsset
-from mill_yard.optimization.policy import PolicyWeightProblem
+from mill_yard.optimization.parameter_space import FieldSpace
+from mill_yard.optimization.policy import PolicyParameterProblem
+from mill_yard.optimization.problem import CachedProblem
 from mill_yard.optimization.weight_space import FeatureWeightSpace
 from mill_yard.policies.feature_scored import FeatureScoredParameters, FeatureScoredPolicy
 from mill_yard.policies.features import FeatureWeights
+from mill_yard.policies.fifo import FifoParameters
 from mill_yard.policies.threshold import ThresholdPolicy
 from mill_yard.simulation.engine import run_yard
 
@@ -68,7 +71,7 @@ def test_weight_space_unit_coordinates_round_trip_and_cover_the_simplex():
 
 
 def test_policy_problem_scores_the_feature_scored_policy(tiny_yard, multi_area_yard):
-    problem = PolicyWeightProblem({"tiny": tiny_yard, "areas": multi_area_yard})
+    problem = PolicyParameterProblem({"tiny": tiny_yard, "areas": multi_area_yard})
     assert [v.name for v in problem.variables] == ["stick_truck", "stick_mill", "stick_inventory"]
     x = (0.5, 0.5, 0.5)
     evaluation = problem.evaluate(x)
@@ -86,13 +89,57 @@ def test_policy_problem_scores_the_feature_scored_policy(tiny_yard, multi_area_y
 
 def test_policy_problem_rejects_incompatible_inputs(tiny_yard):
     with pytest.raises(ValueError, match="at least one scenario"):
-        PolicyWeightProblem({})
+        PolicyParameterProblem({})
     legacy = FeatureScoredParameters(feature_version=2)
     five = FeatureWeightSpace(
         trainable_weights=("truck", "mill", "inventory", "cost", "bay_release"), fixed_weights={}
     )
     with pytest.raises(ValueError, match="version 2"):
-        PolicyWeightProblem({"tiny": tiny_yard}, legacy, five)
+        PolicyParameterProblem({"tiny": tiny_yard}, "feature-scored", legacy, five)
+    with pytest.raises(ValueError, match="no parameters"):
+        PolicyParameterProblem({"tiny": tiny_yard}, "threshold")
+    with pytest.raises(ValueError, match="Choose the fifo parameters"):
+        PolicyParameterProblem({"tiny": tiny_yard}, "fifo")
+    with pytest.raises(ValueError, match="only to feature-scored"):
+        PolicyParameterProblem({"tiny": tiny_yard}, "fifo", space=FeatureWeightSpace())
+    with pytest.raises(ValueError, match="no field"):
+        PolicyParameterProblem({"tiny": tiny_yard}, "fifo", space=FieldSpace({"typo": (0, 1)}))
+
+
+def test_field_space_tunes_any_policy_and_rejects_invalid_parameters(tiny_yard):
+    problem = PolicyParameterProblem(
+        {"tiny": tiny_yard},
+        "fifo",
+        space=FieldSpace({"low_fraction": (0.05, 0.6), "target_fraction": (0.3, 0.9)}),
+        seeds=(0, 1),
+    )
+    assert problem.constraint_count == 1
+    assert [v.baseline for v in problem.variables] == [0.25, 0.65]
+    assert problem.policy_parameters((0.1, 0.5)) == FifoParameters(
+        low_fraction=0.1, target_fraction=0.5
+    )
+    valid = problem.evaluate((0.1, 0.5))
+    assert valid.feasible
+    assert valid.simulations == 2  # One run per seed.
+    invalid = problem.evaluate((0.6, 0.3))  # low >= target is rejected by FifoParameters.
+    assert not invalid.feasible
+    assert invalid.simulations == 0
+
+
+def test_nested_feature_scales_can_be_optimized(tiny_yard):
+    space = FieldSpace({"features.wait_reference": (5, 60)})
+    problem = PolicyParameterProblem({"tiny": tiny_yard}, space=space)
+    assert problem.policy_parameters((12.0,)).features.wait_reference == 12.0
+
+
+def test_parallel_evaluation_matches_serial(tiny_yard, multi_area_yard):
+    problem = PolicyParameterProblem({"tiny": tiny_yard, "areas": multi_area_yard})
+    designs = [(0.2, 0.5, 0.5), (0.7, 0.1, 0.9), (0.5, 0.5, 0.5)]
+    serial = CachedProblem(problem).evaluate_many(designs)
+    with RunPool(2) as pool:
+        parallel = CachedProblem(problem, pool=pool).evaluate_many(designs)
+    assert [e.objective for e in parallel] == [e.objective for e in serial]
+    assert [e.details for e in parallel] == [e.details for e in serial]
 
 
 def test_layout_moves_assets_through_the_yard_design(components):
@@ -105,16 +152,13 @@ def test_layout_moves_assets_through_the_yard_design(components):
     assert scenario.horizon == 60
 
 
-def test_spacing_constraints_cover_every_located_asset_and_skip_simulation(components, monkeypatch):
+def test_spacing_constraints_cover_every_located_asset_and_skip_simulation(components):
     problem = make_layout(components)
     # p1 against bay, p2, and mill; fixed pairs are not constraints.
     assert problem.constraint_count == 3
     assert max(problem.constraints((95, 0))) == pytest.approx(5)
 
-    def fail(*args, **kwargs):
-        raise AssertionError("Infeasible layouts must not be simulated")
-
-    monkeypatch.setattr(layout_module, "run_yard", fail)
+    assert problem.jobs((95, 0)) == []  # Infeasible layouts are not simulated.
     evaluation = problem.evaluate((95, 0))
     assert not evaluation.feasible
     assert evaluation.objective == float("inf")
@@ -153,3 +197,15 @@ def test_moving_a_stop_still_runs_yard_validation(components):
     )
     assert problem.constraint_count == 0
     assert problem.yard_design((5, 5)).stops[0] == replace(yard.stops[0], location=Point(5, 5))
+
+
+def test_solver_results_do_not_depend_on_worker_count(components):
+    from mill_yard.optimization.solve import SolverSettings, solve
+
+    problem = make_layout(components, assets=(MovableAsset("pile", "p1", (0, 150), (-50, 50)),))
+    results = [
+        solve(problem, SolverSettings(method="coordinate", budget=9, workers=workers))
+        for workers in (1, 2)
+    ]
+    assert results[0].best_x == results[1].best_x
+    assert [p.objective for p in results[0].history] == [p.objective for p in results[1].history]

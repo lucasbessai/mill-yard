@@ -1,4 +1,6 @@
 # Fixed operator-style baseline; these rules are not optimized policy weights.
+kind: fifo_policy
+schema_version: 1
 low_fraction: 0.25
 target_fraction: 0.65
 max_refill_fraction: 0.75

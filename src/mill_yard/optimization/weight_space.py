@@ -1,16 +1,23 @@
 """Named trainable/fixed policy weights, independent of optimization algorithms."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field, fields
+from dataclasses import asdict, dataclass, field, fields, replace
 from math import isclose, isfinite
 from types import MappingProxyType
 
+from mill_yard.optimization.problem import DesignVariable
 from mill_yard.policies.features import FeatureWeights
 
 
 @dataclass(frozen=True)
 class FeatureWeightSpace:
-    """An optimizer sees only trainable names; fixed weights are inserted later."""
+    """An optimizer sees only trainable names; fixed weights are inserted later.
+
+    As a ParameterSpace it decodes into FeatureScoredParameters: every point of the
+    unit cube is a valid simplex vector, so it adds no constraints.
+    """
+
+    constraint_count = 0  # Class constant, not a dataclass field.
 
     trainable_weights: tuple[str, ...] = ("truck", "mill", "inventory", "cost")
     fixed_weights: Mapping[str, float] = field(default_factory=lambda: {"bay_release": 0.0})
@@ -91,8 +98,27 @@ class FeatureWeightSpace:
             remaining = max(0.0, remaining - value)
         return tuple(coordinates)
 
+    def variables(self, base) -> tuple[DesignVariable, ...]:
+        """Stick-breaking coordinates, starting from the base parameters' weights."""
+        if self.unit_dimension == 0:
+            raise ValueError("The weight space needs at least two trainable weights")
+        if base.feature_version == 2 and "bay_release" in self.trainable_weights:
+            raise ValueError("Feature version 2 cannot train the bay_release weight")
+        baseline = self.to_unit_coordinates(base.weights)
+        return tuple(
+            DesignVariable(f"stick_{name}", 0.0, 1.0, value)
+            for name, value in zip(self.trainable_weights, baseline, strict=False)
+        )
+
+    def decode(self, x, base):
+        return replace(base, weights=self.from_unit_coordinates(x))
+
+    def describe(self, x, base) -> dict:
+        return {"weights": asdict(self.from_unit_coordinates(x))}
+
     def metadata(self):
         return {
+            "type": "feature_weights",
             "trainable_weights": list(self.trainable_weights),
             "fixed_weights": dict(self.fixed_weights),
             "trainable_budget": self.trainable_budget,

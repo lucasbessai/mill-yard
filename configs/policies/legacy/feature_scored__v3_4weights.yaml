@@ -1,4 +1,6 @@
 # Reproduce the previous smooth individual-wait/local-backlog policy.
+kind: feature_scored_policy
+schema_version: 1
 feature_version: 3
 weights:
   truck: 0.25

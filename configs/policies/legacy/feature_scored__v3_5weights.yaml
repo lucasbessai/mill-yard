@@ -1,4 +1,6 @@
 # Reproduce the previous five-weight example, without area waiting urgency.
+kind: feature_scored_policy
+schema_version: 1
 feature_version: 3
 weights:
   truck: 0.20

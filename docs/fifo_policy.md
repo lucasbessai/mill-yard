@@ -113,6 +113,8 @@ Both desktop policy menus include `fifo`. The optional flat YAML configuration
 lists all fixed rules:
 
 ```yaml
+kind: fifo_policy
+schema_version: 1
 low_fraction: 0.25
 target_fraction: 0.65
 max_refill_fraction: 0.75

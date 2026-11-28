@@ -9,8 +9,10 @@ initial conditions and do not follow moved assets.
 from dataclasses import asdict, dataclass, field, replace
 from itertools import combinations
 from math import inf
+from statistics import fmean
 
-from mill_yard.evaluations.objective import ObjectiveParameters, evaluate_objective
+from mill_yard.evaluations.objective import ObjectiveParameters
+from mill_yard.evaluations.runs import PolicyRun
 from mill_yard.model.configuration import (
     InitialConditions,
     TruckSchedule,
@@ -19,9 +21,13 @@ from mill_yard.model.configuration import (
 )
 from mill_yard.model.scenario import YardScenario
 from mill_yard.model.types import ConfigurationSource, Point
-from mill_yard.optimization.problem import DesignVariable, Evaluation
-from mill_yard.policies.factory import POLICY_NAMES, create_policy
-from mill_yard.simulation.engine import run_yard
+from mill_yard.optimization.problem import (
+    DesignVariable,
+    Evaluation,
+    check_seeds,
+    evaluate_serially,
+)
+from mill_yard.policies.factory import policy_spec
 
 # Movable asset kinds and the YardDesign field holding them.
 ASSET_GROUPS = {"pile": "piles", "stop": "stops", "infeed": "infeeds"}
@@ -50,7 +56,8 @@ class LayoutProblem:
     Constraints keep every moved asset at least ``min_spacing`` metres from
     every other located asset (stops, piles, and infeeds). A design that
     violates spacing is not simulated; its objective is reported as infinite.
-    The dispatch policy is fixed while the layout changes.
+    The dispatch policy is fixed while the layout changes. Each design runs
+    once per seed and reports the mean.
     """
 
     yard: YardDesign
@@ -59,7 +66,7 @@ class LayoutProblem:
     assets: tuple[MovableAsset, ...]
     policy: str = "fifo"
     policy_parameters: object = None
-    seed: int = 0
+    seeds: tuple[int, ...] = (0,)
     min_spacing: float = 0.0
     objective: ObjectiveParameters = field(default_factory=ObjectiveParameters)
     horizon: float | None = None
@@ -79,8 +86,9 @@ class LayoutProblem:
         for asset in self.assets:
             if (asset.kind, asset.id) not in locations:
                 raise ValueError(f"The yard has no {asset.kind} '{asset.id}'")
-        if self.policy not in POLICY_NAMES or self.policy == "human":
+        if not policy_spec(self.policy).automated:
             raise ValueError("Layout optimization requires an automated policy")
+        object.__setattr__(self, "seeds", check_seeds(self.seeds))
         if self.min_spacing < 0:
             raise ValueError("min_spacing must be nonnegative")
         variables = []
@@ -167,19 +175,36 @@ class LayoutProblem:
             self.min_spacing - locations[a].distance_to(locations[b]) for a, b in self._pairs
         )
 
-    def evaluate(self, x) -> Evaluation:
+    def jobs(self, x) -> list[PolicyRun]:
+        if any(value > 0 for value in self.constraints(x)):
+            return []  # Infeasible spacing: not simulated.
+        scenario = self.scenario(x)
+        return [
+            PolicyRun(scenario, self.policy, self.policy_parameters, seed, self.objective)
+            for seed in self.seeds
+        ]
+
+    def reduce(self, x, outcomes) -> Evaluation:
         constraints = self.constraints(x)
-        if any(value > 0 for value in constraints):
+        if not outcomes:
             return Evaluation(inf, constraints, {"simulated": False})
-        policy = create_policy(self.policy, seed=self.seed, parameters=self.policy_parameters)
-        result = run_yard(self.scenario(x), policy, record="summary")
-        score = evaluate_objective(result, self.objective)
+        components = {
+            name: fmean(getattr(o.score, name) for o in outcomes)
+            for name in ("truck_wait_minutes", "travel_metres", "shortfall_tonnes")
+        }
         return Evaluation(
-            score.total,
+            fmean(o.score.total for o in outcomes),
             constraints,
-            {"simulated": True, **asdict(score), "unfinished_trucks": len(result.state.trucks)},
-            simulations=1,
+            {
+                "simulated": True,
+                **components,
+                "unfinished_trucks": fmean(o.unfinished_trucks for o in outcomes),
+            },
+            simulations=len(outcomes),
         )
+
+    def evaluate(self, x) -> Evaluation:
+        return evaluate_serially(self, x)
 
     def describe(self, x) -> dict:
         return {
@@ -197,7 +222,7 @@ class LayoutProblem:
             "policy_parameters": None
             if self.policy_parameters is None
             else asdict(self.policy_parameters),
-            "seed": self.seed,
+            "seeds": list(self.seeds),
             "min_spacing": self.min_spacing,
             "objective": asdict(self.objective),
             "configuration_sources": [asdict(s) for s in self.configuration_sources],

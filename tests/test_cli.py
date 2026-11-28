@@ -287,7 +287,10 @@ def test_cli_rejects_wrong_policy_flags_and_invalid_simplex(arguments, capsys):
 def test_fifo_cli_saves_effective_baseline_settings(tmp_path, monkeypatch):
     root = Path(__file__).resolve().parents[1]
     config = tmp_path / "fifo.yaml"
-    config.write_text("target_fraction: 0.60\nbuffer_cycles: 1.5\n", encoding="utf-8")
+    config.write_text(
+        "kind: fifo_policy\nschema_version: 1\ntarget_fraction: 0.60\nbuffer_cycles: 1.5\n",
+        encoding="utf-8",
+    )
     monkeypatch.chdir(tmp_path)
     assert (
         main(
@@ -399,3 +402,14 @@ def test_optimize_command_rejects_layout_plot_for_policy_problems(capsys):
     with pytest.raises(SystemExit):
         main(["optimize", str(config), "--layout-plot", "x.png"])
     assert "--layout-plot requires" in capsys.readouterr().err
+
+
+def test_optimize_command_accepts_a_worker_override(capsys):
+    config = (
+        Path(__file__).resolve().parents[1]
+        / "configs/optimization/layout/1area_multi_mill__004trucks__2piles.yaml"
+    )
+    assert main(["optimize", str(config), "--budget", "3", "--workers", "2", "--quiet"]) == 0
+    assert "Evaluations:" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        main(["optimize", str(config), "--workers", "-1"])

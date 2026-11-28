@@ -1,4 +1,6 @@
 # Reproduce feature version 2: clipped wait and aggregate bay-waiting count.
+kind: feature_scored_policy
+schema_version: 1
 feature_version: 2
 weights:
   truck: 0.25

@@ -61,7 +61,13 @@ class Evaluation:
 
 
 class Problem(Protocol):
-    """Structural contract shared by every optimization subsystem."""
+    """Structural contract shared by every optimization subsystem.
+
+    Simulation-backed problems also provide ``jobs(x)`` (independent PolicyRuns,
+    empty when the design is rejected before simulating) and
+    ``reduce(x, outcomes)``; CachedProblem then runs the jobs of many designs
+    together in a RunPool. Problems without ``jobs`` are evaluated in-process.
+    """
 
     @property
     def kind(self) -> str: ...
@@ -79,6 +85,23 @@ class Problem(Protocol):
         ...
 
     def metadata(self) -> dict: ...
+
+
+def evaluate_serially(problem, x) -> Evaluation:
+    """Default ``evaluate`` for job-based problems: run their jobs in this process."""
+    return problem.reduce(x, [job() for job in problem.jobs(x)])
+
+
+def check_seeds(seeds) -> tuple[int, ...]:
+    """Validate a replication seed list (common random numbers across designs)."""
+    seeds = tuple(seeds)
+    if (
+        not seeds
+        or any(type(s) is not int or s < 0 for s in seeds)
+        or len(set(seeds)) != len(seeds)
+    ):
+        raise ValueError("seeds must be a nonempty list of unique nonnegative integers")
+    return seeds
 
 
 def to_unit(variables, x) -> tuple[float, ...]:
@@ -117,14 +140,18 @@ class CachedProblem:
     """Count unique evaluations, enforce the budget, and keep the incumbent.
 
     Solvers may revisit points; repeated vectors are served from the cache and
-    do not count toward the budget. ``None`` disables the budget.
+    do not count toward the budget. ``None`` disables the budget. The cache key
+    is the design alone, which is valid because every problem evaluates with a
+    fixed seed list. ``pool`` (a RunPool) runs simulation jobs; without one they
+    run serially in this process.
     """
 
-    def __init__(self, problem: Problem, budget: int | None = None):
+    def __init__(self, problem: Problem, budget: int | None = None, pool=None):
         if budget is not None and (type(budget) is not int or budget < 1):
             raise ValueError("budget must be a positive integer")
         self.problem = problem
         self.budget = budget
+        self.pool = pool
         self.cache: dict[tuple[float, ...], Evaluation] = {}
         self.history: list[HistoryPoint] = []
         self.best_x: tuple[float, ...] | None = None
@@ -142,20 +169,48 @@ class CachedProblem:
         return None if self.budget is None else self.budget - self.evaluations
 
     def __call__(self, x) -> Evaluation:
+        return self.evaluate_many([x])[0]
+
+    def _key(self, x) -> tuple[float, ...]:
         key = tuple(float(value) for value in x)
-        self.calls += 1
-        if key in self.cache:
-            self.cache_hits += 1
-            return self.cache[key]
-        if self.remaining is not None and self.remaining <= 0:
-            raise BudgetExhausted
         variables = self.problem.variables
         if len(key) != len(variables):
             raise ValueError(f"Expected {len(variables)} design values, got {len(key)}")
         for value, variable in zip(key, variables, strict=True):
             if not isfinite(value) or not variable.lower <= value <= variable.upper:
                 raise ValueError(f"{variable.name}={value} lies outside its bounds")
-        evaluation = self.problem.evaluate(key)
+        return key
+
+    def evaluate_many(self, xs) -> list[Evaluation]:
+        """Evaluate designs together; record them in the order given.
+
+        If the budget cannot cover every new design, the first ones that fit are
+        evaluated and recorded, then BudgetExhausted is raised.
+        """
+        keys = [self._key(x) for x in xs]
+        self.calls += len(keys)
+        new = list(dict.fromkeys(k for k in keys if k not in self.cache))
+        self.cache_hits += len(keys) - len(new)
+        allowed = new if self.remaining is None else new[: max(0, self.remaining)]
+        for key, evaluation in zip(allowed, self._compute(allowed), strict=True):
+            self._record(key, evaluation)
+        if len(allowed) < len(new):
+            raise BudgetExhausted
+        return [self.cache[k] for k in keys]
+
+    def _compute(self, keys) -> list[Evaluation]:
+        if not hasattr(self.problem, "jobs"):
+            return [self.problem.evaluate(k) for k in keys]
+        jobs = [self.problem.jobs(k) for k in keys]
+        flat = [job for group in jobs for job in group]
+        outcomes = self.pool.map(flat) if self.pool is not None else [job() for job in flat]
+        results, start = [], 0
+        for key, group in zip(keys, jobs, strict=True):
+            results.append(self.problem.reduce(key, outcomes[start : start + len(group)]))
+            start += len(group)
+        return results
+
+    def _record(self, key, evaluation):
         if len(evaluation.constraints) != self.problem.constraint_count:
             raise ValueError("Problem returned the wrong number of constraints")
         if not isfinite(evaluation.violation) or (
@@ -177,7 +232,6 @@ class CachedProblem:
                 self.simulations,
             )
         )
-        return evaluation
 
     def blackbox(self, x) -> list:
         """OMADS form ``[f, [g_1, ...]]``; an empty constraint list becomes ``[0]``."""
