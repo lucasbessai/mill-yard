@@ -177,13 +177,15 @@ def test_reservation_branches_match_deepcopy_and_do_not_mutate_parents(bay_obser
     state.piles["pile"].amount = 10
     original = asdict(state)
     for a in candidates(state, yard):
-        branch = _reserved_branch(state, yard, a)
+        branch = _reserved_branch(state, a)
         expected = deepcopy(state)
         reserve(expected, yard, a)
+        # Branches record material reservations only, not the loader's own job.
+        expected.loaders[a.loader_id].assignment = None
         assert asdict(branch) == asdict(expected)
         parent = asdict(branch)
         for b in candidates(branch, yard):
-            _reserved_branch(branch, yard, b)
+            _reserved_branch(branch, b)
             assert asdict(branch) == parent
         assert asdict(state) == original
 
@@ -194,8 +196,9 @@ def test_cached_features_match_uncached_sets_across_shared_effects(bay_observati
     for version in (2, 3, 4):
         cache = ObservationFeatures(state, yard, FeatureParameters(), version)
         for first in candidates(state, yard):
-            branch = _reserved_branch(state, yard, first)
-            for chosen in [[first], *([first, b] for b in candidates(branch, yard))]:
+            branch = _reserved_branch(state, first)
+            others = [b for b in candidates(branch, yard) if b.loader_id != first.loader_id]
+            for chosen in [[first], *([first, b] for b in others)]:
                 expected = aggregate_features(chosen, state, yard, feature_version=version)
                 assert cache.joint(chosen) == pytest.approx(expected)
                 assert cache.joint(chosen[::-1]) == pytest.approx(expected)

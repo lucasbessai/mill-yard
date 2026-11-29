@@ -399,10 +399,28 @@ dispatcher and are not rewritten.
 The search caches pair features and the original bay forecast only for the current
 decision. Repeated net pile changes, infeed delivery plans, and pickup sets also
 share feature calculations within that observation. Reservation branches copy just
-the mutable reservation objects they change;
-the original observation remains untouched. These changes reduce repeated work
-without pruning assignment sets or changing the score/tie rules. The search is
-still exponential and can pause a GUI decision on larger fleets/choice sets.
+the mutable reservation objects they change, and candidates are generated for one
+loader at a time; the original observation remains untouched. The tie-break key is
+computed only when two scores are within tolerance.
+
+The search also skips sets that cannot win. Two idle loaders adjacent in ID order are
+*interchangeable* when their capacity, speed, pickup and deposit rates, and current
+location are equal: every feature and duration then depends on the job, not on which
+of the two does it. For such a pair, with the earlier loader `A` and the later `B`:
+
+- If `A` idles, `B` idles too. The set where `A` takes `B`'s job instead scores the
+  same and is preferred by the tie-break (`A`'s ID sorts first).
+- If `B`'s job sorts before `A`'s and the two jobs share no source and no
+  destination, the set is skipped. Each job's maximal quantity is then unaffected
+  by the other, so swapping them gives a generated set with exactly the same
+  reservations and score, and a smaller tie key. Jobs that share a truck, pile, or
+  infeed are always searched, because swapping them changes how the quantity splits.
+
+The returned set is therefore the one an unpruned search returns. A test checks
+this against a plain reference search on random observations, and every bundled
+experiment reproduces its event history. On `3areas_central__042trucks_waves_480min`
+(three identical loaders) the symmetry rule removes about 57% of the leaves. The
+search is still exponential and can pause a GUI decision on larger fleets/choice sets.
 
 ### Trainable versus fixed weights
 

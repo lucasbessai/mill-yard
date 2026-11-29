@@ -272,14 +272,14 @@ def aggregate_features(
 
 
 def _pile_changes(assignments, context):
-    return tuple(
-        fsum(
-            (a.quantity if a.destination_kind == "pile" and a.destination_id == pile.id else 0)
-            - (a.quantity if a.source_kind == "pile" and a.source_id == pile.id else 0)
-            for a in assignments
-        )
-        for pile in context.piles
-    )
+    """Net change per pile, in context order; fsum makes it order-independent."""
+    deltas = {}
+    for a in assignments:
+        if a.destination_kind == "pile":
+            deltas.setdefault(a.destination_id, []).append(a.quantity)
+        if a.source_kind == "pile":
+            deltas.setdefault(a.source_id, []).append(-a.quantity)
+    return tuple(fsum(deltas.get(pile.id, ())) for pile in context.piles)
 
 
 def _inventory_total(changes, state, context, p):

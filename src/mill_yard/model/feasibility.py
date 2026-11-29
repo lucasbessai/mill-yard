@@ -2,45 +2,53 @@
 
 from copy import deepcopy
 
-from mill_yard.model.scenario import YardLayout
+from mill_yard.model.scenario import LoaderSpec, YardLayout
 from mill_yard.model.state import Assignment, YardState
 
 EPS = 1e-9
 
 
 def candidates(state: YardState, scenario: YardLayout) -> list[Assignment]:
-    """Return maximal currently feasible quantities for each loader and route."""
+    """Return maximal currently feasible quantities for each idle loader and route."""
     result = []
     for loader in scenario.loaders:
-        if state.loaders[loader.id].assignment is not None:
+        if state.loaders[loader.id].assignment is None:
+            result.extend(loader_candidates(state, scenario, loader))
+    return result
+
+
+def loader_candidates(
+    state: YardState, scenario: YardLayout, loader: LoaderSpec
+) -> list[Assignment]:
+    """Return one loader's maximal feasible quantities, assuming the loader is idle.
+
+    Only material reservations are read, so callers searching assignment sets can
+    skip recording the loader's own assignment in their trial states.
+    """
+    result = []
+    for truck in state.trucks.values():
+        if truck.stop_id is None:
             continue
-        for truck in state.trucks.values():
-            if truck.stop_id is None:
-                continue
-            for pile in scenario.piles:
-                dest = state.piles[pile.id]
-                quantity = min(
-                    loader.capacity,
-                    truck.remaining_quantity - truck.reserved_quantity,
-                    pile.capacity - dest.amount - dest.reserved_incoming,
-                )
-                if quantity > EPS:
-                    result.append(
-                        Assignment(loader.id, "truck", truck.id, "pile", pile.id, quantity)
-                    )
         for pile in scenario.piles:
-            source = state.piles[pile.id]
-            for infeed in scenario.infeeds:
-                dest = state.infeeds[infeed.id]
-                quantity = min(
-                    loader.capacity,
-                    source.amount - source.reserved_outgoing,
-                    infeed.capacity - dest.amount - dest.reserved_incoming,
-                )
-                if quantity > EPS:
-                    result.append(
-                        Assignment(loader.id, "pile", pile.id, "infeed", infeed.id, quantity)
-                    )
+            dest = state.piles[pile.id]
+            quantity = min(
+                loader.capacity,
+                truck.remaining_quantity - truck.reserved_quantity,
+                pile.capacity - dest.amount - dest.reserved_incoming,
+            )
+            if quantity > EPS:
+                result.append(Assignment(loader.id, "truck", truck.id, "pile", pile.id, quantity))
+    for pile in scenario.piles:
+        source = state.piles[pile.id]
+        for infeed in scenario.infeeds:
+            dest = state.infeeds[infeed.id]
+            quantity = min(
+                loader.capacity,
+                source.amount - source.reserved_outgoing,
+                infeed.capacity - dest.amount - dest.reserved_incoming,
+            )
+            if quantity > EPS:
+                result.append(Assignment(loader.id, "pile", pile.id, "infeed", infeed.id, quantity))
     return result
 
 

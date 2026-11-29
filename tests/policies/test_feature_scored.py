@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 
 from mill_yard.model.feasibility import candidates, reserve, validate_joint
+from mill_yard.model.scenario import InfeedSpec, LoaderSpec, PileSpec, StopSpec, YardScenario
 from mill_yard.model.state import Assignment, InventoryState, LoaderState, TruckState, YardState
-from mill_yard.model.types import Point
+from mill_yard.model.types import Arrival, Point
 from mill_yard.policies.base import PolicyContext
 from mill_yard.policies.factory import create_policy
 from mill_yard.policies.feature_scored import FeatureScoredParameters, FeatureScoredPolicy
@@ -357,3 +358,99 @@ def test_singleton_joint_score_matches_pair_score(observation):
         assert policy.score_joint([assignment], state, context) == pytest.approx(
             policy.score(assignment, state, context)
         )
+
+
+def _exhaustive_reference(policy, state, context):
+    """The unpruned search: score every generated set with the original tie rule."""
+    from math import fsum
+
+    from mill_yard.model.timing import route
+
+    ids = sorted(s.id for s in context.loaders if state.loaders[s.id].assignment is None)
+
+    def key(a):
+        return (a.loader_id, a.source_kind, a.source_id, a.destination_kind, a.destination_id,
+                a.quantity)  # fmt: skip
+
+    def tie(chosen):
+        distances = []
+        for a in chosen:
+            source, destination = route(a, state, context)
+            distances.append(
+                state.loaders[a.loader_id].location.distance_to(source)
+                + source.distance_to(destination)
+            )
+        return fsum(distances), len(chosen), tuple(sorted(map(key, chosen)))
+
+    best, best_score, best_tie, leaves = [], 0.0, (0.0, 0, ()), 0
+
+    def search(index, trial, chosen):
+        nonlocal best, best_score, best_tie, leaves
+        if index == len(ids):
+            leaves += 1
+            value, k = policy.score_joint(chosen, state, context), tie(chosen)
+            if value > best_score + 1e-9 or (abs(value - best_score) <= 1e-9 and k < best_tie):
+                best, best_score, best_tie = list(chosen), value, k
+            return
+        search(index + 1, trial, chosen)
+        for a in sorted((a for a in candidates(trial, context) if a.loader_id == ids[index]),
+                        key=key):  # fmt: skip
+            branch = deepcopy(trial)
+            reserve(branch, context, a)
+            search(index + 1, branch, [*chosen, a])
+
+    search(0, deepcopy(state), [])
+    return best, leaves
+
+
+@pytest.mark.parametrize("seed", range(30))
+def test_pruned_search_matches_exhaustive_with_interchangeable_loaders(seed):
+    """Symmetry pruning and lazy tie keys must return exactly the exhaustive choice.
+
+    Random stock, truck sizes, and weights, with interchangeable co-located loaders
+    plus a distinct one. Loaders often share a truck or pile, where a swapped set is
+    a different set (quantities split differently) and must not be pruned.
+    """
+    import random
+
+    rng = random.Random(seed)
+    loaders = (
+        LoaderSpec("a", Point(0, 0), 10, 10, 5, 5),
+        LoaderSpec("b", Point(0, 0), 10, 10, 5, 5),
+        LoaderSpec("c", Point(0, 0), 10, 10, 5, 5),
+        LoaderSpec("d", Point(30, 0), 10, 10, 5, 5),
+    )[: rng.choice((3, 4))]
+    trucks = (rng.choice((5, 12, 15, 25)), rng.choice((5, 15)))
+    piles = (rng.uniform(0, 40), rng.uniform(0, 15))
+    infeeds = (rng.uniform(0, 12), rng.uniform(0, 30))
+    scenario = YardScenario(
+        horizon=120,
+        arrivals=(Arrival(0, trucks[0], "t1"), Arrival(0, trucks[1], "t2")),
+        stops=(StopSpec("s1", Point(0, 0), 2), StopSpec("s2", Point(0, 20), 2)),
+        piles=(PileSpec("p1", Point(10, 0), 40, 20), PileSpec("p2", Point(10, 20), 15, 12)),
+        infeeds=(
+            InfeedSpec("m1", Point(20, 0), 30, 4, 0.5, 2, 8),
+            InfeedSpec("m2", Point(20, 20), 30, 10, 0.2, 2, 8),
+        ),
+        loaders=loaders,
+    )
+    context = PolicyContext.from_scenario(scenario)
+    state = YardState(
+        time=10,
+        trucks={
+            "t1": TruckState("t1", 0, trucks[0], stop_id="s1"),
+            "t2": TruckState("t2", 0, trucks[1], stop_id="s2"),
+        },
+        queues={"main": []},
+        stops={"s1": "t1", "s2": "t2"},
+        piles={"p1": InventoryState(piles[0]), "p2": InventoryState(piles[1])},
+        infeeds={"m1": InventoryState(infeeds[0]), "m2": InventoryState(infeeds[1])},
+        loaders={s.id: LoaderState(s.id, s.location) for s in loaders},
+    )
+    raw = [rng.random() for _ in range(5)]
+    weights = FeatureWeights(*(w / sum(raw) for w in raw))
+    if seed == 0:  # Every set ties with idle on cost alone: tie-break only.
+        weights = FeatureWeights(0.0, 0.0, 0.0, 1.0, 0.0)
+    policy = FeatureScoredPolicy(FeatureScoredParameters(weights))
+    expected, _ = _exhaustive_reference(policy, state, context)
+    assert policy.choose(state, context) == expected
