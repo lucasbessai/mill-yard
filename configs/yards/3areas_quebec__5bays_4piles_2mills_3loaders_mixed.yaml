@@ -1,0 +1,135 @@
+# Simplified Quebec softwood sawmill log yard. Units: minutes, metres, tonnes.
+# Source: Beaudoin, LeBel and Soussi (2012), INFOR 50(4):175-185 (Les Produits
+# Forestiers DG, Saint-Aurelie, QC). Values are from the paper unless marked
+# "assumed"; geometry was scaled by eye from its Figure 1 (about +/- 20 m).
+# Origin: the truck scale. x points east, y north.
+#
+# Simplifications forced by the model (see configs/README.md, 3areas_quebec):
+# - One homogeneous material: any pile can feed either mill entrance, and trailer
+#   type only selects the unloading area. In the real yard tree-length wood goes
+#   to the slasher and shortwood to the wave.
+# - The stocking zones (44 and 30 deck areas) are aggregated into three piles.
+# - Trucks unload beside a deck, so each bay sits about 40 m from its pile; scale
+#   crossings, truck driving, and direct truck-to-slasher unloading are absent.
+# - All loaders can serve every task. Retrieval uses the same carry capacity and
+#   handling rates as truck unloading.
+kind: yard
+schema_version: 1
+unloading_areas:
+# Tree-length trailers unload in the large stocking zone (5) west of the mill.
+- id: tree_length
+  queue_location:
+    x: -260
+    y: 40
+# Shortwood trailers unload in the shortwood zone (6) north of the mill.
+- id: shortwood
+  queue_location:
+    x: -40
+    y: 120
+# Flatbed trailers are measured log by log in the measuring zone (4) by the scale.
+- id: measuring
+  queue_location:
+    x: 30
+    y: -20
+stops:
+- id: tl-east
+  location:
+    x: -150
+    y: 100
+  max_loaders: 1
+  area_id: tree_length
+- id: tl-west
+  location:
+    x: -400
+    y: 160
+  max_loaders: 1
+  area_id: tree_length
+- id: sw-1
+  location:
+    x: -110
+    y: 190
+  max_loaders: 1
+  area_id: shortwood
+- id: sw-2
+  location:
+    x: -40
+    y: 180
+  max_loaders: 1
+  area_id: shortwood
+- id: measure-1
+  location:
+    x: -10
+    y: 30
+  max_loaders: 1
+  area_id: measuring
+piles:
+# East half of the tree-length zone, about 150 m from the slasher.
+- id: tl_east
+  location:
+    x: -150
+    y: 140
+  capacity: 8000  # assumed: decks hold weeks of stock
+  max_loaders: 2
+# West half of the tree-length zone, about 450 m from the slasher.
+- id: tl_west
+  location:
+    x: -400
+    y: 200
+  capacity: 8000  # assumed
+  max_loaders: 2
+- id: shortwood
+  location:
+    x: -75
+    y: 225
+  capacity: 6000  # assumed
+  max_loaders: 2
+# Measured flatbed loads wait here; small, so it must be cleared regularly.
+- id: measure
+  location:
+    x: -40
+    y: 40
+  capacity: 300  # assumed: about ten flatbed loads
+  max_loaders: 1
+infeeds:
+# Mill demand 90 t/h: 65% at the slasher (58.5 t/h), 35% at the wave (31.5 t/h).
+# low = the paper's reorder points; capacity = feeding-deck stock limits.
+- id: slasher
+  location:
+    x: 35
+    y: 135
+  capacity: 300
+  consumption_rate: 0.975
+  low: 20
+  target: 150  # assumed: half the deck
+  max_loaders: 1
+- id: wave
+  location:
+    x: 15
+    y: 165
+  capacity: 100
+  consumption_rate: 0.525
+  low: 10
+  target: 50  # assumed: half the deck
+  max_loaders: 1
+loaders:
+# Tanguay and Liebherr: 25 km/h; retrieve with a 35 t trailer. Handling rates
+# compromise the paper's truck unloading (about 3.7 t/min overall, Table 2) and
+# trailer retrieval (about 6.8 t/min loading, 4.7 t/min unloading, Figure 8):
+# 0.315 min/t models a 35 t retrieval in 11 min and a 37 t truck in 12 min.
+- id: tanguay
+  capacity: 35
+  speed: 416.667
+  pickup_rate: 7.5
+  deposit_rate: 5.5
+- id: liebherr
+  capacity: 35
+  speed: 416.667
+  pickup_rate: 7.5
+  deposit_rate: 5.5
+# Volvo: 40 km/h; unloads about 15% slower than the others (Table 2). The paper
+# gives no Volvo retrieval data, so its 15 t carry capacity is assumed.
+- id: volvo
+  capacity: 15
+  speed: 666.667
+  pickup_rate: 6.5
+  deposit_rate: 4.5

@@ -155,6 +155,9 @@ The file names follow `<family>__<workload>__<variables>.yaml`.
 | `policy/2areas_uneven__012trucks__fifo_thresholds.yaml` | 3 | FIFO replenishment thresholds (`parameter_bounds`). |
 | `layout/1area_multi_mill__004trucks__2piles.yaml` | 4 | Small, quick (about 0.2 s per simulation). |
 | `layout/3areas_central__042trucks__4piles.yaml` | 8 | Eight-hour, three-area yard. |
+| `policy/3areas_quebec__reference3days__4weights.yaml` | 3 | Real log yard, three sampled 14-hour days (about 2 s each). |
+| `policy/3areas_quebec__reference3days__fifo_thresholds.yaml` | 3 | FIFO (the yard's current practice) on the same days. |
+| `layout/3areas_quebec__070trucks__3piles.yaml` | 6 | Stocking decks, each bounded to its real zone. |
 
 ## Solvers
 

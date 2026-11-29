@@ -1,0 +1,33 @@
+# Sampled 3areas_quebec day: first four hours at reference rates.
+# Source: Beaudoin, LeBel and Soussi (2012), INFOR 50(4):175-185; see
+# src/mill_yard/scenarios/log_yard_2010.py. Regenerate with
+# scripts/generate_log_yard_schedules.py (do not edit by hand).
+# seed: 4, intensity: 1.0, expected trucks: 19.0
+# Per area (trucks, tonnes): measuring 1, 30 t, shortwood 6, 293 t, tree_length 15, 796 t
+# Units: minutes, metres, tonnes.
+kind: truck_schedule
+schema_version: 1
+horizon: 240
+arrivals:
+- {time: 7.1, quantity: 33.7, id: tl001, area_id: tree_length}
+- {time: 8.7, quantity: 29.8, id: fb001, area_id: measuring}
+- {time: 38, quantity: 35.5, id: tl002, area_id: tree_length}
+- {time: 42.8, quantity: 42.6, id: tl003, area_id: tree_length}
+- {time: 61.2, quantity: 54, id: osw001, area_id: shortwood}
+- {time: 74.9, quantity: 55.5, id: otl001, area_id: tree_length}
+- {time: 79, quantity: 72.4, id: otl002, area_id: tree_length}
+- {time: 80.2, quantity: 63.7, id: otl003, area_id: tree_length}
+- {time: 81.4, quantity: 31.4, id: sw001, area_id: shortwood}
+- {time: 87.4, quantity: 57.3, id: otl004, area_id: tree_length}
+- {time: 91.3, quantity: 41.2, id: sw002, area_id: shortwood}
+- {time: 98.9, quantity: 49.5, id: osw002, area_id: shortwood}
+- {time: 112.6, quantity: 63.9, id: otl005, area_id: tree_length}
+- {time: 119.6, quantity: 69, id: otl006, area_id: tree_length}
+- {time: 129.7, quantity: 77.8, id: otl007, area_id: tree_length}
+- {time: 131.9, quantity: 49.6, id: otl008, area_id: tree_length}
+- {time: 140.2, quantity: 36.4, id: sw003, area_id: shortwood}
+- {time: 158, quantity: 32.2, id: tl004, area_id: tree_length}
+- {time: 166.4, quantity: 49.9, id: otl009, area_id: tree_length}
+- {time: 177.1, quantity: 56.8, id: otl010, area_id: tree_length}
+- {time: 178.3, quantity: 80.7, id: osw003, area_id: shortwood}
+- {time: 224.8, quantity: 35.8, id: tl005, area_id: tree_length}

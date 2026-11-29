@@ -1,0 +1,81 @@
+# Sampled 3areas_quebec day: February 2010 reference rates.
+# Source: Beaudoin, LeBel and Soussi (2012), INFOR 50(4):175-185; see
+# src/mill_yard/scenarios/log_yard_2010.py. Regenerate with
+# scripts/generate_log_yard_schedules.py (do not edit by hand).
+# seed: 1, intensity: 1.0, expected trucks: 66.7
+# Per area (trucks, tonnes): measuring 3, 89 t, shortwood 30, 1334 t, tree_length 37, 1708 t
+# Units: minutes, metres, tonnes.
+kind: truck_schedule
+schema_version: 1
+horizon: 840
+arrivals:
+- {time: 3.6, quantity: 32.1, id: sw001, area_id: shortwood}
+- {time: 5.4, quantity: 53, id: osw001, area_id: shortwood}
+- {time: 10.7, quantity: 65.3, id: otl001, area_id: tree_length}
+- {time: 18.6, quantity: 52.4, id: otl002, area_id: tree_length}
+- {time: 21, quantity: 38.6, id: sw002, area_id: shortwood}
+- {time: 23.3, quantity: 34.4, id: sw003, area_id: shortwood}
+- {time: 52.5, quantity: 39.8, id: tl001, area_id: tree_length}
+- {time: 71.9, quantity: 41.8, id: osw002, area_id: shortwood}
+- {time: 77.3, quantity: 89.3, id: otl003, area_id: tree_length}
+- {time: 107.2, quantity: 38.1, id: tl002, area_id: tree_length}
+- {time: 113.5, quantity: 49, id: otl004, area_id: tree_length}
+- {time: 142.3, quantity: 85.3, id: osw003, area_id: shortwood}
+- {time: 153.9, quantity: 65.8, id: osw004, area_id: shortwood}
+- {time: 171.3, quantity: 50.3, id: osw005, area_id: shortwood}
+- {time: 176.1, quantity: 37, id: tl003, area_id: tree_length}
+- {time: 176.7, quantity: 37.7, id: tl004, area_id: tree_length}
+- {time: 183.7, quantity: 37.4, id: tl005, area_id: tree_length}
+- {time: 192.8, quantity: 35.3, id: sw004, area_id: shortwood}
+- {time: 202.8, quantity: 47.3, id: otl005, area_id: tree_length}
+- {time: 216.5, quantity: 31.7, id: fb001, area_id: measuring}
+- {time: 219.7, quantity: 37, id: sw005, area_id: shortwood}
+- {time: 278.3, quantity: 69.5, id: otl006, area_id: tree_length}
+- {time: 287.3, quantity: 36.3, id: sw006, area_id: shortwood}
+- {time: 296.9, quantity: 40.8, id: sw007, area_id: shortwood}
+- {time: 297.6, quantity: 34.3, id: sw008, area_id: shortwood}
+- {time: 300.3, quantity: 52.1, id: osw006, area_id: shortwood}
+- {time: 302.5, quantity: 36.4, id: sw009, area_id: shortwood}
+- {time: 311.7, quantity: 75.5, id: otl007, area_id: tree_length}
+- {time: 314.9, quantity: 40.4, id: tl006, area_id: tree_length}
+- {time: 333.4, quantity: 29.5, id: tl007, area_id: tree_length}
+- {time: 334, quantity: 79.3, id: osw007, area_id: shortwood}
+- {time: 334.3, quantity: 25.5, id: fb002, area_id: measuring}
+- {time: 336.8, quantity: 44.4, id: otl008, area_id: tree_length}
+- {time: 337.9, quantity: 75.4, id: otl009, area_id: tree_length}
+- {time: 347.5, quantity: 44.6, id: tl008, area_id: tree_length}
+- {time: 374.7, quantity: 51.8, id: osw008, area_id: shortwood}
+- {time: 377.4, quantity: 31.8, id: sw010, area_id: shortwood}
+- {time: 397.9, quantity: 52.3, id: osw009, area_id: shortwood}
+- {time: 398.3, quantity: 38.2, id: tl009, area_id: tree_length}
+- {time: 419.1, quantity: 42.2, id: otl010, area_id: tree_length}
+- {time: 425.8, quantity: 54.8, id: osw010, area_id: shortwood}
+- {time: 477.5, quantity: 39.7, id: sw011, area_id: shortwood}
+- {time: 508.3, quantity: 51, id: otl011, area_id: tree_length}
+- {time: 528, quantity: 35, id: sw012, area_id: shortwood}
+- {time: 545, quantity: 41.2, id: osw011, area_id: shortwood}
+- {time: 548.2, quantity: 41.5, id: tl010, area_id: tree_length}
+- {time: 568.7, quantity: 37.6, id: tl011, area_id: tree_length}
+- {time: 573.5, quantity: 45.2, id: otl012, area_id: tree_length}
+- {time: 580.4, quantity: 38.8, id: tl012, area_id: tree_length}
+- {time: 602.8, quantity: 34.9, id: tl013, area_id: tree_length}
+- {time: 607.9, quantity: 38.9, id: sw013, area_id: shortwood}
+- {time: 636.1, quantity: 50, id: otl013, area_id: tree_length}
+- {time: 641.4, quantity: 41.1, id: tl014, area_id: tree_length}
+- {time: 666.5, quantity: 28, id: tl015, area_id: tree_length}
+- {time: 695.4, quantity: 38.9, id: tl016, area_id: tree_length}
+- {time: 706.6, quantity: 38, id: tl017, area_id: tree_length}
+- {time: 711.3, quantity: 34.6, id: sw014, area_id: shortwood}
+- {time: 721.7, quantity: 36.7, id: tl018, area_id: tree_length}
+- {time: 735.9, quantity: 42, id: tl019, area_id: tree_length}
+- {time: 743.3, quantity: 45.2, id: otl014, area_id: tree_length}
+- {time: 748.1, quantity: 68.8, id: otl015, area_id: tree_length}
+- {time: 750.3, quantity: 52.3, id: osw012, area_id: shortwood}
+- {time: 753.9, quantity: 39.6, id: sw015, area_id: shortwood}
+- {time: 754.3, quantity: 39.7, id: tl020, area_id: tree_length}
+- {time: 758.8, quantity: 35.2, id: sw016, area_id: shortwood}
+- {time: 792.4, quantity: 39.1, id: tl021, area_id: tree_length}
+- {time: 805.6, quantity: 38.9, id: tl022, area_id: tree_length}
+- {time: 806.9, quantity: 31.9, id: fb003, area_id: measuring}
+- {time: 814.6, quantity: 27.2, id: sw017, area_id: shortwood}
+- {time: 835.2, quantity: 47.3, id: sw018, area_id: shortwood}

@@ -78,6 +78,10 @@ or 45 trucks. The two-mill case is grouped under `configs/experiments/validation
 These examples are illustrative rather than calibrated.
 `configs/experiments/queues/` adds independent unloading areas, each with its own FIFO queue
 and one or more bays; trucks cannot move into another area's free bay.
+`configs/experiments/log_yard/` approximates a real Quebec sawmill log yard
+(Beaudoin et al. 2012): 14-hour days with about 70 sampled trucks (133 on a peak day),
+three mixed loaders, and two mill entrances. See [the log yard notes](docs/log_yard_2010.md)
+for sources, assumptions, and limits.
 
 You can select the three inputs directly and optionally override the horizon:
 

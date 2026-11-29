@@ -1,0 +1,24 @@
+# Tune FIFO (the yard's current first-in, first-out practice in the paper) on the
+# same three reference days. FifoParameters requires low < target <= max_refill;
+# designs that break it are infeasible and not simulated. About 1.5 s per day.
+kind: policy_optimization
+schema_version: 1
+experiments:
+  - ../../experiments/log_yard/3areas_quebec__070trucks_reference_day1_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__068trucks_reference_day2_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__073trucks_reference_day3_840min.yaml
+policy: fifo
+policy_config: ../../policies/fifo.yaml
+parameter_bounds:
+  low_fraction: [0.05, 0.5]
+  target_fraction: [0.3, 0.9]
+  max_refill_fraction: [0.5, 1.0]
+objective:
+  reference_wait: 600
+  reference_distance: 40000
+  reference_shortfall: 10
+solver:
+  method: omads
+  budget: 100
+  seed: 42
+  workers: 3

@@ -1,0 +1,41 @@
+# Feature references rescaled for the 3areas_quebec log yard; illustrative weights.
+# The bundled profile's references suit small yards with jobs of a few minutes.
+# Here a job takes about 12 minutes of handling, so its cost outweighed a fresh
+# truck's waiting value and loaders idled while queues grew (27-52 of about 70
+# trucks unfinished per day).
+kind: feature_scored_policy
+schema_version: 1
+feature_version: 4
+# Inventory weight 0: with thousands of tonnes in stock, the pile term only moved
+# wood between piles and the mill, tripling loader travel without reducing waits.
+weights:
+  truck: 0.30
+  mill: 0.45
+  inventory: 0.0
+  cost: 0.25
+  bay_release: 0.0
+
+# Fixed feature-definition assumptions, not optimization weights.
+features:
+  # The paper's median truck wait is about 7 minutes (Figure 11).
+  wait_reference: 10.0
+  queue_reference: 3.0
+  # The slasher deck (150 t at 0.975 t/min) lasts about 150 minutes.
+  mill_time_reference: 60.0
+  # One trailer retrieval.
+  inventory_reference: 35.0
+  cost_reference: 120.0
+  truck_wait_share: 0.75
+  mill_stockout_share: 0.75
+  pile_lead_time: 30.0
+  # Pile targets near the morning stock (about 10 500 t), not a small buffer.
+  yard_safety_stock: 10000.0
+  residence_time: 60.0
+  distance_cost: 0.01
+  active_time_cost: 1.0
+  # Holding wood for minutes is irrelevant in a yard that stores it for weeks.
+  holding_cost: 0.0
+  bay_time_reference: 30.0
+  bay_queue_reference: 5.0
+  truck_area_wait_share: 0.20
+  area_wait_reference: 10.0

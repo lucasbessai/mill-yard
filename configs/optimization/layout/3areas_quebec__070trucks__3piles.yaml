@@ -1,0 +1,28 @@
+# Place the three stocking decks of the Quebec log yard under FIFO dispatch, each
+# within its real zone in the paper's Figure 1. Bays, the measuring pile, and the
+# mill entrances stay fixed. About 1.5 s per simulation.
+kind: layout_optimization
+schema_version: 1
+experiment: ../../experiments/log_yard/3areas_quebec__070trucks_reference_day1_840min.yaml
+policy: fifo
+policy_config: ../../policies/fifo.yaml
+assets:
+  # Tree-length stocking zone (5), west of the mill.
+  - {kind: pile, id: tl_east, x: [-540, -20], y: [40, 280]}
+  - {kind: pile, id: tl_west, x: [-540, -20], y: [40, 280]}
+  # Shortwood stocking zone (6), north of the mill.
+  - {kind: pile, id: shortwood, x: [-150, 10], y: [160, 280]}
+bounds:
+  x: [-540, 10]
+  y: [40, 280]
+min_spacing: 30
+objective:
+  reference_wait: 600
+  reference_distance: 40000
+  reference_shortfall: 10
+solver:
+  method: coordinate
+  budget: 100
+  workers: 4
+  coordinate:
+    poll: exhaustive

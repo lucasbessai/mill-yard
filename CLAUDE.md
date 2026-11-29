@@ -166,6 +166,10 @@ Scenarios are composed from three independent YAML files plus an experiment pres
 - `configs/optimization/{policy,layout}/` holds optimization problems that reference the above.
 - `configs/experiments/` holds presets that reference the three files by paths **relative to the
   experiment file**.
+- The `3areas_quebec` family (`experiments/log_yard/`) approximates a real yard from a
+  published study ([docs/log_yard_2010.md](docs/log_yard_2010.md)). Its schedules are generated
+  by `scripts/generate_log_yard_schedules.py` from `mill_yard.scenarios.log_yard_2010`; don't
+  edit them by hand (a test compares them with the generator).
 
 Policy choice is deliberately not part of an experiment. Every file, including policy
 parameter files and weight spaces, declares `kind` and `schema_version: 1`. The loader is strict: unknown keys and duplicate keys are errors.
@@ -176,7 +180,7 @@ historical regression data and is excluded from comparison batches. More detail 
 
 ## Tests
 
-Tests are organized as `tests/{config,evaluations,gui,optimization,policies,simulation}/` plus
+Tests are organized as `tests/{config,evaluations,gui,optimization,policies,scenarios,simulation}/` plus
 `test_cli.py`. The shared
 fixtures in `tests/conftest.py` (`tiny_yard`, `multi_area_yard`) build `YardScenario` objects
 directly in Python. Build small scenarios inline the same way, not from YAML. GUI tests cover the

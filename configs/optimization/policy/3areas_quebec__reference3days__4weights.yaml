@@ -1,0 +1,22 @@
+# One feature-scored weight vector for three sampled reference days of the Quebec
+# log yard; minimizes their mean objective. Each design runs three 14-hour days
+# (about 4 s each), so a budget of 100 is up to 300 simulations.
+# Objective references are roughly one FIFO day: 600 truck-minutes of waiting and
+# 40 km of loader travel (the paper reports about 21 km for its narrower scope).
+kind: policy_optimization
+schema_version: 1
+experiments:
+  - ../../experiments/log_yard/3areas_quebec__070trucks_reference_day1_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__068trucks_reference_day2_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__073trucks_reference_day3_840min.yaml
+policy_config: ../../policies/feature_scored__v4_4weights_log_yard.yaml
+weight_space: ../feature_scored__4trainable_weights.yaml
+objective:
+  reference_wait: 600
+  reference_distance: 40000
+  reference_shortfall: 10
+solver:
+  method: omads
+  budget: 100
+  seed: 42
+  workers: 3
