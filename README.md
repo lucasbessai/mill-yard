@@ -352,6 +352,7 @@ mill-yard/
 ├── scripts/                   Standalone tools over the Python API (most print CSV)
 │   ├── compare_*.py           Compare policies, objectives, or optimizers on examples
 │   ├── sweep_policy_weights.py  One-at-a-time weight sensitivity
+│   ├── sweep_landscape.py     One- and two-dimensional slices of the policy or layout objective
 │   ├── generate_log_yard_schedules.py  Regenerate the Quebec truck schedules
 │   ├── studies/               The scripts behind each results/ folder, named after it
 │   └── presentation/          GIF recorder for the presentation
@@ -640,6 +641,17 @@ uv run python scripts/compare_objectives.py configs/experiments/traffic/1area_sh
 uv run python scripts/compare_optimizers.py configs/optimization/policy/1area_shared__015trucks_2loaders__4weights.yaml --methods omads de coordinate --budget 100 --plot runs/optimization/methods.png
 uv run python scripts/sweep_policy_weights.py configs/optimization/policy/1area_shared__015trucks_2loaders__4weights.yaml --plot runs/optimization/sweep.png
 ```
+
+Plot slices of the Quebec objective landscape (no optimizer):
+
+```powershell
+uv run python scripts/sweep_landscape.py policy --workers 4
+uv run python scripts/sweep_landscape.py layout --workers 4
+```
+
+Both use the four training days and save PNG plots and CSV results under
+`runs/optimization/landscape/`. See the
+[sweep options and output details](docs/optimization.md#objective-landscape-sweeps).
 
 Without an `objective` block, a problem uses the fixed-reference objective: total
 truck waiting, loader travel, and mill shortfall normalized by illustrative references

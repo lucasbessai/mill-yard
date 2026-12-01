@@ -58,11 +58,13 @@ digraph MillYardOptimization {
     ParetoSweep -> OutcomeStore [label="shares one"];
     ParetoSweep -> RestrictedProblem [style=dashed, label="warm start"];
     EpsilonSweep [label="{epsilon_sweep()|one solve per travel cap epsilon\lsame store as the alpha sweep\l}", fillcolor="#ede9fe"];
+    LandscapeSweeps [label="{sweeps: evaluate_sweeps()|1D and 2D objective slices\lthrough the baseline design\l}", fillcolor="#ede9fe"];
     EpsilonProblem [label="{EpsilonConstraintProblem|min relative wait\lrelative travel ≤ epsilon (PB)\l}"];
     EpsilonProblem -> Problem [arrowhead=empty, style=dashed];
     EpsilonProblem -> Problem [label="wraps"];
     EpsilonSweep -> EpsilonProblem [label="one per epsilon"];
     EpsilonSweep -> OutcomeStore [label="shares"];
+    LandscapeSweeps -> CachedProblem [label="evaluates through"];
     CachedProblem -> OutcomeStore [style=dashed, label="reuses"];
     FleetStudy -> FleetCatalogue;
     FleetStudy -> Problem [label="problem_with_fleet"];

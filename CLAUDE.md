@@ -120,7 +120,8 @@ the affected focused diagram and the combined one, then re-render with
   policy into `JointProblem` and provides the decomposed formulations (`RestrictedProblem`,
   `alternate`, `NestedProblem`) used to check it. `pareto.py` sweeps the relative objective's
   `alpha` (`mill-yard pareto`), builds the front from every simulated design, and re-scores
-  optima on held-out days. `results.py` writes `runs/optimization/...` output, and
+  optima on held-out days. `sweeps.py` samples objective landscape slices
+  (`scripts/sweep_landscape.py`). `results.py` writes `runs/optimization/...` output, and
   `plots.py` draws convergence and layout figures (matplotlib).
 - `scenarios/`: scenario generators. `log_yard_2010.py` samples `3areas_quebec` days from the
   published study's data.

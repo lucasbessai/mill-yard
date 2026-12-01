@@ -35,6 +35,7 @@ contract, so every solver works on every problem.
 | `optimization/fleet.py` | `LoaderType`, `FleetCatalogue`, `Fleet`, `problem_with_fleet`, and `FleetStudy` (screen or optimize each fleet). |
 | `optimization/joint.py` | `JointProblem` (layout and policy together), `RestrictedProblem`, `alternate` (block coordinate descent), and `NestedProblem` (bilevel). |
 | `optimization/pareto.py` | `pareto_sweep` (alpha sweep sharing one outcome store), `non_dominated`, `DesignPoint`, and `validate_designs` (re-score designs on held-out days). |
+| `optimization/sweeps.py` | Objective landscape slices: `policy_sweeps`, `layout_sweeps`, `evaluate_sweeps`, and `redistribute_weights` (see [landscape sweeps](#objective-landscape-sweeps)). |
 | `optimization/results.py`, `plots.py` | `optimization.json` and `history.csv`; fleet study records; convergence and layout figures. |
 | `config/optimization.py`, `config/fleet.py` | Strict loaders for problem and fleet study YAML. |
 | `cli/optimize.py`, `cli/pareto.py`, `cli/fleet.py` | The `mill-yard optimize`, `pareto`, and `fleet` commands. |
@@ -316,6 +317,65 @@ Problems can also be built directly from Python objects, without YAML. For
 example, `PolicyParameterProblem({"case": scenario})`,
 `PolicyParameterProblem(scenarios, "fifo", space=FieldSpace({...}))`, or
 `LayoutProblem(yard, schedule, initial, assets)`.
+
+## Objective landscape sweeps
+
+`scripts/sweep_landscape.py` samples the objective along slices through the
+baseline design, without an optimizer. Run it from the repository root:
+
+```sh
+uv run python scripts/sweep_landscape.py policy --workers 4
+uv run python scripts/sweep_landscape.py layout --workers 4
+```
+
+By default, policy mode uses `policy/3areas_quebec__training4days__4weights.yaml`
+and layout mode `layout/3areas_quebec__training4days__3piles.yaml`: the Quebec
+yard on the four training days (three reference days and the peak day), with each
+file's fixed simulation seeds (seed 0). Each point is the problem's own objective
+(relative to FIFO for both defaults), averaged over the selected days and seeds.
+Lower values are better.
+
+- Policy mode fixes the layout and sweeps each of the four trainable weights
+  at 51 values across its full range. Its 21 by 21 grid defaults to `truck`
+  and `mill`. Unswept trainable weights retain their baseline proportions
+  and fixed weights retain their configured values. Cells outside the
+  available weight budget are masked.
+- Layout mode fixes the problem's dispatch policy (FIFO in the default file) and
+  sweeps each movable pile's x and y coordinates at 31 values between the
+  configured bounds in metres. Its 15 by 15 grid defaults to the first movable
+  pile (`deck_1` for the Quebec preset). Each slice fixes the other coordinates
+  at baseline. The optimizer's spacing check masks infeasible layouts before
+  simulation.
+
+Use `--pair WEIGHT WEIGHT` or `--pile PILE` to change the 2D slice.
+Both modes accept `--points-1d`, `--points-2d` (points per axis),
+`--scenarios` (experiment YAML stems from the selected file; default: all),
+`--workers` (0 uses all CPUs), `--config` (an alternative optimization YAML;
+a layout file may list several `experiments`), and `--output-dir`. For a smaller
+trial:
+
+```sh
+uv run python scripts/sweep_landscape.py policy --pair mill inventory --points-1d 5 --points-2d 5 --scenarios 3areas_quebec__070trucks_reference_day1_840min --output-dir runs/optimization/landscape-preview
+```
+
+Expect up to 1,740 policy and 1,644 layout simulations for the default
+grids across the four days, before allowing for cached or spacing-infeasible
+layout designs and cached policy designs. No optimizer budget applies.
+
+Each slice writes a same-named CSV and PNG under
+`runs/optimization/landscape/policy` or `runs/optimization/landscape/layout`.
+CSV rows report the sampled design, feasibility, mean objective, number of runs
+underlying the score, mean raw components (truck-minutes, metres and tonnes),
+scenario IDs, and seeds. Infeasible rows have blank objective and component
+fields and zero simulations. Line plots show samples and the swept baseline
+coordinate. Heatmaps show sampled scores, mask infeasible cells in grey, and
+overlay contours where the grid supports them.
+
+Use flat stretches, abrupt changes between neighbouring samples, and irregular
+contours to locate regions worth inspecting at finer resolution. These
+baseline slices can reveal plateaus and sharp transitions at the sampled
+scale. The plotted lines and contours interpolate between evaluations, so
+they cannot establish a mathematical discontinuity on their own.
 
 ## SLSQP policy experiments
 
