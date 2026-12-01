@@ -523,11 +523,13 @@ What it shows:
 - **Joint optimization alone cuts wait by about a quarter on the current fleet**
   (baseline design 0.47 to 0.35–0.36 of FIFO's on validation; 0.52 to 0.39–0.41 on
   training) with about the same travel.
-- **Heavy loaders beat light ones at every fleet size.** Three heavy loaders do
-  better than the current two heavy plus one light on both wait and travel, and
-  four heavy beat both four-loader mixes. A light loader carries 15 t, so it makes
-  more than twice as many trips, which raises travel. (The light loader's capacity
-  is an assumption; see the log yard notes.)
+- **Heavy loaders beat light ones at every fleet size, when every km costs the
+  same.** Three heavy loaders do better than the current two heavy plus one light on
+  both wait and travel, and four heavy beat both four-loader mixes. A light loader
+  carries 15 t, so it drives about 2.5 times as far per tonne (see the loader
+  breakdown below). If a light loader's km costs less than about half a heavy
+  loader's, the mixed fleets match or beat the all-heavy ones. (The light loader's
+  capacity is an assumption; see the log yard notes.)
 - **A fifth loader trades travel for wait.** Three heavy plus two light wait less
   than four heavy (0.06 against 0.10–0.11 of FIFO's wait) but travel about 40% more
   (0.97–1.01 against 0.68–0.72).
@@ -538,8 +540,77 @@ What it shows:
 - **Optima transfer to the held-out days** within about 0.04 in wait and travel.
   Shortfall stays at or near 0 (at most 0.13 t/day).
 
+**Travel by loader type.** `scripts/loader_breakdown.py` re-runs every saved design
+and splits travel by loader and job type
+([loader_breakdown.csv](results/quebec_fleet_sweeps/loader_breakdown.csv); the table
+is in the [results README](results/quebec_fleet_sweeps/README.md#travel-by-loader-type)).
+
+- **A light loader drives about twice as far as a heavy one** (16–25 km/day against
+  7–14) and about 2.5 times as far per tonne moved (0.017–0.020 km/t against
+  0.006–0.008), because it carries 15 t a trip instead of 35 t.
+- **The policy makes the light loaders the mill feeders.** Retrieval is 26–34% of
+  a light loader's travel but 7–16% of a heavy loader's; the light loader in the
+  current fleet delivers about 630 t/day to the mill, a heavy one about 225 t.
+  Their higher speed suits the repeated pile-to-mill runs.
+- **Most travel is empty driving to the next job** (55–72% for every loader): returns
+  from a deck to its bay and moves between areas, which make up most of the gap to
+  the paper's 21 km/day.
+- **Whether light loaders pay off depends on their running cost per km.** With
+  every km weighted equally, heavy loaders win. A mixed fleet matches the travel
+  cost of the all-heavy fleet it competes with when a light loader's km costs about
+  **0.4–0.6** of a heavy loader's. See
+  [which fleet is preferable](#which-fleet-is-preferable-and-under-what-assumptions).
+
 Fleet cost is not part of these numbers; read the table with each fleet's loader
-count (and, if priced, its relative cost) as the third axis.
+count (and, if priced, its relative cost) as the third axis. The relative objective
+weights every loader's km equally; a per-type cost per km would be needed to
+optimize with the light loaders' lower operating cost.
+
+### Which fleet is preferable, and under what assumptions
+
+No costs enter this study. The fleets differ in three things: truck wait, loader
+travel, and how many loaders of each type must be owned. Which fleet is
+preferable depends on how those are valued. Below, `r` is a light loader's
+running cost per km as a fraction of a heavy loader's (fuel, maintenance). Smaller
+machines usually burn less fuel per km, so `r < 1` is likely. Waits are the optima's
+range for `alpha` 0.75 to 0.1 on the training days, relative to the current fleet's
+FIFO. Break-even values of `r` come from the loader breakdown and hold on the
+validation days and across `alpha`.
+
+| Fleet | Loaders | Wait | Light loaders' share of travel |
+| --- | --- | --- | --- |
+| heavy2+light1 (current) | 3 | 0.39–0.41 | about half |
+| heavy3 | 3 | 0.34–0.36 | none |
+| heavy4 | 4 | 0.10–0.11 | none |
+| heavy3+light1 | 4 | 0.11 | about 40% |
+| heavy2+light2 | 4 | 0.13–0.14 | about 65% |
+| heavy3+light2 | 5 | 0.06 | about 60% |
+
+- **Three loaders: replace the light loader with a heavy one** (heavy3 over the
+  current fleet) unless `r` is below about **0.45–0.6**. Heavy3 waits less in every
+  case. Its travel costs less unless the light loader's km are that cheap. So even
+  at low `r`, the current fleet is preferable only if the light machine is also
+  meaningfully cheaper to own.
+- **Four loaders: heavy3+light1 if `r` is below about 0.4–0.55, heavy4 otherwise.**
+  The two wait the same (0.10–0.11 of FIFO's). Below the break-even, heavy3+light1
+  costs less to run, and probably to own, since one machine is smaller. Above it,
+  heavy4 wins on travel.
+- **Heavy2+light2 is preferable only if `r` is below about 0.4–0.55 and the second
+  light machine's ownership saving outweighs slightly longer waits** (0.13–0.14
+  against 0.10–0.11).
+- **Five loaders (heavy3+light2) is preferable when truck wait is valued highly.** It
+  cuts wait from about 0.10 to 0.06 of FIFO's. Its travel costs no more than heavy4's
+  when `r` is below about 0.5. The question is whether the fifth machine's ownership
+  cost is worth that 40% cut in wait.
+- **Fleet size matters more than composition.** Going from three loaders to four
+  cuts wait from about 0.35–0.40 to 0.10–0.11 of FIFO's; the fifth loader adds much
+  less. A fourth loader is preferable whenever the value of about a quarter of
+  FIFO's daily truck wait exceeds its ownership and operating cost.
+
+These statements also assume the light loader's 15 t capacity (not given in the
+paper). A larger light loader would make fewer trips, so the mixed fleets would
+break even at a higher `r`. To rank fleets under real costs, give the relative objective a
+per-loader-type cost per km and price loader ownership.
 
 ## Decision-sequence benchmark: lessons from the first attempt
 
