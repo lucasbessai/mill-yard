@@ -321,7 +321,8 @@ mill-yard/
 │   ├── compare_queues.py      Compare three operator policies across unloading areas
 │   ├── compare_objectives.py  Rank automated policies by the optimization objective
 │   ├── compare_optimizers.py  Solve one problem with several methods
-│   └── sweep_policy_weights.py  One-at-a-time weight sensitivity
+│   ├── sweep_policy_weights.py  One-at-a-time weight sweeps
+│   └── sweep_landscape.py      Policy and layout objective slices
 ├── src/mill_yard/
 │   ├── cli/                   Command-line entry point: run/gui and optimize commands
 │   ├── config/                Strict YAML adapters and file selections
@@ -590,6 +591,17 @@ uv run python scripts/compare_objectives.py configs/experiments/traffic/1area_sh
 uv run python scripts/compare_optimizers.py configs/optimization/policy/1area_shared__015trucks_2loaders__4weights.yaml --methods omads de coordinate --budget 100 --plot runs/optimization/methods.png
 uv run python scripts/sweep_policy_weights.py configs/optimization/policy/1area_shared__015trucks_2loaders__4weights.yaml --plot runs/optimization/sweep.png
 ```
+
+Run the Quebec objective-landscape sweeps independently:
+
+```powershell
+uv run python scripts/sweep_landscape.py policy --workers 4
+uv run python scripts/sweep_landscape.py layout --workers 4
+```
+
+Both commands use the three full reference days and save PNG plots and CSV
+results under `runs/optimization/landscape/`. See the
+[sweep options and output details](docs/optimization.md#objective-landscape-sweeps).
 
 The objective normalizes total truck waiting, loader travel, and mill shortfall
 by illustrative references (60 minutes, 5 km, 10 tonnes) and averages them with

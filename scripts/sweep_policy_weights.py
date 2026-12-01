@@ -16,6 +16,7 @@ from pathlib import Path
 from mill_yard.config.optimization import load_optimization_config
 from mill_yard.evaluations.runs import RunPool
 from mill_yard.optimization.problem import CachedProblem
+from mill_yard.optimization.sweeps import redistribute_weights
 from mill_yard.optimization.weight_space import FeatureWeightSpace
 from mill_yard.policies.features import FeatureWeights
 
@@ -24,11 +25,10 @@ TRIALS = (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
 
 def redistribute(reference: dict, name: str, value: float, trainable, budget) -> dict:
     """Set one trainable weight; rescale the others to keep the trainable budget."""
-    others = sum(reference[n] for n in trainable if n != name)
-    if others <= 0:
-        raise ValueError(f"Cannot redistribute around a pure {name} weight")
-    scale = (budget - value) / others
-    return {n: value if n == name else reference[n] * scale for n in trainable}
+    weights = redistribute_weights(reference, {name: value}, trainable, budget)
+    if weights is None:
+        raise ValueError(f"Cannot set {name} to {value} while preserving baseline proportions")
+    return weights
 
 
 def main():
