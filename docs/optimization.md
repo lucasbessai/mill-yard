@@ -291,6 +291,33 @@ example, `PolicyParameterProblem({"case": scenario})`,
 `PolicyParameterProblem(scenarios, "fifo", space=FieldSpace({...}))`, or
 `LayoutProblem(yard, schedule, initial, assets)`.
 
+## SLSQP policy experiments
+
+Run SciPy's SLSQP as a standalone comparison for the four-weight feature-scored
+policy. It defaults to the Quebec training preset, which uses the three reference
+days and the peak day with the FIFO-relative objective.
+
+```sh
+uv run --extra optimization python scripts/run_policy_slsqp.py --baseline-only
+uv run --extra optimization python scripts/run_policy_slsqp.py
+```
+
+The second command adds truck-led and mill-led starting weights. Each start uses
+finite-difference steps of `1e-4` and `1e-2` in the bounded stick-breaking
+coordinates. Those coordinates keep the weights nonnegative and summing to one
+while the solver evaluates the original simulation objective. Changes in dispatch
+can produce flat stretches or abrupt jumps in the score, so compare the verified
+objective with the starting score as well as checking SciPy's termination status.
+
+Use `--config` to select another four-weight policy problem and `--scenarios` to
+select experiment stems from that config. All configured scenarios are used by
+default. Use `--start NAME=TRUCK,MILL,INVENTORY,COST` to replace the two additional
+starts, and `--steps`, `--maxiter`, `--ftol`, or `--workers` to adjust the experiment.
+
+The script saves `results.csv`, `history.csv`, `experiment.json`, and two plots
+under `runs/optimization/slsqp/` or the path passed to `--output-dir`. It scores
+each feasible returned point again outside the solver cache.
+
 ## Loader fleets
 
 A fleet is a count per loader type. Counts are small integers, so fleets are
