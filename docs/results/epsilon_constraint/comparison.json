@@ -1,0 +1,852 @@
+{
+  "fleet": "heavy2+light1",
+  "study": "configs/optimization/fleet/3areas_quebec__training4days__mixed_fleets.yaml",
+  "alphas": [
+    1.0,
+    0.75,
+    0.5,
+    0.25,
+    0.1
+  ],
+  "epsilons": [
+    0.9,
+    0.92,
+    0.93,
+    0.94,
+    0.95,
+    0.96,
+    0.98,
+    1.0,
+    1.1,
+    1.3
+  ],
+  "budget_per_solve": 120,
+  "shortfall_price": 0.05,
+  "reproduces_saved_alpha_sweep": [
+    {
+      "alpha": 1.0,
+      "same_design": true,
+      "wait": 0.3765364158929635,
+      "saved_wait": 0.3765364158929635,
+      "travel": 1.7111337999470217,
+      "saved_travel": 1.7111337999470217
+    },
+    {
+      "alpha": 0.75,
+      "same_design": true,
+      "wait": 0.3940138518377359,
+      "saved_wait": 0.3940138518377359,
+      "travel": 0.9521942655446078,
+      "saved_travel": 0.9521942655446078
+    },
+    {
+      "alpha": 0.5,
+      "same_design": true,
+      "wait": 0.3953700889331336,
+      "saved_wait": 0.3953700889331336,
+      "travel": 0.9418230852213064,
+      "saved_travel": 0.9418230852213064
+    },
+    {
+      "alpha": 0.25,
+      "same_design": true,
+      "wait": 0.40491560592064935,
+      "saved_wait": 0.40491560592064935,
+      "travel": 0.9254238147862947,
+      "saved_travel": 0.9254238147862947
+    },
+    {
+      "alpha": 0.1,
+      "same_design": true,
+      "wait": 0.40506431994671643,
+      "saved_wait": 0.40506431994671643,
+      "travel": 0.9243963559289016,
+      "saved_travel": 0.9243963559289016
+    }
+  ],
+  "alpha_solves": [
+    {
+      "alpha": 1.0,
+      "relative_wait": 0.3765364158929635,
+      "relative_travel": 1.7111337999470217,
+      "shortfall_tonnes": 0.0,
+      "unfinished_trucks": 2.5,
+      "x": {
+        "pile.deck_1.x": -150.0,
+        "pile.deck_1.y": 140.0,
+        "pile.deck_2.x": -400.0,
+        "pile.deck_2.y": 200.0,
+        "pile.deck_3.x": -75.0,
+        "pile.deck_3.y": 180.0,
+        "stick_truck": 0.3,
+        "stick_mill": 0.8928571428571429,
+        "stick_inventory": 0.25
+      },
+      "validation": {
+        "relative_wait": 0.304530055252013,
+        "relative_travel": 1.6300803515294273,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.6666666666666665
+      }
+    },
+    {
+      "alpha": 0.75,
+      "relative_wait": 0.3940138518377359,
+      "relative_travel": 0.9521942655446078,
+      "shortfall_tonnes": 0.0,
+      "unfinished_trucks": 2.75,
+      "x": {
+        "pile.deck_1.x": -150.0,
+        "pile.deck_1.y": 200.0,
+        "pile.deck_2.x": -400.0,
+        "pile.deck_2.y": 200.0,
+        "pile.deck_3.x": -65.0,
+        "pile.deck_3.y": 217.5,
+        "stick_truck": 0.3625,
+        "stick_mill": 0.9553571428571429,
+        "stick_inventory": 0.0
+      },
+      "validation": {
+        "relative_wait": 0.350649614856603,
+        "relative_travel": 0.9700640733863292,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.3333333333333335
+      }
+    },
+    {
+      "alpha": 0.5,
+      "relative_wait": 0.3953700889331336,
+      "relative_travel": 0.9418230852213064,
+      "shortfall_tonnes": 0.0,
+      "unfinished_trucks": 2.75,
+      "x": {
+        "pile.deck_1.x": -150.0,
+        "pile.deck_1.y": 200.0,
+        "pile.deck_2.x": -400.0,
+        "pile.deck_2.y": 196.25,
+        "pile.deck_3.x": -65.0,
+        "pile.deck_3.y": 213.75,
+        "stick_truck": 0.3625,
+        "stick_mill": 0.9553571428571429,
+        "stick_inventory": 0.0
+      },
+      "validation": {
+        "relative_wait": 0.3567314532182577,
+        "relative_travel": 0.970495159908864,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.3333333333333335
+      }
+    },
+    {
+      "alpha": 0.25,
+      "relative_wait": 0.40491560592064935,
+      "relative_travel": 0.9254238147862947,
+      "shortfall_tonnes": 0.0,
+      "unfinished_trucks": 3.0,
+      "x": {
+        "pile.deck_1.x": -150.0,
+        "pile.deck_1.y": 185.0,
+        "pile.deck_2.x": -400.0,
+        "pile.deck_2.y": 196.25,
+        "pile.deck_3.x": -60.0,
+        "pile.deck_3.y": 202.5,
+        "stick_truck": 0.3625,
+        "stick_mill": 0.9553571428571429,
+        "stick_inventory": 0.0
+      },
+      "validation": {
+        "relative_wait": 0.35585167839406356,
+        "relative_travel": 0.957243046734438,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.3333333333333335
+      }
+    },
+    {
+      "alpha": 0.1,
+      "relative_wait": 0.40506431994671643,
+      "relative_travel": 0.9243963559289016,
+      "shortfall_tonnes": 0.0,
+      "unfinished_trucks": 3.25,
+      "x": {
+        "pile.deck_1.x": -150.0,
+        "pile.deck_1.y": 188.75,
+        "pile.deck_2.x": -400.0,
+        "pile.deck_2.y": 196.25,
+        "pile.deck_3.x": -60.0,
+        "pile.deck_3.y": 202.5,
+        "stick_truck": 0.3625,
+        "stick_mill": 0.9553571428571429,
+        "stick_inventory": 0.0
+      },
+      "validation": {
+        "relative_wait": 0.3555968015633721,
+        "relative_travel": 0.9673514502090458,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.3333333333333335
+      }
+    }
+  ],
+  "epsilon_solves": [
+    {
+      "epsilon": 0.9,
+      "alpha_sweep": {
+        "relative_wait": 21.38403520031899,
+        "relative_travel": 0.3690100388719381,
+        "shortfall_tonnes": 0.5250000000000277,
+        "unfinished_trucks": 79.75
+      },
+      "coordinate": {
+        "relative_wait": 3.385334999944263,
+        "relative_travel": 0.8614932714860266,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 24.5,
+        "feasible": true,
+        "evaluations": 108,
+        "new_simulations": 364,
+        "reused_designs": 4,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -150.0,
+          "pile.deck_1.y": 170.0,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 200.0,
+          "pile.deck_3.x": -55.0,
+          "pile.deck_3.y": 180.0,
+          "stick_truck": 0.04999999999999999,
+          "stick_mill": 0.7678571428571429,
+          "stick_inventory": 0.125
+        },
+        "validation": {
+          "relative_wait": 6.703475391955163,
+          "relative_travel": 0.7689062542642032,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 31.333333333333332
+        }
+      },
+      "omads": {
+        "relative_wait": 4.581956340094336,
+        "relative_travel": 0.7145384552740818,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 27.5,
+        "feasible": true,
+        "evaluations": 120,
+        "new_simulations": 276,
+        "reused_designs": 1,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -150.0,
+          "pile.deck_1.y": 149.6,
+          "pile.deck_2.x": -513.5999999999999,
+          "pile.deck_2.y": 161.6,
+          "pile.deck_3.x": -68.6,
+          "pile.deck_3.y": 210.60000000000002,
+          "stick_truck": 0.08999999999999997,
+          "stick_mill": 0.5228571428571429,
+          "stick_inventory": 0.04000000000000001
+        },
+        "validation": {
+          "relative_wait": 5.707451530434774,
+          "relative_travel": 0.597727597325438,
+          "shortfall_tonnes": 0.4333333333333547,
+          "unfinished_trucks": 29.333333333333332
+        }
+      }
+    },
+    {
+      "epsilon": 0.92,
+      "alpha_sweep": {
+        "relative_wait": 0.4121935272704643,
+        "relative_travel": 0.9178521764182099,
+        "shortfall_tonnes": 2.4999999999999574,
+        "unfinished_trucks": 3.25
+      },
+      "coordinate": {
+        "relative_wait": 0.41052405615928866,
+        "relative_travel": 0.918692966475827,
+        "shortfall_tonnes": 2.499999999999979,
+        "unfinished_trucks": 3.25,
+        "feasible": true,
+        "evaluations": 114,
+        "new_simulations": 408,
+        "reused_designs": 4,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -150.0,
+          "pile.deck_1.y": 177.5,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 196.25,
+          "pile.deck_3.x": -60.0,
+          "pile.deck_3.y": 199.6875,
+          "stick_truck": 0.3625,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.35569331941640653,
+          "relative_travel": 0.9569460755172553,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      },
+      "omads": {
+        "relative_wait": 0.40927333977761704,
+        "relative_travel": 0.9199320158330491,
+        "shortfall_tonnes": 1.2499999999999716,
+        "unfinished_trucks": 3.25,
+        "feasible": true,
+        "evaluations": 120,
+        "new_simulations": 304,
+        "reused_designs": 1,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -165.6,
+          "pile.deck_1.y": 153.5,
+          "pile.deck_2.x": -415.59999999999997,
+          "pile.deck_2.y": 191.45,
+          "pile.deck_3.x": -63.2,
+          "pile.deck_3.y": 206.25,
+          "stick_truck": 0.26249999999999996,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.3684940462459187,
+          "relative_travel": 0.933848542650432,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      }
+    },
+    {
+      "epsilon": 0.93,
+      "alpha_sweep": {
+        "relative_wait": 0.4023669321446852,
+        "relative_travel": 0.9297661282650806,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 3.0
+      },
+      "coordinate": {
+        "relative_wait": 0.3963574845428396,
+        "relative_travel": 0.9186230280597545,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 3.25,
+        "feasible": true,
+        "evaluations": 114,
+        "new_simulations": 416,
+        "reused_designs": 4,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -150.0,
+          "pile.deck_1.y": 177.5,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 196.25,
+          "pile.deck_3.x": -52.5,
+          "pile.deck_3.y": 198.75,
+          "stick_truck": 0.3625,
+          "stick_mill": 0.8928571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.3763445744787763,
+          "relative_travel": 0.9350790743993533,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      },
+      "omads": {
+        "relative_wait": 0.4000882675808599,
+        "relative_travel": 0.928022135446245,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75,
+        "feasible": true,
+        "evaluations": 120,
+        "new_simulations": 308,
+        "reused_designs": 1,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -155.2,
+          "pile.deck_1.y": 177.5,
+          "pile.deck_2.x": -405.2,
+          "pile.deck_2.y": 193.85,
+          "pile.deck_3.x": -61.6,
+          "pile.deck_3.y": 206.25,
+          "stick_truck": 0.26249999999999996,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.384012178247219,
+          "relative_travel": 0.95448602153732,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      }
+    },
+    {
+      "epsilon": 0.94,
+      "alpha_sweep": {
+        "relative_wait": 0.38664275174983753,
+        "relative_travel": 0.9357734739099088,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 3.25
+      },
+      "coordinate": {
+        "relative_wait": 0.3864434549388058,
+        "relative_travel": 0.9348443165307708,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 3.25,
+        "feasible": true,
+        "evaluations": 115,
+        "new_simulations": 420,
+        "reused_designs": 4,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -150.0,
+          "pile.deck_1.y": 185.0,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 196.25,
+          "pile.deck_3.x": -58.75,
+          "pile.deck_3.y": 206.25,
+          "stick_truck": 0.378125,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.36044692719115634,
+          "relative_travel": 0.9572787477273786,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      },
+      "omads": {
+        "relative_wait": 0.38664275174983753,
+        "relative_travel": 0.9357734739099088,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 3.25,
+        "feasible": true,
+        "evaluations": 120,
+        "new_simulations": 324,
+        "reused_designs": 1,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -150.0,
+          "pile.deck_1.y": 185.0,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 196.25,
+          "pile.deck_3.x": -60.0,
+          "pile.deck_3.y": 202.5,
+          "stick_truck": 0.378125,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.3605430597594186,
+          "relative_travel": 0.958104196243789,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      }
+    },
+    {
+      "epsilon": 0.95,
+      "alpha_sweep": {
+        "relative_wait": 0.38664275174983753,
+        "relative_travel": 0.9357734739099088,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 3.25
+      },
+      "coordinate": {
+        "relative_wait": 0.37569010159537203,
+        "relative_travel": 0.9415220948676475,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75,
+        "feasible": true,
+        "evaluations": 114,
+        "new_simulations": 416,
+        "reused_designs": 6,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -150.0,
+          "pile.deck_1.y": 185.0,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 196.25,
+          "pile.deck_3.x": -58.75,
+          "pile.deck_3.y": 188.4375,
+          "stick_truck": 0.378125,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.360768232723885,
+          "relative_travel": 0.958439757714339,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      },
+      "omads": {
+        "relative_wait": 0.38664275174983753,
+        "relative_travel": 0.9357734739099088,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 3.25,
+        "feasible": true,
+        "evaluations": 120,
+        "new_simulations": 140,
+        "reused_designs": 83,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -150.0,
+          "pile.deck_1.y": 185.0,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 196.25,
+          "pile.deck_3.x": -60.0,
+          "pile.deck_3.y": 202.5,
+          "stick_truck": 0.378125,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.3605430597594186,
+          "relative_travel": 0.958104196243789,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      }
+    },
+    {
+      "epsilon": 0.96,
+      "alpha_sweep": {
+        "relative_wait": 0.38664275174983753,
+        "relative_travel": 0.9357734739099088,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 3.25
+      },
+      "coordinate": {
+        "relative_wait": 0.3756896270433635,
+        "relative_travel": 0.9415190272699022,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75,
+        "feasible": true,
+        "evaluations": 114,
+        "new_simulations": 416,
+        "reused_designs": 5,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -150.0,
+          "pile.deck_1.y": 185.0,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 198.125,
+          "pile.deck_3.x": -58.75,
+          "pile.deck_3.y": 188.4375,
+          "stick_truck": 0.378125,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.36077222409577175,
+          "relative_travel": 0.9584586893094439,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      },
+      "omads": {
+        "relative_wait": 0.37571982363405554,
+        "relative_travel": 0.9511774813801253,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 3.0,
+        "feasible": true,
+        "evaluations": 120,
+        "new_simulations": 296,
+        "reused_designs": 15,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -144.79999999999998,
+          "pile.deck_1.y": 185.0,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 193.85,
+          "pile.deck_3.x": -60.0,
+          "pile.deck_3.y": 200.1,
+          "stick_truck": 0.368125,
+          "stick_mill": 0.9853571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.33260988161911664,
+          "relative_travel": 0.943698365566871,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      }
+    },
+    {
+      "epsilon": 0.98,
+      "alpha_sweep": {
+        "relative_wait": 0.37564573900627535,
+        "relative_travel": 0.9606906707655442,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75
+      },
+      "coordinate": {
+        "relative_wait": 0.37402878278693474,
+        "relative_travel": 0.9439344432623145,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75,
+        "feasible": true,
+        "evaluations": 112,
+        "new_simulations": 400,
+        "reused_designs": 4,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -166.25,
+          "pile.deck_1.y": 181.25,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 196.25,
+          "pile.deck_3.x": -65.0,
+          "pile.deck_3.y": 215.625,
+          "stick_truck": 0.3625,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.3559827864317393,
+          "relative_travel": 0.9618174990897677,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      },
+      "omads": {
+        "relative_wait": 0.37564573900627535,
+        "relative_travel": 0.9606906707655442,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75,
+        "feasible": true,
+        "evaluations": 120,
+        "new_simulations": 356,
+        "reused_designs": 1,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -166.25,
+          "pile.deck_1.y": 185.0,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 196.25,
+          "pile.deck_3.x": -65.0,
+          "pile.deck_3.y": 206.25,
+          "stick_truck": 0.3625,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.35304861790973247,
+          "relative_travel": 0.9676928169756355,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      }
+    },
+    {
+      "epsilon": 1.0,
+      "alpha_sweep": {
+        "relative_wait": 0.37564573900627535,
+        "relative_travel": 0.9606906707655442,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75
+      },
+      "coordinate": {
+        "relative_wait": 0.37379770022162284,
+        "relative_travel": 0.9423258633842893,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75,
+        "feasible": true,
+        "evaluations": 115,
+        "new_simulations": 416,
+        "reused_designs": 4,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -166.25,
+          "pile.deck_1.y": 181.25,
+          "pile.deck_2.x": -404.0625,
+          "pile.deck_2.y": 198.125,
+          "pile.deck_3.x": -65.0,
+          "pile.deck_3.y": 215.625,
+          "stick_truck": 0.3625,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.3624998281488719,
+          "relative_travel": 0.9751461325408632,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      },
+      "omads": {
+        "relative_wait": 0.37564573900627535,
+        "relative_travel": 0.9606906707655442,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75,
+        "feasible": true,
+        "evaluations": 120,
+        "new_simulations": 108,
+        "reused_designs": 87,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -166.25,
+          "pile.deck_1.y": 185.0,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 196.25,
+          "pile.deck_3.x": -65.0,
+          "pile.deck_3.y": 206.25,
+          "stick_truck": 0.3625,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.35304861790973247,
+          "relative_travel": 0.9676928169756355,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      }
+    },
+    {
+      "epsilon": 1.1,
+      "alpha_sweep": {
+        "relative_wait": 0.37564573900627535,
+        "relative_travel": 0.9606906707655442,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75
+      },
+      "coordinate": {
+        "relative_wait": 0.37379714078004694,
+        "relative_travel": 0.9421367045821311,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75,
+        "feasible": true,
+        "evaluations": 115,
+        "new_simulations": 412,
+        "reused_designs": 5,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -166.25,
+          "pile.deck_1.y": 181.25,
+          "pile.deck_2.x": -404.0625,
+          "pile.deck_2.y": 198.125,
+          "pile.deck_3.x": -65.0,
+          "pile.deck_3.y": 214.6875,
+          "stick_truck": 0.3625,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.3625043298768462,
+          "relative_travel": 0.9750377633212755,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      },
+      "omads": {
+        "relative_wait": 0.37564573900627535,
+        "relative_travel": 0.9606906707655442,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75,
+        "feasible": true,
+        "evaluations": 120,
+        "new_simulations": 148,
+        "reused_designs": 72,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -166.25,
+          "pile.deck_1.y": 185.0,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 196.25,
+          "pile.deck_3.x": -65.0,
+          "pile.deck_3.y": 206.25,
+          "stick_truck": 0.3625,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.35304861790973247,
+          "relative_travel": 0.9676928169756355,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      }
+    },
+    {
+      "epsilon": 1.3,
+      "alpha_sweep": {
+        "relative_wait": 0.37564573900627535,
+        "relative_travel": 0.9606906707655442,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75
+      },
+      "coordinate": {
+        "relative_wait": 0.37379682041123585,
+        "relative_travel": 0.9422260803703848,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75,
+        "feasible": true,
+        "evaluations": 117,
+        "new_simulations": 364,
+        "reused_designs": 19,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -166.25,
+          "pile.deck_1.y": 181.25,
+          "pile.deck_2.x": -404.0625,
+          "pile.deck_2.y": 198.125,
+          "pile.deck_3.x": -65.0,
+          "pile.deck_3.y": 215.15625,
+          "stick_truck": 0.3625,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.36250165476728463,
+          "relative_travel": 0.9750874116630132,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      },
+      "omads": {
+        "relative_wait": 0.37564573900627535,
+        "relative_travel": 0.9606906707655442,
+        "shortfall_tonnes": 0.0,
+        "unfinished_trucks": 2.75,
+        "feasible": true,
+        "evaluations": 120,
+        "new_simulations": 80,
+        "reused_designs": 91,
+        "termination_reason": "evaluation_budget",
+        "x": {
+          "pile.deck_1.x": -166.25,
+          "pile.deck_1.y": 185.0,
+          "pile.deck_2.x": -400.0,
+          "pile.deck_2.y": 196.25,
+          "pile.deck_3.x": -65.0,
+          "pile.deck_3.y": 206.25,
+          "stick_truck": 0.3625,
+          "stick_mill": 0.9553571428571429,
+          "stick_inventory": 0.0
+        },
+        "validation": {
+          "relative_wait": 0.35304861790973247,
+          "relative_travel": 0.9676928169756355,
+          "shortfall_tonnes": 0.0,
+          "unfinished_trucks": 2.3333333333333335
+        }
+      }
+    }
+  ],
+  "validation_baseline": {
+    "relative_wait": 0.46783824184456635,
+    "relative_travel": 0.9695703822015757,
+    "shortfall_tonnes": 0.0,
+    "unfinished_trucks": 2.6666666666666665
+  },
+  "simulations": {
+    "alpha_sweep": 1864,
+    "coordinate": 4032,
+    "omads": 2340
+  }
+}

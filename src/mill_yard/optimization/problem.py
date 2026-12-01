@@ -74,6 +74,10 @@ class Problem(Protocol):
     problems that differ only in their objective. They also provide
     ``baseline_scenarios()`` (the scenarios at the baseline design, by ID) and
     ``with_objective(objective)``.
+
+    A problem may declare ``constraint_barriers``: ``"EB"`` or ``"PB"`` per
+    constraint (see ``constraint_barriers``). Without it, every constraint is
+    an extreme barrier.
     """
 
     @property
@@ -92,6 +96,35 @@ class Problem(Protocol):
         ...
 
     def metadata(self) -> dict: ...
+
+
+BARRIERS = ("EB", "PB")
+
+
+def constraint_barriers(problem) -> tuple[str, ...]:
+    """How a solver may treat each constraint, in the course's MADS terms.
+
+    - ``"EB"`` (extreme barrier): an a priori constraint. A design that violates
+      it is rejected outright, often without simulating it (deck spacing,
+      invalid policy parameters).
+    - ``"PB"`` (progressive barrier): a relaxable constraint on a simulated
+      output. The solver may pass through violating designs while it reduces
+      the violation (for example, an epsilon constraint on travel).
+
+    Problems that don't declare ``constraint_barriers`` use ``"EB"`` throughout.
+    """
+    count = problem.constraint_count
+    barriers = tuple(getattr(problem, "constraint_barriers", ("EB",) * count))
+    if len(barriers) != count or any(b not in BARRIERS for b in barriers):
+        raise ValueError(f"constraint_barriers must give EB or PB for each of {count} constraints")
+    return barriers
+
+
+def outcome_base(problem):
+    """The problem whose simulations a (possibly wrapped) problem runs."""
+    while hasattr(problem, "outcome_base"):
+        problem = problem.outcome_base
+    return problem
 
 
 def evaluate_serially(problem, x) -> Evaluation:
@@ -152,8 +185,9 @@ class OutcomeStore:
         self.outcomes: dict[tuple[float, ...], list] = {}
 
     def attach(self, problem) -> None:
-        # A restricted view of a problem shares its outcomes, keyed by full design.
-        problem = getattr(problem, "outcome_base", problem)
+        # Restricted and epsilon-constrained views share their base problem's
+        # outcomes, keyed by full design.
+        problem = outcome_base(problem)
         if not hasattr(problem, "jobs"):
             raise ValueError("An outcome store needs a simulation-backed problem")
         signature = problem_signature(problem)
@@ -164,6 +198,12 @@ class OutcomeStore:
 
     def __len__(self) -> int:
         return len(self.outcomes)
+
+    def copy(self) -> "OutcomeStore":
+        """An independent store with the same signature and outcomes so far."""
+        copy = OutcomeStore()
+        copy.signature, copy.outcomes = self.signature, dict(self.outcomes)
+        return copy
 
 
 def with_relative_objective(

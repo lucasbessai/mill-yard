@@ -18,6 +18,12 @@ Designs are compared on relative wait ``W/W_s`` and relative travel ``D/D_s``
 (each the mean over days of the per-day ratio) and shortfall in tonnes. A
 design is on the front when no other design is at least as good in all three
 and better in one. The baseline design is (1, 1) with its own shortfall.
+
+A weighted sum can only reach the convex hull of the front. The
+epsilon-constraint method checks that: ``epsilon_sweep`` minimizes relative wait
+(plus priced shortfall) subject to relative travel <= epsilon for a grid of
+epsilons. Each solve puts a progressive barrier on the travel constraint and
+can share an alpha sweep's outcome store.
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -26,7 +32,12 @@ from statistics import fmean
 
 from mill_yard.evaluations.objective import RelativeObjective
 from mill_yard.optimization.joint import RestrictedProblem
-from mill_yard.optimization.problem import OutcomeStore, with_relative_objective
+from mill_yard.optimization.problem import (
+    OutcomeStore,
+    constraint_barriers,
+    evaluate_serially,
+    with_relative_objective,
+)
 
 SHORTFALL_TOLERANCE = 1e-6  # tonnes
 
@@ -174,6 +185,172 @@ def pareto_sweep(
     if baseline is None:
         raise ValueError("The baseline design is infeasible; a sweep needs a feasible baseline")
     return SweepResult(problem, baseline, tuple(solves), points, non_dominated(points), store)
+
+
+@dataclass(frozen=True)
+class EpsilonConstraintProblem:
+    """Minimize relative wait subject to relative travel <= ``epsilon``.
+
+    The objective is the problem's relative objective at ``alpha = 1`` (relative
+    wait plus priced shortfall). One constraint is appended to the problem's own:
+    ``relative travel - epsilon <= 0``. It is a progressive barrier, because
+    travel is a simulated output that a search may pass through. Designs the
+    problem rejects before simulating keep their own violations and get 0 for
+    the travel constraint. The simulations are the problem's, so an outcome store
+    shared with an alpha sweep reuses every design either has run.
+    """
+
+    problem: object
+    epsilon: float
+
+    def __post_init__(self):
+        if not isinstance(getattr(self.problem, "objective", None), RelativeObjective):
+            raise ValueError("The epsilon-constraint method needs a relative objective")
+        if not hasattr(self.problem, "jobs"):
+            raise ValueError("The epsilon-constraint method needs a simulation-backed problem")
+        epsilon = float(self.epsilon)
+        if not 0 < epsilon < float("inf"):
+            raise ValueError("epsilon must be finite and positive")
+        object.__setattr__(self, "epsilon", epsilon)
+        scored = self.problem.with_objective(replace(self.problem.objective, alpha=1.0))
+        object.__setattr__(self, "_scored", scored)
+
+    @property
+    def kind(self) -> str:
+        return f"epsilon_{self.problem.kind}"
+
+    @property
+    def outcome_base(self):
+        return self.problem
+
+    @property
+    def objective(self) -> RelativeObjective:
+        return self._scored.objective
+
+    @property
+    def variables(self):
+        return self.problem.variables
+
+    @property
+    def baseline(self) -> tuple[float, ...]:
+        return tuple(v.baseline for v in self.variables)
+
+    @property
+    def seeds(self):
+        return self.problem.seeds
+
+    @property
+    def constraint_count(self) -> int:
+        return self.problem.constraint_count + 1
+
+    @property
+    def constraint_barriers(self) -> tuple[str, ...]:
+        return (*constraint_barriers(self.problem), "PB")
+
+    def jobs(self, x):
+        return self.problem.jobs(x)
+
+    def reduce(self, x, outcomes):
+        evaluation = self._scored.reduce(x, outcomes)
+        travel = 0.0
+        if outcomes:
+            travel = relative_point(self._scored, x, evaluation).relative_travel - self.epsilon
+        return replace(evaluation, constraints=(*evaluation.constraints, travel))
+
+    def evaluate(self, x):
+        return evaluate_serially(self, x)
+
+    def describe(self, x) -> dict:
+        return self.problem.describe(x)
+
+    def baseline_scenarios(self):
+        return self.problem.baseline_scenarios()
+
+    def metadata(self) -> dict:
+        return {"kind": self.kind, "epsilon": self.epsilon, "problem": self.problem.metadata()}
+
+
+@dataclass(frozen=True)
+class EpsilonSolve:
+    """The optimum of one epsilon-constrained solve."""
+
+    epsilon: float
+    point: DesignPoint
+    feasible: bool  # Whether the solve met relative travel <= epsilon.
+    result: object  # SolverResult; its baseline is the warm start.
+
+
+@dataclass(frozen=True)
+class EpsilonResult:
+    problem: object
+    solves: tuple[EpsilonSolve, ...]
+    points: tuple[DesignPoint, ...]
+    front: tuple[DesignPoint, ...]
+    store: OutcomeStore
+
+    @property
+    def simulations(self) -> int:
+        return sum(s.result.simulations for s in self.solves)
+
+
+def epsilon_sweep(
+    problem,
+    epsilons: Sequence[float],
+    settings,
+    *,
+    warm_start: bool = True,
+    store: OutcomeStore | None = None,
+    log: Callable | None = None,
+) -> EpsilonResult:
+    """Minimize relative wait under each travel cap ``epsilon``; rebuild the front.
+
+    With ``warm_start``, each solve starts from the store's design with the least
+    wait (plus priced shortfall) among those within the cap, or from the design
+    with the least travel when none is. Pass an alpha sweep's ``store`` to start
+    from, and reuse, everything it simulated.
+    """
+    from mill_yard.optimization.solve import solve
+
+    if not isinstance(getattr(problem, "objective", None), RelativeObjective):
+        raise ValueError("An epsilon sweep needs a relative objective (objective mode: relative)")
+    epsilons = tuple(float(e) for e in epsilons)
+    if not epsilons:
+        raise ValueError("Give at least one epsilon")
+    price = problem.objective.shortfall_price
+    log = log or (lambda message: None)
+    store = store if store is not None else OutcomeStore()
+    baseline_x = tuple(v.baseline for v in problem.variables)
+    everything = tuple(range(len(problem.variables)))
+    solves = []
+    for epsilon in epsilons:
+        constrained = EpsilonConstraintProblem(problem, epsilon)
+        start = baseline_x
+        seen = store_points(problem, store) if warm_start and store.outcomes else ()
+        if seen:
+            within = [p for p in seen if p.relative_travel <= epsilon]
+            start = (
+                min(within, key=lambda p: p.objective(1.0, price)).x
+                if within
+                else min(seen, key=lambda p: p.relative_travel).x
+            )
+        wrapped = (
+            RestrictedProblem(constrained, everything, start)
+            if start != baseline_x
+            else constrained
+        )
+        result = solve(wrapped, settings, outcomes=store)
+        best_x = wrapped.full_design(result.best_x) if wrapped is not constrained else result.best_x
+        evaluation = problem.reduce(best_x, store.outcomes[best_x])
+        point = relative_point(problem, best_x, evaluation)
+        solves.append(EpsilonSolve(epsilon, point, result.best.feasible, result))
+        log(
+            f"epsilon={epsilon:g}: wait {point.relative_wait:.4f}, travel "
+            f"{point.relative_travel:.4f}, shortfall {point.shortfall_tonnes:.2f} t"
+            f"{'' if result.best.feasible else ' (cap not met)'}; "
+            f"{result.simulations} new simulations"
+        )
+    points = store_points(problem, store)
+    return EpsilonResult(problem, tuple(solves), points, non_dominated(points), store)
 
 
 def held_out_baselines(problem, scenarios: Mapping, *, workers: int = 1) -> dict:

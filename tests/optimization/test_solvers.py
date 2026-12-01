@@ -12,6 +12,7 @@ from mill_yard.optimization.problem import (
     CachedProblem,
     DesignVariable,
     Evaluation,
+    constraint_barriers,
     from_unit,
     to_unit,
 )
@@ -165,3 +166,46 @@ def test_missing_optional_solver_has_an_actionable_error(method, monkeypatch):
         solve(problem, SolverSettings(method=method))
     assert problem.evaluated == []
     assert require_method("coordinate").run
+
+
+def test_omads_poll_reports_mesh_convergence_from_its_final_stop_code():
+    needs("omads")
+    result = solve(Bowl(), SolverSettings(method="omads", budget=400))
+    assert result.evaluations < 400
+    assert result.termination_reason == "mesh_tolerance"
+
+
+class Relaxable(Bowl):
+    """The constrained bowl with its constraint declared relaxable."""
+
+    constraint_barriers = ("PB",)
+
+    def __init__(self):
+        super().__init__(constrained=True)
+
+
+@pytest.mark.parametrize("problem", [Bowl(constrained=True), Relaxable()])
+def test_omads_receives_each_constraints_barrier(problem, monkeypatch):
+    needs("omads")
+    import OMADS
+
+    seen = []
+    original = OMADS.poll.main
+
+    def spy(data, *args):
+        seen.append(list(data["param"]["constraints_type"]))  # OMADS converts it in place.
+        return original(data, *args)
+
+    monkeypatch.setattr(OMADS.poll, "main", spy)
+    result = solve(problem, SolverSettings(method="omads", budget=300))
+    assert seen == [list(constraint_barriers(problem))]
+    assert result.best_x == pytest.approx((2, 40), abs=0.3)
+
+
+def test_constraint_barriers_default_to_extreme_and_are_validated():
+    assert constraint_barriers(Bowl(constrained=True)) == ("EB",)
+    assert constraint_barriers(Relaxable()) == ("PB",)
+    bad = Relaxable()
+    bad.constraint_barriers = ("XB",)
+    with pytest.raises(ValueError, match="EB or PB"):
+        constraint_barriers(bad)

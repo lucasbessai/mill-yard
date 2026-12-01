@@ -135,3 +135,47 @@ def test_fleets_validate_against_the_reference_fleets_baselines(sweep, tmp_path)
         {"one": sweep, "two": sweep}, tmp_path / "fleets.png", {"two": (base, points * 6)}
     )
     assert figure.exists()
+
+
+def test_epsilon_problem_minimizes_wait_with_a_relaxable_travel_cap(sweep):
+    from mill_yard.optimization.pareto import EpsilonConstraintProblem, relative_point
+    from mill_yard.optimization.problem import constraint_barriers
+
+    problem = EpsilonConstraintProblem(sweep.problem, 0.9)
+    assert problem.constraint_count == sweep.problem.constraint_count + 1
+    assert constraint_barriers(problem)[-1] == "PB"
+    assert set(constraint_barriers(problem)[:-1]) <= {"EB"}
+    x = sweep.solves[0].point.x
+    outcomes = sweep.store.outcomes[x]
+    evaluation = problem.reduce(x, outcomes)
+    point = relative_point(sweep.problem, x, evaluation)
+    assert evaluation.constraints[-1] == pytest.approx(point.relative_travel - 0.9)
+    assert evaluation.objective == pytest.approx(
+        point.relative_wait + sweep.problem.objective.shortfall_price * point.shortfall_tonnes,
+        abs=1e-9,
+    )
+    with pytest.raises(ValueError, match="positive"):
+        EpsilonConstraintProblem(sweep.problem, 0)
+    with pytest.raises(ValueError, match="relative objective"):
+        EpsilonConstraintProblem(make_joint(), 1.0)
+
+
+def test_epsilon_sweep_shares_the_alpha_sweeps_simulations(sweep):
+    from mill_yard.optimization.pareto import epsilon_sweep
+
+    store = sweep.store.copy()
+    before = len(store)
+    travels = sorted(p.relative_travel for p in sweep.front)
+    loose = travels[-1] + 1.0  # Every design satisfies it.
+    result = epsilon_sweep(sweep.problem, [loose, travels[0]], SETTINGS, store=store)
+    assert len(store) >= before  # Bound to the same signature, so nothing was rejected.
+    assert sum(s.result.reused for s in result.solves) > 0
+    unconstrained, tight = result.solves
+    best_wait = min(p.relative_wait + 0.1 * p.shortfall_tonnes for p in sweep.points)
+    assert unconstrained.feasible
+    assert unconstrained.point.relative_wait + 0.1 * unconstrained.point.shortfall_tonnes <= (
+        best_wait + 1e-12
+    )
+    assert tight.feasible  # The front's least-travel design already meets the cap.
+    assert tight.point.relative_travel <= travels[0] + 1e-12
+    assert set(result.front) <= set(result.points)

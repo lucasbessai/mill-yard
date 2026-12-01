@@ -163,9 +163,12 @@ the affected focused diagram and the combined one, then re-render with
   samplers (`mill_yard.scenarios`): drive the sample from the `PolicyRun` seed.
 - OMADS and SciPy are the optional `optimization` extra. Import them only inside their solver
   (`solve.require_method` checks availability), and guard tests with `pytest.importorskip`.
-- OMADS is pinned to 2610.0. `optimization/omads.py` works around its global side effects
-  (it reconfigures root logging with `force=True`, leaves its log file open on Windows, and
-  changes NumPy's global RNG) and its unreliable stop messages. Re-check these if you upgrade.
+- OMADS is pinned to 2612.1 (the course's version). `optimization/omads.py` passes real
+  bounds with `scaling: 1` and one barrier per constraint (`constraint_barriers`: `EB` for
+  a priori constraints, `PB` for relaxable simulated outputs). It still isolates OMADS's
+  global side effects (it replaces root logging handlers, leaves its log file open on Windows,
+  resets warning filters, and seeds NumPy's global RNG) and reads the stop reason from the
+  log's final code. Re-check these if you upgrade.
 - A decision-sequence (tree search) benchmark is planned but needs a redesign. Read the lessons
   in docs/optimization.md before starting.
 
