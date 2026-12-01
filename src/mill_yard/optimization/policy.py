@@ -1,11 +1,11 @@
 """Dispatch-policy parameters as an optimization subsystem."""
 
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from math import inf
 from statistics import fmean
 
-from mill_yard.evaluations.objective import ObjectiveParameters
+from mill_yard.evaluations.objective import ObjectiveParameters, RelativeObjective
 from mill_yard.evaluations.runs import PolicyRun
 from mill_yard.model.scenario import YardScenario
 from mill_yard.optimization.problem import Evaluation, check_seeds, evaluate_serially
@@ -23,14 +23,16 @@ class PolicyParameterProblem:
     baseline. Feature-scored defaults to the four-weight FeatureWeightSpace;
     other parameterized policies need an explicit space (usually FieldSpace).
     Each scenario and seed counts equally in the mean. A fixed seed list gives
-    every design the same random numbers.
+    every design the same random numbers. ``objective`` may be fixed-reference
+    (``ObjectiveParameters``) or baseline-relative (``RelativeObjective``, keyed
+    by scenario ID); jobs record raw totals and ``reduce`` scores them.
     """
 
     scenarios: Mapping[str, YardScenario]
     policy: str = "feature-scored"
     parameters: object = None
     space: object = None
-    objective: ObjectiveParameters = field(default_factory=ObjectiveParameters)
+    objective: ObjectiveParameters | RelativeObjective = field(default_factory=ObjectiveParameters)
     seeds: tuple[int, ...] = (0,)
     kind: str = field(default="policy_parameters", init=False)
 
@@ -79,7 +81,7 @@ class PolicyParameterProblem:
         except ValueError:
             return []  # Rejected by the parameter class: reported as infeasible.
         return [
-            PolicyRun(scenario, self.policy, parameters, seed, self.objective)
+            PolicyRun(scenario, self.policy, parameters, seed)
             for scenario in self.scenarios.values()
             for seed in self.seeds
         ]
@@ -87,19 +89,26 @@ class PolicyParameterProblem:
     def reduce(self, x, outcomes) -> Evaluation:
         if not outcomes:
             return Evaluation(inf, (1.0,) * self.constraint_count, {"valid": False})
-        per_scenario = {}
+        per_scenario, totals = {}, []
         for index, scenario_id in enumerate(self.scenarios):
-            scores = [
-                o.score for o in outcomes[index * len(self.seeds) : (index + 1) * len(self.seeds)]
-            ]
+            group = outcomes[index * len(self.seeds) : (index + 1) * len(self.seeds)]
+            scores = [self.objective.rescore(o.score, scenario_id) for o in group]
+            totals.extend(s.total for s in scores)
             per_scenario[scenario_id] = {
                 "objective": fmean(s.total for s in scores),
                 **{name: fmean(getattr(s, name) for s in scores) for name in asdict(scores[0])},
+                "unfinished_trucks": fmean(o.unfinished_trucks for o in group),
             }
+        raw = ("truck_wait_minutes", "travel_metres", "shortfall_tonnes", "unfinished_trucks")
         return Evaluation(
-            fmean(o.score.total for o in outcomes),
+            fmean(totals),
             (0.0,) * self.constraint_count,
-            {"valid": True, **self.describe(x), "scenarios": per_scenario},
+            {
+                "valid": True,
+                **self.describe(x),
+                **{name: fmean(v[name] for v in per_scenario.values()) for name in raw},
+                "scenarios": per_scenario,
+            },
             simulations=len(outcomes),
         )
 
@@ -108,6 +117,17 @@ class PolicyParameterProblem:
 
     def describe(self, x) -> dict:
         return self.space.describe(tuple(x), self.parameters)
+
+    def baseline_scenarios(self) -> dict[str, YardScenario]:
+        """Scenarios do not depend on policy parameters."""
+        return dict(self.scenarios)
+
+    def with_objective(self, objective) -> "PolicyParameterProblem":
+        return replace(self, objective=objective)
+
+    def with_scenarios(self, scenarios) -> "PolicyParameterProblem":
+        """The same parameters on other days (for example, held-out validation days)."""
+        return replace(self, scenarios=scenarios)
 
     def metadata(self) -> dict:
         return {

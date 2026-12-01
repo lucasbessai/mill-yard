@@ -22,12 +22,18 @@ def _load(path, kind, label, build):
 
 
 def _feature(data):
-    if set(data) - {"weights", "features", "feature_version"}:
-        raise ValueError("Feature policy config permits weights, features, and feature_version")
+    allowed = {"weights", "features", "feature_version", "search", "beam_width"}
+    if set(data) - allowed:
+        raise ValueError(
+            "Feature policy config permits weights, features, feature_version, search, "
+            "and beam_width"
+        )
     return FeatureScoredParameters(
         weights=FeatureWeights(**data.get("weights", {})),
         features=FeatureParameters(**data.get("features", {})),
         feature_version=data.get("feature_version", 4),
+        search=data.get("search", "exhaustive"),
+        beam_width=data.get("beam_width", 8),
     )
 
 

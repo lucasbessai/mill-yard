@@ -52,6 +52,14 @@ def add_arguments(run, gui):
             choices=(2, 3, 4),
             help="2: legacy; 3: local backlog; 4: local backlog and area waiting urgency",
         )
+        command.add_argument(
+            "--feature-search",
+            choices=("exhaustive", "sequential", "beam"),
+            help="Feature-scored assignment search (default: the config's, else exhaustive)",
+        )
+        command.add_argument(
+            "--beam-width", type=int, help="Partial sets kept per loader in beam search"
+        )
         command.add_argument("--fifo-config", help="Operator-style FIFO policy YAML settings")
         command.add_argument(
             "--feature-weights",
@@ -118,9 +126,14 @@ def execute(args, parser) -> int:
             )
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
-    if (
-        args.feature_config or args.feature_weights is not None or args.feature_version is not None
-    ) and args.policy != "feature-scored":
+    feature_options = (
+        args.feature_config,
+        args.feature_weights,
+        args.feature_version,
+        args.feature_search,
+        args.beam_width,
+    )
+    if any(x is not None for x in feature_options) and args.policy != "feature-scored":
         parser.error("Feature options require --policy feature-scored")
     if args.policy == "feature-scored":
         try:
@@ -144,6 +157,13 @@ def execute(args, parser) -> int:
                 )
             else:
                 parameters = replace(parameters, feature_version=version)
+            search = {
+                key: value
+                for key, value in (("search", args.feature_search), ("beam_width", args.beam_width))
+                if value is not None
+            }
+            if search:
+                parameters = replace(parameters, **search)
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
     if args.command == "gui":

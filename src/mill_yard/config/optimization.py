@@ -16,11 +16,13 @@ from mill_yard.config.loader import (
     load_yard_design,
 )
 from mill_yard.config.policy import load_feature_weight_space, load_policy_parameters
-from mill_yard.evaluations.objective import ObjectiveParameters
+from mill_yard.evaluations.objective import BaselineTotals, ObjectiveParameters
 from mill_yard.model.types import ConfigurationSource
+from mill_yard.optimization.joint import JointProblem
 from mill_yard.optimization.layout import LayoutProblem, MovableAsset
 from mill_yard.optimization.parameter_space import FieldSpace
 from mill_yard.optimization.policy import PolicyParameterProblem
+from mill_yard.optimization.problem import with_relative_objective
 from mill_yard.optimization.solve import (
     CoordinateSettings,
     DifferentialEvolutionSettings,
@@ -28,14 +30,14 @@ from mill_yard.optimization.solve import (
     SolverSettings,
 )
 
-PROBLEM_KINDS = ("policy_optimization", "layout_optimization")
+PROBLEM_KINDS = ("policy_optimization", "layout_optimization", "joint_optimization")
 
 
 @dataclass(frozen=True)
 class OptimizationConfig:
     """A loaded problem, its solver settings, and the problem file's provenance."""
 
-    problem: PolicyParameterProblem | LayoutProblem
+    problem: PolicyParameterProblem | LayoutProblem | JointProblem
     solver: SolverSettings
     source: ConfigurationSource
 
@@ -62,6 +64,51 @@ def _solver(data) -> SolverSettings:
     }
     options = {name: cls(**_mapping(data, name)) for name, cls in methods.items()}
     return SolverSettings(**data, **options)
+
+
+def _objective(data):
+    """Split the objective block into fixed parameters or relative settings.
+
+    ``mode: weighted`` (the default) gives ObjectiveParameters. ``mode: relative``
+    returns the settings for ``_relative_objective``, which needs the problem.
+    """
+    objective = _mapping(data, "objective")
+    mode = objective.pop("mode", "weighted")
+    if mode == "weighted":
+        return ObjectiveParameters(**objective), None
+    if mode != "relative":
+        raise ValueError("objective mode must be weighted or relative")
+    allowed = {"alpha", "shortfall_price", "baseline_policy", "baseline_policy_config", "baselines"}
+    unknown = set(objective) - allowed
+    if unknown:
+        raise ValueError(f"unknown relative objective fields: {', '.join(sorted(unknown))}")
+    return ObjectiveParameters(), objective
+
+
+def _relative_objective(path, problem, settings, workers):
+    """Apply relative settings: explicit baselines, or run the baseline policy now."""
+    settings = dict(settings)
+    policy = settings.pop("baseline_policy", "fifo")
+    config = settings.pop("baseline_policy_config", None)
+    baselines = settings.pop("baselines", None)
+    if baselines is not None:
+        if not isinstance(baselines, dict) or any(
+            not isinstance(v, dict) for v in baselines.values()
+        ):
+            raise ValueError("baselines must map scenario IDs to totals")
+        baselines = {k: BaselineTotals(**v) for k, v in baselines.items()}
+    parameters = load_policy_parameters(
+        policy, None if config is None else _relative(path.parent, config, "baseline_policy_config")
+    )
+    return with_relative_objective(
+        problem,
+        settings.pop("alpha", 0.5),
+        settings.pop("shortfall_price", 1.0),
+        baseline_policy=policy,
+        baseline_parameters=parameters,
+        baselines=baselines,
+        workers=workers,
+    )
 
 
 def _seeds(data):
@@ -105,14 +152,9 @@ def _policy_problem(path, data):
         if bounds is not None
         else None
     )
-    return PolicyParameterProblem(
-        scenarios,
-        policy,
-        parameters,
-        space,
-        ObjectiveParameters(**_mapping(data, "objective")),
-        _seeds(data),
-    )
+    objective, relative = _objective(data)
+    problem = PolicyParameterProblem(scenarios, policy, parameters, space, objective, _seeds(data))
+    return problem, relative
 
 
 def _layout_problem(path, data):
@@ -140,7 +182,8 @@ def _layout_problem(path, data):
         )
     data.setdefault("policy", "fifo")
     policy, parameters = _policy_settings(path, data)
-    return LayoutProblem(
+    objective, relative = _objective(data)
+    problem = LayoutProblem(
         yard=load_yard_design(files.yard),
         schedule=load_truck_schedule(files.truck_schedule),
         initial=load_initial_conditions(files.initial_conditions),
@@ -149,16 +192,42 @@ def _layout_problem(path, data):
         policy_parameters=parameters,
         seeds=_seeds(data),
         min_spacing=float(data.pop("min_spacing", 0.0)),
-        objective=ObjectiveParameters(**_mapping(data, "objective")),
+        objective=objective,
         horizon=base.horizon,
         wake_mode=base.wake_mode,
         wake_interval=base.wake_interval,
         configuration_sources=base.configuration_sources,
     )
+    return problem, relative
+
+
+def _joint_problem(path, data):
+    """Layout assets and policy parameters together on every listed day.
+
+    The first experiment supplies the yard and initial conditions that every day
+    must share; ``assets``, ``bounds``, and ``min_spacing`` work as in a layout
+    problem, and the remaining fields as in a policy problem.
+    """
+    paths = data.get("experiments")
+    if not isinstance(paths, list) or not paths:
+        raise ValueError("experiments must be a nonempty list")
+    layout_data = {"experiment": paths[0]}
+    for key in ("assets", "bounds", "min_spacing"):
+        if key in data:
+            layout_data[key] = data.pop(key)
+    layout, _ = _layout_problem(path, layout_data)
+    if layout_data:
+        raise ValueError(f"unknown fields: {', '.join(sorted(layout_data))}")
+    policy, relative = _policy_problem(path, data)
+    return JointProblem(layout, policy, policy.objective, policy.seeds), relative
 
 
 def load_optimization_config(path) -> OptimizationConfig:
-    """Load a policy or layout optimization problem, rejecting unknown fields."""
+    """Load a policy or layout optimization problem, rejecting unknown fields.
+
+    A relative objective without explicit ``baselines`` runs the baseline policy
+    on the baseline design while loading (with the solver's worker count).
+    """
     path = Path(path).expanduser().resolve()
     kind = _read(path)[0].get("kind")
     if kind not in PROBLEM_KINDS:
@@ -166,10 +235,16 @@ def load_optimization_config(path) -> OptimizationConfig:
     data, kind_source = _typed(path, kind)
     try:
         solver = _solver(_mapping(data, "solver"))
-        builder = _policy_problem if kind_source.kind == "policy_optimization" else _layout_problem
-        problem = builder(path, data)
+        builder = {
+            "policy_optimization": _policy_problem,
+            "layout_optimization": _layout_problem,
+            "joint_optimization": _joint_problem,
+        }[kind_source.kind]
+        problem, relative = builder(path, data)
         if data:
             raise ValueError(f"unknown fields: {', '.join(sorted(data))}")
+        if relative is not None:
+            problem = _relative_objective(path, problem, relative, solver.workers)
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError(f"Invalid {kind_source.kind} {path}: {exc}") from exc
     return OptimizationConfig(problem, solver, kind_source)

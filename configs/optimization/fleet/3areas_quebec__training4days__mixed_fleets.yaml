@@ -1,0 +1,35 @@
+# Mixed loader fleets (1-3 heavy x 0-2 light, plus 1 light alone and 4 heavy)
+# for the Quebec log yard around the joint deck-layout and
+# feature-scored weight problem on the four training days. Screening evaluates
+# each fleet at the baseline design; mode: optimize re-tunes it for every fleet.
+# The objective (and its FIFO baselines) stays that of the current fleet
+# (2 heavy + 1 light), so all fleets are scored on the same scale.
+kind: fleet_study
+schema_version: 1
+problem: ../joint/3areas_quebec__training4days__3piles_4weights.yaml
+mode: screen
+loader_types:
+  # Tanguay/Liebherr class: 35 t trailer, 25 km/h (paper, Table 3).
+  - name: heavy
+    capacity: 35
+    speed: 416.667
+    pickup_rate: 7.5
+    deposit_rate: 5.5
+    parking:
+      - {x: 100, y: 80}
+      - {x: -330, y: 250}
+      - {x: -330, y: 20}
+      - {x: -200, y: 190}
+  # Volvo class: 40 km/h; 15 t carry capacity assumed.
+  - name: light
+    capacity: 15
+    speed: 666.667
+    pickup_rate: 6.5
+    deposit_rate: 4.5
+    parking:
+      - {x: 100, y: 190}
+      - {x: -30, y: 100}
+grid: {heavy: [1, 3], light: [0, 2]}
+fleets:
+  - {light: 1}
+  - {heavy: 4}

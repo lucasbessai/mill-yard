@@ -80,7 +80,9 @@ These examples are illustrative rather than calibrated.
 and one or more bays; trucks cannot move into another area's free bay.
 `configs/experiments/log_yard/` approximates a real Quebec sawmill log yard
 (Beaudoin et al. 2012): 14-hour days with about 70 sampled trucks (133 on a peak day),
-three mixed loaders, and two mill entrances. See [the log yard notes](docs/log_yard_2010.md)
+three mixed loaders, and two mill entrances. Three reference days and the peak day
+train the optimization problems, and three held-out validation days check the results.
+See [the log yard notes](docs/log_yard_2010.md)
 for sources, assumptions, and limits.
 
 You can select the three inputs directly and optionally override the horizon:
@@ -314,7 +316,7 @@ mill-yard/
 │   ├── initial_conditions/    Starting inventories and loader positions
 │   ├── experiments/           Reusable input combinations
 │   ├── policies/              Dispatch rules and feature settings
-│   └── optimization/          Weight spaces; policy/ and layout/ problem definitions
+│   └── optimization/          Weight spaces; policy/, layout/, joint/, and fleet/ definitions
 ├── docs/                      Project and simulation documentation
 ├── scripts/
 │   ├── compare_traffic.py     Compare five policies on traffic examples
@@ -323,7 +325,7 @@ mill-yard/
 │   ├── compare_optimizers.py  Solve one problem with several methods
 │   └── sweep_policy_weights.py  One-at-a-time weight sensitivity
 ├── src/mill_yard/
-│   ├── cli/                   Command-line entry point: run/gui and optimize commands
+│   ├── cli/                   Command-line entry point: run/gui, optimize, pareto, and fleet commands
 │   ├── config/                Strict YAML adapters and file selections
 │   ├── model/                 Specifications, state, timing, feasibility, invariants
 │   ├── simulation/
@@ -335,7 +337,7 @@ mill-yard/
 │   ├── policies/              Threshold, queue heuristics, random, scored, and human dispatch
 │   ├── records/               Event recording, summaries, persistence
 │   ├── evaluations/           Pure metrics, the normalized objective, parallel policy runs
-│   ├── optimization/          Policy-parameter and layout problems, solvers, results
+│   ├── optimization/          Policy-parameter and layout problems, fleets, solvers, results
 │   └── gui/                   Tkinter/Arcade frontends, shared session, map controls
 ├── tests/                     Simulation and policy behavior tests
 ├── pyproject.toml             Package, dependencies, and tool settings
@@ -466,7 +468,10 @@ operating cost, and bay-release benefit. It preserves the original `scored` poli
 account for committed work and the combined effects of each assignment set; the
 mill feature corrects the proposal's slower-loader bonus. Per-assignment features
 are bounded, and joint scores avoid double-counting shared benefits. Default weights are illustrative, not
-optimized. See the [proposal review, equations, corrections, and verification](docs/feature_scored_policy.md).
+optimized. The default search is exhaustive; for larger fleets, `--feature-search sequential`
+(greedy best improvement) or `--feature-search beam --beam-width N` (also `search` and
+`beam_width` in the policy YAML) are much faster and rarely choose differently. See the
+[proposal review, equations, corrections, and verification](docs/feature_scored_policy.md).
 
 ```powershell
 uv run mill-yard run configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml --policy feature-scored --feature-config configs/policies/feature_scored__v4_5weights.yaml --feature-weights 0.2 0.35 0.1 0.15 0.2 --save
@@ -549,7 +554,9 @@ physical assumptions, decision semantics, and checkpoint limitations.
 
 ## Optimization
 
-Policy weights and yard layout are separate subsystems. Each is a problem over
+Policy weights and yard layout are separate subsystems, optimized alone or together
+(`configs/optimization/joint/`, see [joint optimization](docs/optimization.md#joint-optimization-mdo)).
+Each is a problem over
 bounded variables that returns an objective and constraints `g <= 0`; OMADS,
 coordinate search, and differential evolution (unconstrained problems only) work
 on either. A problem YAML under `configs/optimization/policy/` or
@@ -562,6 +569,9 @@ uv run mill-yard optimize configs/optimization/policy/1area_shared__015trucks_2l
 uv run mill-yard optimize configs/optimization/policy/1area_shared__traffic6__4weights.yaml --budget 100
 uv run mill-yard optimize configs/optimization/layout/1area_multi_mill__004trucks__2piles.yaml --layout-plot runs/optimization/layout.png
 uv run mill-yard optimize configs/optimization/layout/3areas_central__042trucks__4piles.yaml --method omads --save
+uv run mill-yard optimize configs/optimization/joint/3areas_quebec__training4days__3piles_4weights.yaml --save
+uv run python scripts/verify_joint_formulations.py --points 5 --workers 8
+uv run mill-yard pareto configs/optimization/joint/3areas_quebec__training4days__3piles_4weights.yaml --method coordinate --budget 40 --workers 8 --plot runs/pareto/front.png --save
 ```
 
 `--method`, `--budget`, `--seed`, and `--workers` override the file's `solver`
@@ -575,6 +585,23 @@ stops, or infeeds, starting at the yard file's coordinates, while keeping every
 moved asset `min_spacing` metres from every other located asset; layouts that
 violate spacing are not simulated. `--save` writes `optimization.json` and
 `history.csv` under `runs/optimization/`.
+
+The objective is either a weighted sum over fixed references or, with
+`objective: {mode: relative, alpha: ...}`, truck wait and loader travel relative
+to FIFO on the baseline design, weighted by a Pareto weight `alpha`, plus a price
+per tonne of shortfall. The Quebec problems use the relative form. See
+[the objective](docs/optimization.md#relative-objective). `mill-yard pareto` sweeps
+`alpha` to trace the wait-travel front and can re-score each optimum on held-out
+days (`--validate`); see [the Pareto sweep](docs/optimization.md#pareto-sweep).
+
+Loader fleets are a discrete outer level: a fleet study lists loader types and
+the counts to enumerate around a policy or layout problem, then screens each fleet
+at the baseline design or re-optimizes it:
+
+```powershell
+uv run mill-yard fleet configs/optimization/fleet/3areas_quebec__training4days__heavy_fleets.yaml --workers 8
+uv run mill-yard fleet configs/optimization/fleet/3areas_quebec__training4days__mixed_fleets.yaml --mode optimize --budget 30 --save
+```
 
 ```powershell
 uv run python scripts/compare_objectives.py configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml

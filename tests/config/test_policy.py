@@ -56,6 +56,8 @@ def test_previous_local_queue_profiles_remain_available():
         "features: {wait_reference: 10}",  # Missing kind and schema_version.
         FIFO_HEADER + "low_fraction: 0.2",  # Another policy's kind.
         FEATURE_HEADER + "feature_version: 4\nfeature_version: 3",  # Duplicate key.
+        FEATURE_HEADER + "search: greedy",
+        FEATURE_HEADER + "search: beam\nbeam_width: 0",
     ],
 )
 def test_invalid_policy_yaml_is_rejected(tmp_path, content):
@@ -109,3 +111,11 @@ def test_every_parameterized_policy_has_a_file_loader():
     for spec in POLICIES.values():
         if spec.parameters_type is not None:
             assert spec.parameters_type in PARAMETER_LOADERS, spec.name
+
+
+def test_feature_search_settings_load(tmp_path):
+    path = tmp_path / "policy.yaml"
+    path.write_text(FEATURE_HEADER + "search: beam\nbeam_width: 4\n", encoding="utf-8")
+    parameters = load_feature_policy_parameters(path)
+    assert (parameters.search, parameters.beam_width) == ("beam", 4)
+    assert FeatureScoredParameters().search == "exhaustive"

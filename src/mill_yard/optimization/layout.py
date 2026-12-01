@@ -11,7 +11,7 @@ from itertools import combinations
 from math import inf
 from statistics import fmean
 
-from mill_yard.evaluations.objective import ObjectiveParameters
+from mill_yard.evaluations.objective import ObjectiveParameters, RelativeObjective
 from mill_yard.evaluations.runs import PolicyRun
 from mill_yard.model.configuration import (
     InitialConditions,
@@ -57,7 +57,8 @@ class LayoutProblem:
     every other located asset (stops, piles, and infeeds). A design that
     violates spacing is not simulated; its objective is reported as infinite.
     The dispatch policy is fixed while the layout changes. Each design runs
-    once per seed and reports the mean.
+    once per seed and reports the mean. A ``RelativeObjective`` needs a baseline
+    for ``scenario_id``: the policy on the baseline layout.
     """
 
     yard: YardDesign
@@ -68,11 +69,12 @@ class LayoutProblem:
     policy_parameters: object = None
     seeds: tuple[int, ...] = (0,)
     min_spacing: float = 0.0
-    objective: ObjectiveParameters = field(default_factory=ObjectiveParameters)
+    objective: ObjectiveParameters | RelativeObjective = field(default_factory=ObjectiveParameters)
     horizon: float | None = None
     wake_mode: str = "interval"
     wake_interval: float = 5.0
     configuration_sources: tuple[ConfigurationSource, ...] = ()
+    scenario_id: str = "scenario"
     kind: str = field(default="layout", init=False)
 
     def __post_init__(self):
@@ -180,20 +182,20 @@ class LayoutProblem:
             return []  # Infeasible spacing: not simulated.
         scenario = self.scenario(x)
         return [
-            PolicyRun(scenario, self.policy, self.policy_parameters, seed, self.objective)
-            for seed in self.seeds
+            PolicyRun(scenario, self.policy, self.policy_parameters, seed) for seed in self.seeds
         ]
 
     def reduce(self, x, outcomes) -> Evaluation:
         constraints = self.constraints(x)
         if not outcomes:
             return Evaluation(inf, constraints, {"simulated": False})
+        scores = [self.objective.rescore(o.score, self.scenario_id) for o in outcomes]
         components = {
-            name: fmean(getattr(o.score, name) for o in outcomes)
+            name: fmean(getattr(s, name) for s in scores)
             for name in ("truck_wait_minutes", "travel_metres", "shortfall_tonnes")
         }
         return Evaluation(
-            fmean(o.score.total for o in outcomes),
+            fmean(s.total for s in scores),
             constraints,
             {
                 "simulated": True,
@@ -205,6 +207,12 @@ class LayoutProblem:
 
     def evaluate(self, x) -> Evaluation:
         return evaluate_serially(self, x)
+
+    def baseline_scenarios(self) -> dict[str, YardScenario]:
+        return {self.scenario_id: self.scenario(self.baseline)}
+
+    def with_objective(self, objective) -> "LayoutProblem":
+        return replace(self, objective=objective)
 
     def describe(self, x) -> dict:
         return {

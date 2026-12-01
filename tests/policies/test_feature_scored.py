@@ -454,3 +454,33 @@ def test_pruned_search_matches_exhaustive_with_interchangeable_loaders(seed):
     policy = FeatureScoredPolicy(FeatureScoredParameters(weights))
     expected, _ = _exhaustive_reference(policy, state, context)
     assert policy.choose(state, context) == expected
+
+    # A beam wider than the tree is the exhaustive search.
+    parameters = policy.parameters
+    wide = FeatureScoredPolicy(replace(parameters, search="beam", beam_width=10_000))
+    assert wide.choose(state, context) == expected
+    # Approximate searches return valid sets that never beat the exhaustive score.
+    best = policy.score_joint(expected, state, context)
+    for search, width in (("sequential", 8), ("beam", 1), ("beam", 3)):
+        approximate = FeatureScoredPolicy(replace(parameters, search=search, beam_width=width))
+        chosen = approximate.choose(state, context)
+        validate_joint(state, context, chosen)
+        assert approximate.score_joint(chosen, state, context) <= best + 1e-9
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [({"search": "greedy"}, "search must be"), ({"beam_width": 0}, "beam_width")],
+)
+def test_search_parameters_are_validated(kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        FeatureScoredParameters(**kwargs)
+
+
+def test_approximate_searches_run_a_whole_day(multi_area_yard):
+    for search in ("sequential", "beam"):
+        parameters = FeatureScoredParameters(search=search, beam_width=2)
+        policy = FeatureScoredPolicy(parameters)
+        result = run_yard(multi_area_yard, policy, record="summary", validate=True)
+        assert not result.state.trucks  # Every truck is unloaded.
+        assert policy.metadata()["search"] == search

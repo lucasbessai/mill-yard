@@ -7,7 +7,7 @@
 | [initial_conditions/](initial_conditions/) | Starting inventories and loader positions |
 | [experiments/](experiments/) | Small presets referencing those three files |
 | [policies/](policies/) | Dispatch feature settings and weights |
-| [optimization/](optimization/) | Trainable/fixed weight profiles; `policy/` and `layout/` problem definitions |
+| [optimization/](optimization/) | Trainable/fixed weight profiles; `policy/`, `layout/`, and `joint/` problem definitions; `fleet/` studies |
 | [archive/](archive/) | Retired demonstrations, kept for historical regression |
 
 Every split input, policy file, weight space, and optimization problem declares
@@ -31,6 +31,8 @@ Family prefixes begin with area count so related configurations sort together.
 | Optimization weight space | `feature_scored__<N>trainable_weights.yaml` | `feature_scored__4trainable_weights.yaml` |
 | Policy optimization problem | `policy/<family>__<workload>__<variables>.yaml` | `policy/1area_shared__traffic6__4weights.yaml` |
 | Layout optimization problem | `layout/<family>__<NNN>trucks__<moved_assets>.yaml` | `layout/3areas_central__042trucks__4piles.yaml` |
+| Joint optimization problem | `joint/<family>__<workload>__<moved_assets>_<parameters>.yaml` | `joint/3areas_quebec__training4days__3piles_4weights.yaml` |
+| Fleet study | `fleet/<family>__<workload>__<fleet_set>.yaml` | `fleet/3areas_quebec__training4days__heavy_fleets.yaml` |
 
 Truck counts and horizons use three digits for consistent sorting. Horizons are
 in minutes, not the last-arrival time. Yard counts describe the baseline design;
@@ -45,7 +47,9 @@ validated by composition. Filename similarity is not a compatibility guarantee.
 Optimization candidates should be built in memory rather than saved as a new YAML
 file for every evaluation. Problem files (`kind: policy_optimization` or
 `layout_optimization`) reference experiments, policy files, and weight spaces;
-see [optimization problems](../docs/optimization.md#problem-files).
+see [optimization problems](../docs/optimization.md#problem-files). Fleet studies
+(`kind: fleet_study`) reference one problem file and list loader types and the
+fleets to enumerate; see [loader fleets](../docs/optimization.md#loader-fleets).
 
 ## Active families
 
@@ -107,7 +111,7 @@ options explicitly select these older profiles.
 | `full_piles` | `3areas_compact`, `experiments/queues/` |
 | `central_piles` | `3areas_central`, `experiments/queues/` |
 
-There are 16 active experiments and one archived historical experiment. Old paths
+There are 19 active experiments and one archived historical experiment. Old paths
 are not kept as duplicate aliases. Saved runs retain their resolved scenario even
 if the recorded source paths predate this rename.
 

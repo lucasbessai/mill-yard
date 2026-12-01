@@ -1,17 +1,18 @@
 # Morning start in the February inventory build-up. Units: minutes, metres, tonnes.
 # Queues start empty, as in the paper (all trucks are served before closing).
-# Stock levels and loader parking positions are assumed; the yard holds days of
-# mill demand (1 260 t per 14-hour day), and the feeding decks start half full.
+# Stock levels and loader parking positions (by the mill and between decks) are
+# assumed. The yard holds days of mill demand (1 260 t per 14-hour day), and the
+# feeding decks start half full.
 kind: initial_conditions
 schema_version: 1
 piles:
-- id: tl_east
+- id: deck_1
   amount: 3000
-- id: tl_west
+- id: deck_2
   amount: 5000
-- id: shortwood
+- id: deck_3
   amount: 2500
-- id: measure
+- id: temp_1
   amount: 0
 infeeds:
 - id: slasher
@@ -21,13 +22,13 @@ infeeds:
 loaders:
 - id: tanguay
   location:
-    x: 20
-    y: 110
+    x: 100
+    y: 80
 - id: liebherr
   location:
-    x: -150
-    y: 120
+    x: -330
+    y: 250
 - id: volvo
   location:
-    x: 0
+    x: 100
     y: 190

@@ -18,8 +18,10 @@ point is approximate (about +/- 1 min, 1 t, or 0.02 probability). Multi-purpose
 trailers (under 1% of trucks) are omitted, as they were in the paper's week.
 
 The model carries one homogeneous material, so trailer type only selects the
-unloading area: tree-length trucks queue at `tree_length`, shortwood at
-`shortwood`, and flatbeds at `measuring`.
+unloading area and load distribution. Areas are named by location: tree-length
+trucks queue at `west`, shortwood at `north`, and flatbeds at `scale`. Truck IDs
+name the load class rather than the wood: `std` (standard trailers, about 36 t),
+`hvy` (off-road trailers, about 60 t), and `lt` (flatbeds, about 26 t).
 """
 
 import random
@@ -61,13 +63,14 @@ OFF_ROAD_SHORTWOOD = (
     (100, 1.0),
 )  # fmt: skip
 
-# Trailer type -> (unloading area, ID prefix, load CDF or None for the Burr fit).
+# Paper trailer type -> (unloading area, load-class ID prefix, load CDF or None
+# for the Burr fit).
 TRAILERS = {
-    "standard_tree_length": ("tree_length", "tl", None),
-    "standard_shortwood": ("shortwood", "sw", STANDARD_SHORTWOOD),
-    "flatbed": ("measuring", "fb", FLATBED),
-    "off_road_tree_length": ("tree_length", "otl", OFF_ROAD_TREE_LENGTH),
-    "off_road_shortwood": ("shortwood", "osw", OFF_ROAD_SHORTWOOD),
+    "standard_tree_length": ("west", "std", None),
+    "standard_shortwood": ("north", "std", STANDARD_SHORTWOOD),
+    "flatbed": ("scale", "lt", FLATBED),
+    "off_road_tree_length": ("west", "hvy", OFF_ROAD_TREE_LENGTH),
+    "off_road_shortwood": ("north", "hvy", OFF_ROAD_SHORTWOOD),
 }
 PAVED_MIX = (("standard_tree_length", 0.59), ("standard_shortwood", 0.30), ("flatbed", 0.11))
 DIRT_MIX = (("off_road_tree_length", 0.62), ("off_road_shortwood", 0.38))

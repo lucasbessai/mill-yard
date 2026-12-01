@@ -48,6 +48,8 @@ digraph MillYard {
     ScenarioFiles -> {YardDesign TruckSchedule InitialConditions} [style=dashed, label="loads YAML"];
     OptimizationConfig [label="{OptimizationConfig|problem, solver settings, source\lload_optimization_config()\l}"];
     PolicyLoaders [label="{config.policy|PARAMETER_LOADERS by parameter type\lstrict kind / schema_version\l}"];
+    FleetStudyConfig [label="{FleetStudyConfig|study, problem config, source\lload_fleet_study()\l}"];
+    FleetStudyConfig -> OptimizationConfig [style=dashed, label="problem"];
     OptimizationConfig -> ScenarioFiles [style=dashed, label="experiments"];
     OptimizationConfig -> PolicyLoaders [style=dashed];
   }
@@ -121,12 +123,13 @@ digraph MillYard {
   subgraph cluster_evaluations {
     label="mill_yard.evaluations"; color="#d2b269"; style="rounded,filled"; fillcolor="#fffbeb";
     ObjectiveParameters [label="{ObjectiveParameters|references: wait, distance, shortfall\lpreference weights\levaluate_objective() → ObjectiveScore\l}"];
+    RelativeObjective [label="{RelativeObjective|alpha, shortfall_price\lbaselines per scenario (FIFO)\l}"];
     PolicyRun [label="{PolicyRun|scenario, policy, parameters, seed\l__call__() → RunOutcome\l}", fillcolor="#fef3c7"];
     RunOutcome [label="{RunOutcome|score, metrics, unfinished, seconds\l}"];
     RunPool [label="{RunPool|workers (serial or processes)\lmap(runs) in submission order\l}"];
     RunPool -> PolicyRun [label="executes"];
     PolicyRun -> RunOutcome [style=dashed, label="returns"];
-    PolicyRun -> ObjectiveParameters;
+    PolicyRun -> ObjectiveParameters [label="raw totals"];
   }
   subgraph cluster_optimization {
     label="mill_yard.optimization"; color="#b0a2cb"; style="rounded,filled"; fillcolor="#f8f5fc";
@@ -140,6 +143,9 @@ digraph MillYard {
     FeatureWeightSpace [label="{FeatureWeightSpace|trainable / fixed named weights\lstick-breaking unit coordinates\l}"];
     FieldSpace [label="{FieldSpace|bounded numeric fields\l(dotted names for nested)\l}"];
     CachedProblem [label="{CachedProblem|cache, budget, incumbent, history\levaluate_many(xs)\l}"];
+    OutcomeStore [label="{OutcomeStore|raw outcomes by design\lshared across objectives\l}"];
+    FleetStudy [label="{FleetStudy|inner problem, fleets\lscreen / optimize\l}", fillcolor="#ede9fe"];
+    FleetCatalogue [label="{FleetCatalogue|LoaderType specs, parking\lfleet(counts) / grid(ranges)\l}"];
     SolverSettings [label="{SolverSettings|method, budget, seed, workers\lomads / coordinate / de options\l}"];
     Solvers [label="{solve() → SolverResult|omads · coordinate_search\ldifferential_evolution\l}", fillcolor="#ede9fe"];
     {PolicyParameterProblem LayoutProblem} -> Problem [arrowhead=empty, style=dashed];
@@ -150,17 +156,36 @@ digraph MillYard {
     Solvers -> SolverSettings;
     Solvers -> CachedProblem [label="evaluates through"];
     CachedProblem -> Problem;
+    JointProblem [label="{JointProblem|layout + policy problems\lvariables: layout, then policy\ljobs(x): every day, every seed\l}", fillcolor="#ede9fe"];
+    RestrictedProblem [label="{RestrictedProblem|free block; others fixed at x\lfull_design(x)\l}"];
+    NestedProblem [label="{NestedProblem|outer block; each evaluation\lsolves the inner block\l}"];
+    Alternate [label="{alternate()|block coordinate descent\l→ AlternationResult\l}"];
+    JointProblem -> {LayoutProblem PolicyParameterProblem} [arrowtail=diamond, dir=back, label="composes"];
+    {JointProblem RestrictedProblem NestedProblem} -> Problem [arrowhead=empty, style=dashed];
+    RestrictedProblem -> Problem [label="wraps"];
+    NestedProblem -> RestrictedProblem [style=dashed, label="inner solve"];
+    Alternate -> RestrictedProblem [style=dashed, label="one per block"];
+    ParetoSweep [label="{pareto_sweep()|one solve per alpha (and price)\lfront over every simulated design\lvalidate_designs() on held-out days\l}", fillcolor="#ede9fe"];
+    ParetoSweep -> Solvers [style=dashed, label="per alpha"];
+    ParetoSweep -> OutcomeStore [label="shares one"];
+    ParetoSweep -> RestrictedProblem [style=dashed, label="warm start"];
+    CachedProblem -> OutcomeStore [style=dashed, label="reuses"];
+    FleetStudy -> FleetCatalogue;
+    FleetStudy -> Problem [label="problem_with_fleet"];
+    FleetStudy -> Solvers [style=dashed, label="optimize"];
   }
   FeatureWeightSpace -> FeatureWeights [style=dashed, label="builds"];
   FieldSpace -> FifoParameters [style=dashed, label="decodes any parameters"];
   FieldSpace -> {ScoredParameters FeatureScoredParameters} [style=dashed];
   LayoutProblem -> YardDesign [style=dashed, label="moves assets, composes"];
   {PolicyParameterProblem LayoutProblem} -> PolicyRun [style=dashed, label="jobs"];
-  {PolicyParameterProblem LayoutProblem} -> ObjectiveParameters [style=dashed];
+  {PolicyParameterProblem LayoutProblem} -> {ObjectiveParameters RelativeObjective} [style=dashed, label="reduce scores", constraint=false];
+  FleetCatalogue -> {YardDesign InitialConditions} [style=dashed, label="replaces loaders"];
+  FleetStudyConfig -> FleetStudy [style=dashed, label="builds"];
   RunPool -> CachedProblem [dir=back, label="runs jobs"];
   PolicyRun -> PolicySpec [label="create_policy"];
   PolicyRun -> YardSimulation [label="run_yard"];
-  OptimizationConfig -> {PolicyParameterProblem LayoutProblem SolverSettings} [style=dashed, label="builds"];
+  OptimizationConfig -> {PolicyParameterProblem LayoutProblem JointProblem SolverSettings} [style=dashed, label="builds"];
   PolicyLoaders -> PolicySpec [style=dashed];
   subgraph cluster_gui {
     label="mill_yard.gui"; color="#c19b87"; style="rounded,filled"; fillcolor="#fff5ef";

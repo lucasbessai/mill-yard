@@ -274,6 +274,8 @@ def test_cli_rejects_invalid_five_feature_settings(arguments):
         ["--policy", "scored", "--feature-weights", "0", "1", "0", "0"],
         ["--policy", "feature-scored", "--feature-weights", "1", "1", "1", "1"],
         ["--policy", "feature-scored", "--truck-weight", "1"],
+        ["--policy", "fifo", "--feature-search", "beam"],
+        ["--policy", "threshold", "--beam-width", "4"],
     ],
 )
 def test_cli_rejects_wrong_policy_flags_and_invalid_simplex(arguments, capsys):
@@ -413,3 +415,25 @@ def test_optimize_command_accepts_a_worker_override(capsys):
     assert "Evaluations:" in capsys.readouterr().out
     with pytest.raises(SystemExit):
         main(["optimize", str(config), "--workers", "-1"])
+
+
+def test_feature_search_flags_reach_the_policy(tmp_path, monkeypatch):
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(tmp_path)
+    arguments = [
+        "run",
+        str(root / "configs/archive/legacy_single_bay_14h/experiment.yaml"),
+        "--policy",
+        "feature-scored",
+        "--feature-search",
+        "beam",
+        "--beam-width",
+        "2",
+        "--record",
+        "summary",
+        "--save",
+    ]
+    assert main(arguments) == 0
+    run = next((tmp_path / "runs").iterdir())
+    parameters = json.loads((run / "metadata.json").read_text())["policy_parameters"]
+    assert (parameters["search"], parameters["beam_width"]) == ("beam", 2)

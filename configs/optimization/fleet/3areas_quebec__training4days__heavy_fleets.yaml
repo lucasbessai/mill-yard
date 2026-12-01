@@ -1,0 +1,30 @@
+# Homogeneous fleets of 1-4 heavy loaders for the Quebec log yard, plus the
+# current mixed fleet (2 heavy + 1 light) as a reference point. Same inner
+# problem and objective scale as the mixed study.
+kind: fleet_study
+schema_version: 1
+problem: ../joint/3areas_quebec__training4days__3piles_4weights.yaml
+mode: screen
+loader_types:
+  # Tanguay/Liebherr class: 35 t trailer, 25 km/h (paper, Table 3).
+  - name: heavy
+    capacity: 35
+    speed: 416.667
+    pickup_rate: 7.5
+    deposit_rate: 5.5
+    parking:
+      - {x: 100, y: 80}
+      - {x: -330, y: 250}
+      - {x: -330, y: 20}
+      - {x: -200, y: 190}
+  # Volvo class, used only by the reference fleet.
+  - name: light
+    capacity: 15
+    speed: 666.667
+    pickup_rate: 6.5
+    deposit_rate: 4.5
+    parking:
+      - {x: 100, y: 190}
+grid: {heavy: [1, 4]}
+fleets:
+  - {heavy: 2, light: 1}

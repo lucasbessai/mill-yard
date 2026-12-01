@@ -1,0 +1,41 @@
+# Joint (all-at-once) optimization of the Quebec log yard: the three stocking
+# decks' coordinates and the feature-scored weights, together, on the four
+# training days (three reference days and the peak day). Validate the result
+# on validation_day1-3; never train on them.
+# Each design runs four 14-hour days (sequential search, about 0.8 s each; 1.2 s
+# for the peak day).
+kind: joint_optimization
+schema_version: 1
+experiments:
+  - ../../experiments/log_yard/3areas_quebec__070trucks_reference_day1_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__068trucks_reference_day2_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__073trucks_reference_day3_840min.yaml
+  # Peak-season stress day: the only training day where the mill can starve, so the
+  # shortfall price binds during training (without it optimized weights starve the
+  # mill on busier held-out days).
+  - ../../experiments/log_yard/3areas_quebec__133trucks_peak_day1_840min.yaml
+# Layout block (as in layout/3areas_quebec__070trucks__3piles.yaml).
+assets:
+  # Tree-length stocking zone (5), west of the mill.
+  - {kind: pile, id: deck_1, x: [-540, -20], y: [40, 280]}
+  - {kind: pile, id: deck_2, x: [-540, -20], y: [40, 280]}
+  # Shortwood stocking zone (6), north of the mill.
+  - {kind: pile, id: deck_3, x: [-150, 10], y: [160, 280]}
+min_spacing: 30
+# Policy block (as in policy/3areas_quebec__reference3days__4weights.yaml).
+policy: feature-scored
+policy_config: ../../policies/feature_scored__v4_4weights_log_yard.yaml
+weight_space: ../feature_scored__4trainable_weights.yaml
+objective:
+  # Wait and travel relative to FIFO on the baseline layout, per day; see
+  # docs/optimization.md. shortfall_price is a placeholder until costs are sourced.
+  mode: relative
+  alpha: 0.5
+  shortfall_price: 0.05
+  baseline_policy: fifo
+  baseline_policy_config: ../../policies/fifo.yaml
+solver:
+  method: omads
+  budget: 300
+  seed: 42
+  workers: 4

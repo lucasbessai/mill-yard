@@ -1,4 +1,14 @@
-"""Complete feasible assignment-set search using proposal-based state features."""
+"""Feasible assignment-set search using proposal-based state features.
+
+The default search scores every generated set (exhaustive). Two approximate
+searches trade decision quality for speed when fleets grow:
+
+- ``sequential``: greedy best improvement. Repeatedly add the single
+  (loader, job) pair that raises the joint score most, until none does.
+- ``beam``: the exhaustive search's loader-by-loader tree, keeping only the
+  ``beam_width`` best partial sets (scored with later loaders idle) per level.
+  A width at least the number of generated sets returns the exhaustive choice.
+"""
 
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field
@@ -13,6 +23,13 @@ from mill_yard.policies.features import (
     aggregate_features,
     extract_features,
 )
+
+SEARCH_METHODS = ("exhaustive", "sequential", "beam")
+DISPATCH_RULES = {
+    "exhaustive": "complete_feasible_sets",
+    "sequential": "greedy_best_improvement",
+    "beam": "beam_search_over_loaders",
+}
 
 
 def _copy(obj):
@@ -100,6 +117,8 @@ class FeatureScoredParameters:
     weights: FeatureWeights = field(default_factory=FeatureWeights)
     features: FeatureParameters = field(default_factory=FeatureParameters)
     feature_version: int = 4
+    search: str = "exhaustive"
+    beam_width: int = 8
 
     def __post_init__(self):
         if not isinstance(self.weights, FeatureWeights) or not isinstance(
@@ -112,15 +131,20 @@ class FeatureScoredParameters:
             )
         if self.feature_version == 2 and self.weights.bay_release != 0:
             raise ValueError("Legacy feature_version 2 requires bay_release weight zero")
+        if self.search not in SEARCH_METHODS:
+            raise ValueError(f"search must be one of {', '.join(SEARCH_METHODS)}")
+        if type(self.beam_width) is not int or self.beam_width < 1:
+            raise ValueError("beam_width must be a positive integer")
 
 
 class FeatureScoredPolicy:
-    """Search complete feasible assignment sets, including idle choices.
+    """Search feasible assignment sets, including idle choices.
 
-    Reservations build feasible branches only. Each leaf's score uses the same
+    Reservations build feasible branches only. Each set's score uses the same
     original observation and aggregates interacting inventory/delivery benefits.
-    Quantity choices are maximal feasible batches in canonical loader order;
+    Quantity choices are maximal feasible batches given earlier choices;
     arbitrary continuous batch sizes and future decisions are not searched.
+    ``parameters.search`` selects exhaustive, sequential, or beam search.
     """
 
     def __init__(self, parameters=None):
@@ -132,8 +156,10 @@ class FeatureScoredPolicy:
     def metadata(self):
         """Persist the exact feature definitions and all effective parameters."""
         return {
-            "dispatch_rule": "complete_feasible_sets",
-            "candidate_quantities": "maximal_in_canonical_loader_order",
+            "dispatch_rule": DISPATCH_RULES[self.parameters.search],
+            "candidate_quantities": "maximal_given_earlier_choices"
+            if self.parameters.search == "sequential"
+            else "maximal_in_canonical_loader_order",
             **asdict(self.parameters),
         }
 
@@ -180,21 +206,16 @@ class FeatureScoredPolicy:
         )
 
     def choose(self, state, context):
-        """Find the best generated complete set before committing any live work.
+        """Find the best set the selected search reaches before committing any work.
 
-        The result equals scoring every generated set. Two shortcuts skip only sets
-        that cannot be returned: tie-break keys are computed only for near-equal
-        scores, and sets that merely swap interchangeable loaders (see
+        Exhaustive search equals scoring every generated set. Two shortcuts skip
+        only sets that cannot be returned: tie-break keys are computed only for
+        near-equal scores, and sets that merely swap interchangeable loaders (see
         `_interchangeable`) are searched once, in the orientation the tie-break
-        prefers.
+        prefers. Every search breaks ties the same way.
         """
         specs = {loader.id: loader for loader in context.loaders}
         ids = sorted(i for i in specs if state.loaders[i].assignment is None)
-        # twins[k]: loader ids[k] is interchangeable with loader ids[k - 1].
-        twins = [
-            k > 0 and _interchangeable(specs[ids[k - 1]], specs[ids[k]], state)
-            for k in range(len(ids))
-        ]
 
         def tie_key(assignments):
             distances = []
@@ -210,6 +231,24 @@ class FeatureScoredPolicy:
                 tuple(sorted(map(_assignment_key, assignments))),
             )
 
+        self._evaluation = ObservationFeatures(
+            state, context, self.parameters.features, self.parameters.feature_version
+        )
+        try:
+            search = self.parameters.search
+            if search == "sequential":
+                return self._sequential(state, context, specs, ids, tie_key)
+            return self._tree(state, context, specs, ids, tie_key, search == "beam")
+        finally:
+            self._evaluation = None
+
+    def _tree(self, state, context, specs, ids, tie_key, beam):
+        """Loader-by-loader tree search: depth-first (exhaustive) or beam."""
+        # twins[k]: loader ids[k] is interchangeable with loader ids[k - 1].
+        twins = [
+            k > 0 and _interchangeable(specs[ids[k - 1]], specs[ids[k]], state)
+            for k in range(len(ids))
+        ]
         # best_tie is computed lazily: only a near-equal score needs the tie-break.
         best, best_score, best_tie = [], 0.0, (0.0, 0, ())
 
@@ -225,35 +264,81 @@ class FeatureScoredPolicy:
                 if key < best_tie:
                     best, best_score, best_tie = list(chosen), value, key
 
-        def search(index, trial, chosen):
-            if index == len(ids):
-                consider(chosen)
-                return
+        def children(index, trial, chosen):
+            """This loader's branches: idle first, then each candidate job."""
             # The interchangeable previous loader's job, or None if it stayed idle.
             previous = None
             if twins[index]:
                 if not chosen or chosen[-1].loader_id != ids[index - 1]:
                     # Previous twin idle: "this loader works, it idles" is searched instead.
-                    search(index + 1, trial, chosen)
+                    yield trial, chosen
                     return
                 previous = chosen[-1]
-            search(index + 1, trial, chosen)  # This loader remains idle.
+            yield trial, chosen  # This loader remains idle.
             options = sorted(
                 loader_candidates(trial, context, specs[ids[index]]), key=_assignment_key
             )
             for a in options:
                 if previous is not None and _swappable(previous, a):
                     continue  # The swapped set is searched and wins the tie-break.
-                search(index + 1, _reserved_branch(trial, a), [*chosen, a])
+                yield _reserved_branch(trial, a), [*chosen, a]
 
-        self._evaluation = ObservationFeatures(
-            state, context, self.parameters.features, self.parameters.feature_version
-        )
-        try:
+        if not beam:
+
+            def search(index, trial, chosen):
+                if index == len(ids):
+                    consider(chosen)
+                    return
+                for branch, extended in children(index, trial, chosen):
+                    search(index + 1, branch, extended)
+
             search(0, deepcopy(state), [])
-        finally:
-            self._evaluation = None
+            return best
+
+        level = [(deepcopy(state), [])]
+        for index in range(len(ids)):
+            expanded = [
+                child for trial, chosen in level for child in children(index, trial, chosen)
+            ]
+            if index < len(ids) - 1 and len(expanded) > self.parameters.beam_width:
+                # Partial sets are scored with the remaining loaders idle.
+                expanded.sort(
+                    key=lambda child: (
+                        -self.score_joint(child[1], state, context),
+                        tie_key(child[1]),
+                    )
+                )
+                expanded = expanded[: self.parameters.beam_width]
+            level = expanded
+        for _, chosen in level:
+            consider(chosen)
         return best
+
+    def _sequential(self, state, context, specs, ids, tie_key):
+        """Greedy best improvement: add the best single job until none helps."""
+        chosen, current, trial = [], 0.0, deepcopy(state)
+        remaining = list(ids)
+        while remaining:
+            step, step_score, step_tie = None, current, None
+            for loader_id in remaining:
+                for a in loader_candidates(trial, context, specs[loader_id]):
+                    extended = [*chosen, a]
+                    value = self.score_joint(extended, state, context)
+                    if value > step_score + EPS:
+                        step, step_score, step_tie = a, value, None
+                    elif step is not None and abs(value - step_score) <= EPS:
+                        if step_tie is None:
+                            step_tie = tie_key([*chosen, step])
+                        key = tie_key(extended)
+                        if key < step_tie:
+                            step, step_score, step_tie = a, value, key
+            if step is None:
+                break
+            chosen.append(step)
+            current = step_score
+            trial = _reserved_branch(trial, step)
+            remaining.remove(step.loader_id)
+        return chosen
 
     def wake_levels(self, state, context):
         """Use existing low-inventory crossings when policy wake mode is selected."""

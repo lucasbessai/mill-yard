@@ -7,8 +7,10 @@ later subsystems (for example, fleet size) can share the same solvers and a
 future coupled formulation can compose problems without changing them.
 """
 
+import hashlib
+import json
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from math import inf, isfinite
 from typing import Protocol
 
@@ -67,6 +69,11 @@ class Problem(Protocol):
     empty when the design is rejected before simulating) and
     ``reduce(x, outcomes)``; CachedProblem then runs the jobs of many designs
     together in a RunPool. Problems without ``jobs`` are evaluated in-process.
+    Their jobs record raw outcomes only, and ``reduce`` scores them with the
+    problem's objective, so an ``OutcomeStore`` can share simulations between
+    problems that differ only in their objective. They also provide
+    ``baseline_scenarios()`` (the scenarios at the baseline design, by ID) and
+    ``with_objective(objective)``.
     """
 
     @property
@@ -119,6 +126,82 @@ def from_unit(variables, u) -> tuple[float, ...]:
     )
 
 
+def problem_signature(problem) -> str:
+    """Identify a job-based problem apart from its objective.
+
+    Two problems with the same signature run the same simulations for the same
+    design vector, so their raw outcomes can be shared.
+    """
+    metadata = {k: v for k, v in problem.metadata().items() if k != "objective"}
+    content = json.dumps(metadata, sort_keys=True, default=str)
+    content += repr(problem.variables) + repr(problem.baseline_scenarios())
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()
+
+
+class OutcomeStore:
+    """Raw simulation outcomes by design vector, shared across objectives.
+
+    A Pareto sweep solves one problem under several objectives (for example,
+    several alpha values). Passing one store to each solve reuses every design
+    already simulated. The store binds to the first problem's signature and
+    rejects problems that would simulate something else.
+    """
+
+    def __init__(self):
+        self.signature: str | None = None
+        self.outcomes: dict[tuple[float, ...], list] = {}
+
+    def attach(self, problem) -> None:
+        # A restricted view of a problem shares its outcomes, keyed by full design.
+        problem = getattr(problem, "outcome_base", problem)
+        if not hasattr(problem, "jobs"):
+            raise ValueError("An outcome store needs a simulation-backed problem")
+        signature = problem_signature(problem)
+        if self.signature is None:
+            self.signature = signature
+        elif signature != self.signature:
+            raise ValueError("This outcome store belongs to a different problem")
+
+    def __len__(self) -> int:
+        return len(self.outcomes)
+
+
+def with_relative_objective(
+    problem,
+    alpha: float = 0.5,
+    shortfall_price: float = 1.0,
+    *,
+    baseline_policy: str = "fifo",
+    baseline_parameters=None,
+    baselines=None,
+    workers: int = 1,
+):
+    """Return the problem scored relative to a baseline policy at its baseline design.
+
+    Unless ``baselines`` is given, the baseline policy runs once on each of the
+    problem's baseline scenarios and seeds. The result is fixed afterwards, so
+    the normalization does not move with the design.
+    """
+    from mill_yard.evaluations.objective import RelativeObjective
+    from mill_yard.evaluations.runs import baseline_totals
+
+    if baselines is None:
+        baselines = baseline_totals(
+            problem.baseline_scenarios(),
+            baseline_policy,
+            baseline_parameters,
+            problem.seeds,
+            workers,
+        )
+    objective = RelativeObjective(
+        alpha, shortfall_price, baselines, baseline_policy, baseline_parameters
+    )
+    missing = set(problem.baseline_scenarios()) - set(objective.baselines)
+    if missing:
+        raise ValueError(f"Missing baselines for scenarios: {', '.join(sorted(missing))}")
+    return problem.with_objective(objective)
+
+
 class BudgetExhausted(Exception):
     """Raised before an uncached evaluation would exceed the evaluation budget."""
 
@@ -143,15 +226,28 @@ class CachedProblem:
     do not count toward the budget. ``None`` disables the budget. The cache key
     is the design alone, which is valid because every problem evaluates with a
     fixed seed list. ``pool`` (a RunPool) runs simulation jobs; without one they
-    run serially in this process.
+    run serially in this process. With an ``outcomes`` store, designs simulated
+    by an earlier problem with the same signature are re-scored, not re-run.
+    They still count toward the budget (the solver's view is unchanged), but
+    not toward ``simulations``; ``reused`` counts them.
     """
 
-    def __init__(self, problem: Problem, budget: int | None = None, pool=None):
+    def __init__(
+        self,
+        problem: Problem,
+        budget: int | None = None,
+        pool=None,
+        outcomes: OutcomeStore | None = None,
+    ):
         if budget is not None and (type(budget) is not int or budget < 1):
             raise ValueError("budget must be a positive integer")
+        if outcomes is not None:
+            outcomes.attach(problem)
         self.problem = problem
         self.budget = budget
         self.pool = pool
+        self.outcomes = outcomes
+        self.reused = 0
         self.cache: dict[tuple[float, ...], Evaluation] = {}
         self.history: list[HistoryPoint] = []
         self.best_x: tuple[float, ...] | None = None
@@ -201,13 +297,25 @@ class CachedProblem:
     def _compute(self, keys) -> list[Evaluation]:
         if not hasattr(self.problem, "jobs"):
             return [self.problem.evaluate(k) for k in keys]
-        jobs = [self.problem.jobs(k) for k in keys]
+        stored = {} if self.outcomes is None else self.outcomes.outcomes
+        full = getattr(self.problem, "full_design", lambda key: key)
+        fresh = [k for k in keys if full(k) not in stored]
+        jobs = [self.problem.jobs(k) for k in fresh]
         flat = [job for group in jobs for job in group]
         outcomes = self.pool.map(flat) if self.pool is not None else [job() for job in flat]
-        results, start = [], 0
-        for key, group in zip(keys, jobs, strict=True):
-            results.append(self.problem.reduce(key, outcomes[start : start + len(group)]))
+        computed, start = {}, 0
+        for key, group in zip(fresh, jobs, strict=True):
+            computed[key] = outcomes[start : start + len(group)]
             start += len(group)
+        results = []
+        for key in keys:
+            if key in computed:
+                results.append(self.problem.reduce(key, computed[key]))
+                if self.outcomes is not None:
+                    stored[full(key)] = computed[key]
+            else:
+                self.reused += 1
+                results.append(replace(self.problem.reduce(key, stored[full(key)]), simulations=0))
         return results
 
     def _record(self, key, evaluation):

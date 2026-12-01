@@ -1,0 +1,34 @@
+# Tune FIFO (the yard's current first-in, first-out practice in the paper) on the
+# same four training days. FifoParameters requires low < target <= max_refill;
+# designs that break it are infeasible and not simulated. About 1.5 s per day.
+kind: policy_optimization
+schema_version: 1
+experiments:
+  - ../../experiments/log_yard/3areas_quebec__070trucks_reference_day1_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__068trucks_reference_day2_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__073trucks_reference_day3_840min.yaml
+  # Peak-season stress day: the only training day where the mill can starve, so the
+  # shortfall price binds during training (without it optimized weights starve the
+  # mill on busier held-out days).
+  - ../../experiments/log_yard/3areas_quebec__133trucks_peak_day1_840min.yaml
+policy: fifo
+policy_config: ../../policies/fifo.yaml
+parameter_bounds:
+  low_fraction: [0.05, 0.5]
+  target_fraction: [0.3, 0.9]
+  max_refill_fraction: [0.5, 1.0]
+objective:
+  # Wait and travel relative to FIFO (current practice) on the baseline design,
+  # per day: the baseline scores 1. alpha weights wait against travel (swept in
+  # Pareto studies). shortfall_price is a placeholder until costs are sourced:
+  # 0.05 per tonne is about 35 truck-minutes of FIFO's ~700 per day.
+  mode: relative
+  alpha: 0.5
+  shortfall_price: 0.05
+  baseline_policy: fifo
+  baseline_policy_config: ../../policies/fifo.yaml
+solver:
+  method: omads
+  budget: 100
+  seed: 42
+  workers: 4

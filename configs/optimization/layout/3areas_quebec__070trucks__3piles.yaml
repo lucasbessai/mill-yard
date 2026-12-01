@@ -1,6 +1,6 @@
 # Place the three stocking decks of the Quebec log yard under FIFO dispatch, each
-# within its real zone in the paper's Figure 1. Bays, the measuring pile, and the
-# mill entrances stay fixed. About 1.5 s per simulation.
+# within its real zone in the paper's Figure 1. Bays, the temporary pile temp_1,
+# and the mill entrances stay fixed. About 1.5 s per simulation.
 kind: layout_optimization
 schema_version: 1
 experiment: ../../experiments/log_yard/3areas_quebec__070trucks_reference_day1_840min.yaml
@@ -8,18 +8,24 @@ policy: fifo
 policy_config: ../../policies/fifo.yaml
 assets:
   # Tree-length stocking zone (5), west of the mill.
-  - {kind: pile, id: tl_east, x: [-540, -20], y: [40, 280]}
-  - {kind: pile, id: tl_west, x: [-540, -20], y: [40, 280]}
+  - {kind: pile, id: deck_1, x: [-540, -20], y: [40, 280]}
+  - {kind: pile, id: deck_2, x: [-540, -20], y: [40, 280]}
   # Shortwood stocking zone (6), north of the mill.
-  - {kind: pile, id: shortwood, x: [-150, 10], y: [160, 280]}
+  - {kind: pile, id: deck_3, x: [-150, 10], y: [160, 280]}
 bounds:
   x: [-540, 10]
   y: [40, 280]
 min_spacing: 30
 objective:
-  reference_wait: 600
-  reference_distance: 40000
-  reference_shortfall: 10
+  # Wait and travel relative to FIFO (current practice) on the baseline design,
+  # per day: the baseline scores 1. alpha weights wait against travel (swept in
+  # Pareto studies). shortfall_price is a placeholder until costs are sourced:
+  # 0.05 per tonne is about 35 truck-minutes of FIFO's ~700 per day.
+  mode: relative
+  alpha: 0.5
+  shortfall_price: 0.05
+  baseline_policy: fifo
+  baseline_policy_config: ../../policies/fifo.yaml
 solver:
   method: coordinate
   budget: 100

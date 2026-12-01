@@ -1,0 +1,9 @@
+# Simplified Quebec sawmill log yard (Beaudoin et al. 2012) on one sampled day,
+# held out from optimization to validate designs trained on reference_day1-3.
+kind: experiment
+schema_version: 1
+yard: ../../yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml
+truck_schedule: ../../truck_schedules/3areas_quebec__081trucks_validation_day1_840min.yaml
+initial_conditions: ../../initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml
+wake_mode: interval
+wake_interval: 5

@@ -19,6 +19,10 @@ DEFAULT_DAYS = (
     ("reference_day3", 3, 840.0, 1.0, "February 2010 reference rates"),
     ("peak_day1", 1, 840.0, 2.1, "busiest-season rates, about 140 trucks per day"),
     ("reference_morning", 4, 240.0, 1.0, "first four hours at reference rates"),
+    # Held out from optimization: validate designs trained on reference_day1-3.
+    ("validation_day1", 5, 840.0, 1.0, "reference rates, held out for validation"),
+    ("validation_day2", 6, 840.0, 1.0, "reference rates, held out for validation"),
+    ("validation_day3", 7, 840.0, 1.0, "reference rates, held out for validation"),
 )
 
 

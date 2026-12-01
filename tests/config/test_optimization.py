@@ -14,12 +14,22 @@ EXPERIMENT = (
 
 
 @pytest.mark.parametrize(
-    "path", sorted((ROOT / "configs/optimization").glob("*/*.yaml")), ids=lambda p: p.stem
+    "path",
+    sorted(
+        p
+        for group in ("policy", "layout", "joint")
+        for p in (ROOT / "configs/optimization" / group).glob("*.yaml")
+    ),
+    ids=lambda p: p.stem,
 )
 def test_bundled_problems_load(path):
     config = load_optimization_config(path)
     assert config.problem.variables
-    assert config.source.kind in ("policy_optimization", "layout_optimization")
+    assert config.source.kind in (
+        "policy_optimization",
+        "layout_optimization",
+        "joint_optimization",
+    )
 
 
 def test_layout_config_reads_policy_settings_and_bounds():
@@ -69,3 +79,36 @@ def test_per_asset_bounds_override_the_default(tmp_path):
     path = write(tmp_path, LAYOUT.replace("id: pile-1}", "id: pile-1, x: [90, 110]}"))
     variables = load_optimization_config(path).problem.variables
     assert (variables[0].lower, variables[0].upper, variables[1].lower) == (90, 110, -50)
+
+
+def test_relative_objective_uses_explicit_or_computed_baselines(tmp_path):
+    explicit = LAYOUT + (
+        "objective: {mode: relative, alpha: 0.3, shortfall_price: 2,\n"
+        "  baselines: {scenario: {truck_wait_minutes: 50, travel_metres: 900}}}\n"
+    )
+    objective = load_optimization_config(write(tmp_path, explicit)).problem.objective
+    assert (objective.alpha, objective.shortfall_price) == (0.3, 2)
+    assert objective.baselines["scenario"].travel_metres == 900
+
+    computed = LAYOUT + "objective: {mode: relative, alpha: 0.6}\n"
+    problem = load_optimization_config(write(tmp_path, computed)).problem
+    baseline = problem.objective.baselines["scenario"]
+    assert problem.objective.baseline_policy == "fifo"
+    evaluation = problem.evaluate(tuple(v.baseline for v in problem.variables))
+    assert evaluation.details["travel_metres"] == baseline.travel_metres
+
+
+@pytest.mark.parametrize(
+    ("objective", "message"),
+    [
+        ("{mode: pareto}", "weighted or relative"),
+        ("{mode: relative, reference_wait: 5}", "unknown relative objective fields"),
+        (
+            "{mode: relative, baselines: {other: {truck_wait_minutes: 1, travel_metres: 1}}}",
+            "Missing",
+        ),
+    ],
+)
+def test_invalid_relative_objectives_are_rejected(tmp_path, objective, message):
+    with pytest.raises(ValueError, match=message):
+        load_optimization_config(write(tmp_path, LAYOUT + f"objective: {objective}\n"))

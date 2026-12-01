@@ -378,7 +378,7 @@ fixed feature settings, dispatch rule, and feature-definition version.
 | File | Responsibility |
 | --- | --- |
 | `policies/features.py` | Immutable weights/feature settings, feature vector, stockout and reservation-aware feature extraction. |
-| `policies/feature_scored.py` | Complete feasible assignment-set search, deterministic ties, idle behavior, metadata. |
+| `policies/feature_scored.py` | Exhaustive, sequential, or beam assignment-set search, deterministic ties, idle behavior, metadata. |
 | `policies/bay_release.py` | Common-observation pickup timelines and marginal bay-admission benefit. |
 | `optimization/weight_space.py` | Named trainable/fixed weights and their stick-breaking encoding; optimized by `optimization/policy.py`. |
 | `config/policy.py` | Strict YAML loading and validation. |
@@ -392,8 +392,9 @@ evaluation does not change the supplied state.
 
 `policy.joint_features(assignments, state, context)` exposes the five aggregated
 totals, and `policy.score_joint(...)` evaluates the set. Saved metadata now records
-`feature_version: 4` by default, `dispatch_rule: complete_feasible_sets`, and the canonical
-maximal-batch candidate rule. Earlier version-1 runs describe the former sequential
+`feature_version: 4` by default, the `search` and `beam_width` settings, the
+`dispatch_rule` (`complete_feasible_sets`, `greedy_best_improvement`, or
+`beam_search_over_loaders`), and the maximal-batch candidate rule. Earlier version-1 runs describe the former sequential
 dispatcher and are not rewritten.
 
 The search caches pair features and the original bay forecast only for the current
@@ -421,6 +422,41 @@ this against a plain reference search on random observations, and every bundled
 experiment reproduces its event history. On `3areas_central__042trucks_waves_480min`
 (three identical loaders) the symmetry rule removes about 57% of the leaves. The
 search is still exponential and can pause a GUI decision on larger fleets/choice sets.
+
+### Faster approximate searches
+
+`FeatureScoredParameters.search` (YAML `search`, CLI `--feature-search`) selects how
+the set is found. Every option scores sets with the same joint features and breaks
+near-ties with the same key; the default reproduces every earlier run.
+
+- **`exhaustive`** (default): the complete search above.
+- **`sequential`**: greedy best improvement. Starting from all loaders idle, add the
+  single (loader, job) pair that raises the joint score most, reserve it, and repeat
+  until no pair improves the score. It costs about `n²k` set evaluations instead of
+  `(k + 1)^n`. It can miss a better combination: in the example above it picks
+  A → truck first and ends at 0.45, not 0.65.
+- **`beam`** with `beam_width` (default 8; CLI `--beam-width`): the exhaustive tree,
+  loader by loader, keeping only the `beam_width` best partial sets per level (scored
+  with the remaining loaders idle, ties by the tie key). All children of the last
+  level are compared. A width at least the number of generated sets returns the
+  exhaustive choice (a test checks this); width 1 is sequential assignment in fixed
+  loader order.
+
+On the three Quebec reference days with the log-yard profile, comparing each search
+with the exhaustive choice at every state the exhaustive policy visited:
+
+| Fleet | Search | Different set | Time per day vs exhaustive |
+| --- | --- | --- | --- |
+| 2 heavy + 1 light | `sequential` | 0–3% (near-ties; no measurable score lost) | 7–8× faster |
+| 2 heavy + 1 light | `beam`, width 1 / 4 / 8 | 6–8% / 2–3% / 0–1% | 7–10× / 4–5× / 3× faster |
+| 3 heavy + 1 light | `sequential` | 3% (near-ties) | 21–34× faster |
+| 3 heavy + 1 light | `beam`, width 1 / 4 / 8 | 5–9% / 4–5% / 1–2% | 21–34× / 12–18× / 8–12× faster |
+
+With 3 heavy + 2 light loaders, one day's exhaustive search took about 160 s of CPU,
+against about 3 s with `sequential`. Day-level outcomes (wait, travel, objective)
+differed by a few percent in either direction: a per-decision score is myopic, so a
+better decision score does not guarantee a better day. Optimized weights belong to
+the search they were trained with; compare fleets or designs with one search method.
 
 ### Trainable versus fixed weights
 

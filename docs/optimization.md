@@ -1,14 +1,18 @@
 # Optimization subsystems
 
-The repository optimizes two subsystems **separately**:
+The repository optimizes two subsystems, separately or together:
 
 - **Dispatch policy:** the parameters of any parameterized policy. By default these
   are the trainable weights of `feature-scored`; FIFO thresholds, scored weights,
   or feature scales can be chosen instead.
 - **Yard layout:** the coordinates of selected piles, truck stops, or infeeds.
 
-How the subsystems will be coupled into one MDO problem is still open. The code is
-organized so that the coupling can be added without changing either subsystem.
+A third, discrete level, the **loader fleet**, is enumerated around either
+problem rather than optimized by a solver (see [Loader fleets](#loader-fleets)).
+
+A joint problem composes the two without changing either, and decomposed
+formulations (alternating, nested) solve the same function for comparison (see
+[Joint optimization](#joint-optimization-mdo)).
 
 ## Structure
 
@@ -19,18 +23,21 @@ contract, so every solver works on every problem.
 
 | Module | Responsibility |
 | --- | --- |
-| `evaluations/objective.py` | `ObjectiveParameters` and `evaluate_objective`: the shared normalized end-of-run objective. |
-| `evaluations/runs.py` | `PolicyRun` (one policy, scenario, and seed, scored) and `RunPool` (serial or process-parallel, order-preserving). Also used by the comparison scripts. |
-| `optimization/problem.py` | `DesignVariable`, `Evaluation`, the `Problem` protocol, and `CachedProblem` (cache, budget, incumbent, history, batched evaluation). |
+| `evaluations/objective.py` | `ObjectiveParameters` (fixed references), `RelativeObjective` (baseline-relative with a Pareto weight), and `evaluate_objective`. |
+| `evaluations/runs.py` | `PolicyRun` (one policy, scenario, and seed, scored), `RunPool` (serial or process-parallel, order-preserving), and `baseline_totals`. Also used by the comparison scripts. |
+| `optimization/problem.py` | `DesignVariable`, `Evaluation`, the `Problem` protocol, `CachedProblem` (cache, budget, incumbent, history, batched evaluation), `OutcomeStore`, and `with_relative_objective`. |
 | `optimization/policy.py` | `PolicyParameterProblem`: one policy's parameters, evaluated on one or more scenarios and seeds. |
 | `optimization/parameter_space.py` | The `ParameterSpace` protocol and `FieldSpace` (bounded numeric fields of any parameter dataclass). |
 | `optimization/layout.py` | `LayoutProblem`: asset coordinates on a `YardDesign`, with spacing constraints. |
 | `optimization/weight_space.py` | `FeatureWeightSpace`: trainable and fixed weights, and the stick-breaking unit-cube encoding. |
 | `optimization/solve.py` | `SolverSettings`, the per-method settings, `SolverResult`, and `solve(problem, settings)`. |
 | `optimization/omads.py`, `coordinate_search.py`, `differential_evolution.py` | One solver each. |
-| `optimization/results.py`, `plots.py` | `optimization.json` and `history.csv`; convergence and layout figures. |
-| `config/optimization.py` | Strict loader for problem YAML. |
-| `cli/optimize.py` | The `mill-yard optimize` command. |
+| `optimization/fleet.py` | `LoaderType`, `FleetCatalogue`, `Fleet`, `problem_with_fleet`, and `FleetStudy` (screen or optimize each fleet). |
+| `optimization/joint.py` | `JointProblem` (layout and policy together), `RestrictedProblem`, `alternate` (block coordinate descent), and `NestedProblem` (bilevel). |
+| `optimization/pareto.py` | `pareto_sweep` (alpha sweep sharing one outcome store), `non_dominated`, `DesignPoint`, and `validate_designs` (re-score designs on held-out days). |
+| `optimization/results.py`, `plots.py` | `optimization.json` and `history.csv`; fleet study records; convergence and layout figures. |
+| `config/optimization.py`, `config/fleet.py` | Strict loaders for problem and fleet study YAML. |
+| `cli/optimize.py`, `cli/pareto.py`, `cli/fleet.py` | The `mill-yard optimize`, `pareto`, and `fleet` commands. |
 
 Problems depend on the model and the simulation. They never depend on a solver or
 on YAML.
@@ -58,6 +65,42 @@ The outcomes, with their default references:
 The references are illustrative scales, not calibrated costs. Keep them fixed
 when comparing designs. A preference weight can be zero; for example, the four-pile
 layout problem ignores travel.
+
+### Relative objective
+
+Fixed references hide an exchange rate between outcomes (for example, the old
+Quebec references made 1 t of shortfall worth 60 truck-minutes or 4 km of
+travel). `RelativeObjective` replaces them with data and an explicit preference:
+
+```text
+total = alpha * W / W_s + (1 - alpha) * D / D_s + shortfall_price * S
+```
+
+- **`W_s`, `D_s`** are a baseline policy's truck wait and travel on scenario `s`
+  (FIFO, the current practice, by default), run once on the **baseline design**
+  with the problem's seeds. Each scenario is normalized by its own baseline, then
+  runs are averaged, so a heavy day does not dominate. The baseline design scores
+  1 plus its priced shortfall at every `alpha`.
+- **`alpha`** in `[0, 1]` trades wait against travel. It is a Pareto weight to be
+  swept, not a calibrated value.
+- **`shortfall_price`** prices shortfall per tonne in objective units (0.05 means
+  1 t costs 5% of the baseline's wait at `alpha = 1`). Shortfall can't be
+  normalized by FIFO (FIFO has none on the reference days), and a hard
+  constraint would make every design infeasible when shortfall is unavoidable.
+  A large finite price behaves like a constraint whenever zero shortfall is
+  reachable and still ranks designs when it is not.
+
+The baselines are fixed when the problem is built and stored in its metadata, so
+the normalization never moves with the design (or the fleet).
+`with_relative_objective(problem, alpha, shortfall_price)` builds them in Python.
+
+**Re-scoring and outcome reuse.** Jobs record raw totals only, and each
+problem's `reduce` scores them with its objective. An `OutcomeStore` passed to
+`solve(..., outcomes=store)` keeps every design's raw outcomes, so solving the
+same problem at another `alpha` re-scores designs it has already simulated. The
+store binds to a signature of everything but the objective (metadata, variables,
+and scenarios) and rejects other problems. Reused designs still count toward the
+solver's budget, but not toward `simulations`; `SolverResult.reused` counts them.
 
 ## Policy-parameter problem
 
@@ -146,6 +189,22 @@ solver:
   coordinate: {poll: exhaustive}      # also omads: {...}, de: {...}
 ```
 
+A relative objective replaces the `objective` block:
+
+```yaml
+objective:
+  mode: relative                      # default: weighted (fixed references)
+  alpha: 0.5
+  shortfall_price: 0.05
+  baseline_policy: fifo
+  baseline_policy_config: ../../policies/fifo.yaml
+  # baselines: {<scenario id>: {truck_wait_minutes: ..., travel_metres: ...}}
+```
+
+Without explicit `baselines`, loading the file runs the baseline policy (with the
+solver's `workers`). Scenario IDs are experiment file stems for policy problems
+and `scenario` for layout problems.
+
 The file names follow `<family>__<workload>__<variables>.yaml`.
 
 | File | Variables | Notes |
@@ -155,9 +214,12 @@ The file names follow `<family>__<workload>__<variables>.yaml`.
 | `policy/2areas_uneven__012trucks__fifo_thresholds.yaml` | 3 | FIFO replenishment thresholds (`parameter_bounds`). |
 | `layout/1area_multi_mill__004trucks__2piles.yaml` | 4 | Small, quick (about 0.2 s per simulation). |
 | `layout/3areas_central__042trucks__4piles.yaml` | 8 | Eight-hour, three-area yard. |
-| `policy/3areas_quebec__reference3days__4weights.yaml` | 3 | Real log yard, three sampled 14-hour days (about 2 s each). |
-| `policy/3areas_quebec__reference3days__fifo_thresholds.yaml` | 3 | FIFO (the yard's current practice) on the same days. |
-| `layout/3areas_quebec__070trucks__3piles.yaml` | 6 | Stocking decks, each bounded to its real zone. |
+| `policy/3areas_quebec__training4days__4weights.yaml` | 3 | Real log yard: three sampled 14-hour reference days and the peak day (about 1 s each). Relative objective. |
+| `policy/3areas_quebec__training4days__fifo_thresholds.yaml` | 3 | FIFO (the yard's current practice) on the same days. Relative objective. |
+| `layout/3areas_quebec__070trucks__3piles.yaml` | 6 | Stocking decks, each bounded to its real zone. Relative objective. |
+
+The Quebec problems use `shortfall_price: 0.05` as a placeholder (about
+35 truck-minutes of FIFO's roughly 700 per day, per tonne) until costs are sourced.
 
 ## Solvers
 
@@ -229,26 +291,252 @@ example, `PolicyParameterProblem({"case": scenario})`,
 `PolicyParameterProblem(scenarios, "fifo", space=FieldSpace({...}))`, or
 `LayoutProblem(yard, schedule, initial, assets)`.
 
-## Toward MDO
+## Loader fleets
 
-The coupling is undecided. What exists now for it:
+A fleet is a count per loader type. Counts are small integers, so fleets are
+**enumerated** around an inner problem instead of being given to a continuous
+solver (rounding would create plateaus, and the OMADS adapter declares every
+variable real).
 
-- **A uniform problem contract.** Every subsystem exposes the same contract, so an
-  MDF-style formulation can be a new `Problem` whose vector concatenates layout and
-  weight variables and whose `jobs` build the layout's scenario and run the policy
-  weights on it. It inherits batching, parallel runs, and seeds. An IDF- or ATC-style formulation can instead wrap each
-  subsystem with target variables.
-- **The same solvers.** Any new problem works with all three without changes.
-- **A path for a fleet-size subsystem.** It would edit `YardDesign.loaders` and
-  `InitialConditions.loaders` the same way the layout problem edits locations.
-  Integer variables would need a solver that supports them; OMADS has integer
-  types, but the current adapter declares every variable real.
+- **`LoaderType`** holds a loader's capacity, speed, and handling rates, its
+  parking positions, and an optional `relative_cost`. Loader `k` of a type is
+  named `<type>_<k>` and starts at that type's `k`-th parking position, so a
+  type's positions do not depend on other types' counts.
+- **`FleetCatalogue`** builds fleets (`fleet({"heavy": 2})`, or `grid(ranges,
+  extra)` for every combination of inclusive count ranges) and their loaders. A
+  catalogue with one type gives homogeneous fleets; several give mixed ones.
+- **`problem_with_fleet`** rebuilds an inner problem with a fleet. Layout problems
+  replace their `YardDesign` and `InitialConditions` loaders. Policy problems
+  decompose each resolved scenario into its inputs, replace the loaders, and
+  recompose through `compose_scenario`. A future problem can define
+  `with_fleet(catalogue, fleet)` itself.
+- **The objective is kept.** With a relative objective, every fleet is scored
+  against the reference fleet's baselines (the yard file's fleet), so fleets
+  share one scale. Feature-scored search cost grows exponentially with the number of
+  loaders: use `search: sequential` (or `beam`) in the policy file for larger
+  fleets, and the same search for every fleet compared.
+- **`FleetStudy(problem, catalogue, fleets, mode, settings)`**:
+  - `screen` evaluates every fleet at the inner problem's baseline design. All
+    fleets' simulations run as one pool batch.
+  - `optimize` solves the inner problem for each fleet.
 
-Things to resolve when coupling:
+Fleet cost is a separate axis, not part of the objective: results report each
+fleet's composition, loader count, and (when every type has one) the sum of
+relative costs.
 
-- Whether the policy is re-optimized for each layout (nested) or optimized jointly.
-- Which scenarios each subsystem sees.
-- Whether one objective is shared or each subsystem has its own.
+```yaml
+kind: fleet_study
+schema_version: 1
+problem: ../joint/3areas_quebec__training4days__3piles_4weights.yaml
+mode: screen                          # or optimize
+loader_types:
+  - {name: heavy, capacity: 35, speed: 416.667, pickup_rate: 7.5, deposit_rate: 5.5,
+     parking: [{x: 100, y: 80}, {x: -330, y: 250}], relative_cost: 1.5}   # cost optional
+grid: {heavy: [1, 2]}                 # inclusive ranges; missing types are 0
+fleets: [{heavy: 2, light: 1}]        # extra fleets
+# solver: {...}                       # replaces the problem's solver for optimize
+```
+
+`mill-yard fleet STUDY [--mode screen|optimize] [--budget N] [--workers N] [--save]`
+prints one row per fleet. `--save` writes `runs/fleet/<id>/fleet_study.json` and
+`fleets.csv`.
+
+| File | Fleets | Notes |
+| --- | --- | --- |
+| `fleet/3areas_quebec__training4days__mixed_fleets.yaml` | 11 | 1–3 heavy × 0–2 light, plus 1 light alone and 4 heavy. |
+| `fleet/3areas_quebec__training4days__heavy_fleets.yaml` | 5 | 1–4 heavy, plus the current fleet (2 heavy + 1 light). |
+
+Both studies use the joint problem on the four training days. Screening the
+mixed study at the baseline design (sequential search; about 30 s with 8 workers):
+
+| Fleet | Loaders | Objective | Wait (truck-min/day) | Travel (km/day) | Shortfall (t/day) | Unfinished trucks/day |
+| --- | --- | --- | --- | --- | --- | --- |
+| light1 | 1 | 15.1 | 24 500 | 27.3 | 153 | 59 |
+| heavy1 | 1 | 12.1 | 21 210 | 16.5 | 120 | 51 |
+| heavy1+light1 | 2 | 1.92 | 8 765 | 48.5 | 5.1 | 17 |
+| heavy2 | 2 | 1.85 | 7 133 | 33.8 | 12.2 | 13.5 |
+| heavy1+light2 | 3 | 0.94 | 3 415 | 58.1 | 0.45 | 5.8 |
+| heavy2+light1 (current) | 3 | 0.80 | 2 399 | 52.6 | 1.0 | 3.3 |
+| heavy3 | 3 | 0.72 | 1 751 | 39.4 | 2.5 | 1.5 |
+| heavy2+light2 | 4 | 0.68 | 698 | 58.5 | 0 | 1.0 |
+| heavy3+light1 | 4 | 0.63 | 580 | 51.9 | 0.5 | 0.5 |
+| heavy3+light2 | 5 | 0.62 | 381 | 54.5 | 0.5 | 0.5 |
+
+Values are means over the four training days; the peak day dominates wait. The
+catalogue's `heavy2+light1` fleet reproduces the yard file's fleet exactly.
+Fleets of one or two loaders cannot keep up; the Pareto comparison below uses the
+3–5 loader fleets.
+
+## Joint optimization (MDO)
+
+Layout and policy are optimized together by composing the two problems.
+`optimization/joint.py` holds the coupled problem and two decomposed formulations
+that minimize the same function, so their results compare directly. Layout and
+policy exchange no coupling variables (both feed one simulation), so there is no
+multidisciplinary analysis loop to converge; what can differ between formulations
+is only where each search stops.
+
+- **`JointProblem(layout, policy, objective, seeds)`** (all-at-once, MDF-style).
+  - Its vector is the layout coordinates followed by the policy parameters
+    (`layout_indices`, `policy_indices`).
+  - Each design recomposes every day (the policy problem's scenarios) with the
+    candidate layout through `compose_scenario`, then runs the decoded parameters
+    on it for every seed. Every day must share the layout problem's yard and
+    initial conditions; the constructor checks this by recomposing each day.
+  - Constraints are the layout's spacing constraints followed by the parameter
+    space's. Designs that fail either are not simulated.
+  - The subproblems' own objectives and seeds are ignored. A relative objective's
+    baselines are FIFO on the baseline layout, per day.
+  - It supports outcome reuse, parallel runs, and fleets (`with_fleet`).
+- **`RestrictedProblem(problem, free, x)`**: any problem with only the `free`
+  variables exposed, the rest held at `x`. Free variables start at their values in
+  `x`. Outcome stores key designs by the full vector and bind to the underlying
+  problem, so restricted solves share simulations with each other and with the
+  full problem.
+- **`alternate(problem, blocks, settings, max_cycles, tol, outcomes)`**: block
+  coordinate descent. Each block is solved with the others fixed, starting from the
+  incumbent; solvers never return a worse design, so the objective never increases.
+  It stops when a cycle improves by at most `tol`, when the design stops changing,
+  or after `max_cycles`. The stopping point is optimal for each block alone.
+- **`NestedProblem(problem, outer, inner_settings)`** (bilevel): a problem over the
+  `outer` variables whose every evaluation solves the remaining block with
+  `inner_settings` and returns that solve's best evaluation. It equals the joint
+  problem only if every inner solve finds its true optimum. Its cost is the outer
+  budget times the inner budget, so use it on small cases.
+
+The tests check the decomposed formulations on analytic problems with known optima:
+
+- a convex, coupled quadratic, where alternation reaches the joint optimum and the
+  nested problem finds it too;
+- a nonsmooth problem, `2|x - y| + (x - 1)^2 + (y - 1)^2`, where the origin is
+  optimal along each axis, so alternation stops there (value 2) while the joint
+  optimum is (1, 1) (value 0). One-variable-at-a-time moves can't follow the
+  diagonal valley.
+
+**Small simulation case.** `scripts/verify_joint_formulations.py` runs a full grid and
+every formulation on the four-hour reference morning with four variables (deck_3's
+coordinates and two weight coordinates), sharing one outcome store. One run with a
+5^4 grid, budget 60 for the joint solves, and 20 per block or nested level:
+
+| Formulation | Objective | Designs | New simulations |
+| --- | --- | --- | --- |
+| Grid, 5 points per variable | 0.569 | 625 | 500 |
+| Joint, coordinate search | 0.538 | 55 | 44 |
+| Joint, OMADS | 0.590 | 60 | 46 |
+| Alternating (layout, then weights) | 0.524 | 150 | 94 |
+| Nested (layout outer, weights inner) | 0.538 | 17 outer | 192 |
+
+The formulations stop at different designs (0.52–0.59), and three beat the coarse
+grid. The objective is piecewise constant in the weights (small changes either flip
+discrete dispatch choices or do nothing), so each local search can stop on a
+different plateau. Treat agreement between formulations as a hypothesis to test with
+several starts and larger budgets, not as a property of the method.
+
+```yaml
+kind: joint_optimization
+schema_version: 1
+experiments: [...]                    # training days; the first supplies yard and initial
+assets: [{kind: pile, id: deck_1, x: [-540, -20], y: [40, 280]}]   # as in a layout problem
+min_spacing: 30
+policy: feature-scored                # as in a policy problem
+policy_config: ../../policies/feature_scored__v4_4weights_log_yard.yaml
+weight_space: ../feature_scored__4trainable_weights.yaml           # or parameter_bounds
+objective: {mode: relative, alpha: 0.5, shortfall_price: 0.05}
+solver: {method: omads, budget: 300, workers: 3}
+```
+
+| File | Variables | Notes |
+| --- | --- | --- |
+| `joint/3areas_quebec__training4days__3piles_4weights.yaml` | 9 | Three decks and feature-scored weights on the four training days (about 1.7 s per design with 4 workers). |
+| `joint/3areas_quebec__training4days__3piles_fifo_thresholds.yaml` | 9 | Three decks and FIFO thresholds, for comparison. |
+
+## Pareto sweep
+
+`optimization/pareto.py` traces the wait-travel trade-off of any problem with a
+relative objective (policy, layout, or joint); `mill-yard pareto` runs it.
+
+- **One solve per `alpha`** (and per shortfall price, with `--prices`). Each solve
+  starts at the best design simulated so far under its own `alpha` and price,
+  re-scored from the store at no cost (`--cold-start` uses the baseline instead).
+  Starting from the previous solve's optimum stranded solves at extremes: the
+  `alpha = 0` (travel-only) optimum parks the loaders, with trucks waiting 28 times
+  longer than under FIFO. The default alphas are 1, 0.75, 0.5, 0.25, and 0.1.
+- **One `OutcomeStore`** for the whole sweep. Its signature excludes the
+  objective, so a design simulated at one `alpha` or price is re-scored at every
+  other.
+- **The front is built from every simulated feasible design**, not only each
+  solve's optimum. A design is non-dominated when no other design is at least as
+  good in relative wait, relative travel, and shortfall, and better in one. This
+  fills gaps a weighted sum can't reach and often beats budget-limited optima.
+  Shortfall below 1e-6 t (float noise) counts as zero.
+- **Validation** (`--validate EXPERIMENT ...`, policy and joint problems): each
+  optimum is re-scored on held-out days, with FIFO baselines recomputed on those
+  days. The baseline design is reported on both sets for reference.
+- **Outputs:** `--plot` draws every design, the front without shortfall, the full
+  front, each optimum, and its validation point (left: everything, on log axes when
+  needed; right: zoomed on the optima). `--save` writes `runs/pareto/<id>/pareto.json`
+  and `designs.csv` (every design, flagged when non-dominated).
+
+```powershell
+uv run mill-yard pareto configs/optimization/joint/3areas_quebec__training4days__3piles_4weights.yaml `
+  --method coordinate --budget 40 --workers 8 --prices 0.05 0.5 `
+  --validate configs/experiments/log_yard/3areas_quebec__081trucks_validation_day1_840min.yaml `
+             configs/experiments/log_yard/3areas_quebec__078trucks_validation_day2_840min.yaml `
+             configs/experiments/log_yard/3areas_quebec__075trucks_validation_day3_840min.yaml `
+  --plot runs/pareto/quebec_joint_feature.png --save
+```
+
+**Training on the reference days only failed validation.** The first Quebec sweep
+trained on the three reference days, where no design ever starves the mill, so the
+shortfall price never bound. Optimized weights cut the cost weight (0.25 to
+0.03–0.06) and the mill weight (0.45 to 0.29) and, on the busier validation days,
+left 13–22 t/day of demand unmet where the baseline left none. The training set now
+includes the peak day (`training4days`): the baseline design leaves about 4 t of
+shortfall there, so the price acts during training.
+
+**Fleet sweeps on the four training days** (`scripts/pareto_fleets.py` on
+`fleet/3areas_quebec__training4days__mixed_fleets.yaml`; joint decks and weights;
+coordinate search, 120 designs per solve; alphas 1, 0.75, 0.5, 0.25, 0.1; price
+0.05; about 1 700–1 900 simulations and 7–10 minutes per fleet with 8 workers).
+Every fleet is relative to the **current fleet's** FIFO, on training and held-out
+days alike, so the numbers compare across fleets. Shortfall is in tonnes per day.
+
+| Fleet | Baseline design: training (validation) wait / travel | Optima, alpha 0.75–0.1: training wait / travel | Same optima, validation wait / travel / shortfall |
+| --- | --- | --- | --- |
+| heavy2+light1 (current) | 0.52 / 0.99 (0.47 / 0.97) | 0.39–0.41 / 0.92–0.95 | 0.35–0.36 / 0.96–0.97 / 0 |
+| heavy3 | 0.46 / 0.73 (0.41 / 0.71) | 0.34–0.36 / 0.70–0.75 | 0.32–0.37 / 0.70–0.72 / 0.13 |
+| heavy4 | 0.24 / 0.73 (0.21 / 0.68) | 0.10–0.11 / 0.68–0.72 | 0.11–0.12 / 0.68–0.70 / 0 |
+| heavy2+light2 | 0.28 / 1.08 (0.27 / 1.08) | 0.13–0.14 / 1.04–1.08 | 0.15 / 1.01–1.04 / 0 |
+| heavy3+light1 | 0.24 / 0.96 (0.23 / 0.87) | 0.11 / 0.89–0.92 | 0.12 / 0.86–0.88 / 0 |
+| heavy3+light2 | 0.19 / 1.01 (0.18 / 0.93) | 0.06 / 0.97–1.01 | 0.06–0.07 / 0.92–0.98 / 0–0.13 |
+
+![Pareto fronts of six loader fleets on the training days and their optima on the validation days](images/quebec_fleet_fronts.png)
+
+What it shows:
+
+- **Adding the peak day fixed validation.** On the current fleet, every optimum's
+  validation shortfall is now 0 (it was 13–22 t/day), at the cost of somewhat higher
+  wait (0.35–0.36 of FIFO's on validation, against 0.31–0.35).
+- **Joint optimization alone cuts wait by about a quarter on the current fleet**
+  (baseline design 0.47 to 0.35–0.36 of FIFO's on validation; 0.52 to 0.39–0.41 on
+  training) with about the same travel.
+- **Heavy loaders beat light ones at every fleet size.** Three heavy loaders do
+  better than the current two heavy plus one light on both wait and travel, and
+  four heavy beat both four-loader mixes. A light loader carries 15 t, so it makes
+  more than twice as many trips, which raises travel. (The light loader's capacity
+  is an assumption; see the log yard notes.)
+- **A fifth loader trades travel for wait.** Three heavy plus two light wait less
+  than four heavy (0.06 against 0.10–0.11 of FIFO's wait) but travel about 40% more
+  (0.97–1.01 against 0.68–0.72).
+- **The wait-travel trade-off within a fleet is narrow** (a few hundredths in
+  each). `alpha = 1` (travel ignored) gives slightly lower wait at up to three times
+  the travel; any `alpha` from 0.75 down picks nearly the same designs. The fleet
+  choice matters far more than `alpha`.
+- **Optima transfer to the held-out days** within about 0.04 in wait and travel.
+  Shortfall stays at or near 0 (at most 0.13 t/day).
+
+Fleet cost is not part of these numbers; read the table with each fleet's loader
+count (and, if priced, its relative cost) as the third axis.
 
 ## Decision-sequence benchmark: lessons from the first attempt
 

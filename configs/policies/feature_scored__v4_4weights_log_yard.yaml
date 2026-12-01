@@ -6,6 +6,10 @@
 kind: feature_scored_policy
 schema_version: 1
 feature_version: 4
+# Greedy best-improvement search: on the reference days it differs from the
+# exhaustive choice only at near-ties (0-3% of decisions) and is 7-34x faster,
+# which keeps 4-5 loader fleets affordable. Compare designs with one search.
+search: sequential
 # Inventory weight 0: with thousands of tonnes in stock, the pile term only moved
 # wood between piles and the mill, tripling loader travel without reducing waits.
 weights:

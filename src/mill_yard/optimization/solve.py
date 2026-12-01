@@ -8,7 +8,13 @@ from math import isfinite
 from time import perf_counter
 
 from mill_yard.evaluations.runs import RunPool, resolve_workers
-from mill_yard.optimization.problem import CachedProblem, Evaluation, HistoryPoint, Problem
+from mill_yard.optimization.problem import (
+    CachedProblem,
+    Evaluation,
+    HistoryPoint,
+    OutcomeStore,
+    Problem,
+)
 
 METHODS = ("omads", "coordinate", "de")
 # Solver module and the optional package it needs (from the optimization extra).
@@ -157,6 +163,7 @@ class SolverResult:
     iterations: int | None
     runtime_seconds: float
     history: tuple[HistoryPoint, ...]
+    reused: int = 0
 
     @property
     def improvement_percent(self) -> float | None:
@@ -168,9 +175,17 @@ class SolverResult:
 
 
 def solve(
-    problem: Problem, settings: SolverSettings | None = None, *, log: Callable | None = None
+    problem: Problem,
+    settings: SolverSettings | None = None,
+    *,
+    log: Callable | None = None,
+    outcomes: OutcomeStore | None = None,
 ) -> SolverResult:
-    """Evaluate the baseline, run the selected method, and return the incumbent."""
+    """Evaluate the baseline, run the selected method, and return the incumbent.
+
+    Pass the same ``outcomes`` store to several solves of one problem under
+    different objectives (a Pareto sweep) to reuse their simulations.
+    """
     settings = settings or SolverSettings()
     if settings.method == "de" and problem.constraint_count:
         raise ValueError("Differential evolution supports unconstrained problems only")
@@ -179,7 +194,7 @@ def solve(
     log = log or (lambda message: None)
     start = perf_counter()
     with RunPool(settings.workers) as pool:
-        cached = CachedProblem(problem, settings.budget, pool)
+        cached = CachedProblem(problem, settings.budget, pool, outcomes)
         baseline_x = tuple(v.baseline for v in problem.variables)
         baseline = cached(baseline_x)
         log(f"Baseline: objective={baseline.objective:.6g}, violation={baseline.violation:.6g}")
@@ -203,4 +218,5 @@ def solve(
         iterations=outcome.iterations,
         runtime_seconds=perf_counter() - start,
         history=tuple(cached.history),
+        reused=cached.reused,
     )

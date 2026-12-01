@@ -1,0 +1,89 @@
+# Sampled 3areas_quebec day: reference rates, held out for validation.
+# Source: Beaudoin, LeBel and Soussi (2012), INFOR 50(4):175-185; see
+# src/mill_yard/scenarios/log_yard_2010.py. Regenerate with
+# scripts/generate_log_yard_schedules.py (do not edit by hand).
+# seed: 6, intensity: 1.0, expected trucks: 66.7
+# Per area (trucks, tonnes): north 37, 1767 t, scale 1, 32 t, west 40, 2015 t
+# Units: minutes, metres, tonnes.
+kind: truck_schedule
+schema_version: 1
+horizon: 840
+arrivals:
+- {time: 33, quantity: 35.3, id: std001, area_id: west}
+- {time: 33, quantity: 40.2, id: std002, area_id: west}
+- {time: 38.6, quantity: 32.2, id: std003, area_id: north}
+- {time: 73, quantity: 33.3, id: std004, area_id: north}
+- {time: 75.4, quantity: 34.5, id: std005, area_id: north}
+- {time: 77.7, quantity: 32.6, id: std006, area_id: north}
+- {time: 89.8, quantity: 74.9, id: hvy001, area_id: west}
+- {time: 97, quantity: 53, id: hvy002, area_id: north}
+- {time: 153.2, quantity: 39.1, id: std007, area_id: west}
+- {time: 178.1, quantity: 42.6, id: hvy003, area_id: west}
+- {time: 210.4, quantity: 36.8, id: std008, area_id: north}
+- {time: 211, quantity: 32.8, id: std009, area_id: north}
+- {time: 219.4, quantity: 54.4, id: hvy004, area_id: north}
+- {time: 220.4, quantity: 53.6, id: hvy005, area_id: west}
+- {time: 221.8, quantity: 69.3, id: hvy006, area_id: north}
+- {time: 232.4, quantity: 35.1, id: std010, area_id: north}
+- {time: 235.4, quantity: 34.4, id: std011, area_id: west}
+- {time: 252.3, quantity: 41.5, id: std012, area_id: west}
+- {time: 278.5, quantity: 25.7, id: std013, area_id: north}
+- {time: 301.3, quantity: 36.7, id: std014, area_id: west}
+- {time: 302.5, quantity: 34.1, id: std015, area_id: north}
+- {time: 315.1, quantity: 51.8, id: hvy007, area_id: north}
+- {time: 316.9, quantity: 47, id: hvy008, area_id: north}
+- {time: 337.5, quantity: 58.4, id: hvy009, area_id: west}
+- {time: 339.3, quantity: 59.6, id: hvy010, area_id: west}
+- {time: 340.3, quantity: 46.6, id: hvy011, area_id: west}
+- {time: 347.6, quantity: 61.5, id: hvy012, area_id: west}
+- {time: 360.3, quantity: 49.3, id: hvy013, area_id: west}
+- {time: 381.4, quantity: 52.8, id: hvy014, area_id: north}
+- {time: 385.7, quantity: 50, id: hvy015, area_id: west}
+- {time: 405.5, quantity: 32.2, id: lt001, area_id: scale}
+- {time: 407.1, quantity: 54.9, id: hvy016, area_id: north}
+- {time: 412.3, quantity: 53.9, id: hvy017, area_id: west}
+- {time: 427.3, quantity: 97.5, id: hvy018, area_id: west}
+- {time: 438.9, quantity: 39.6, id: std016, area_id: west}
+- {time: 448.1, quantity: 67.1, id: hvy019, area_id: north}
+- {time: 452.7, quantity: 32.2, id: std017, area_id: north}
+- {time: 457.6, quantity: 38.5, id: std018, area_id: west}
+- {time: 469.4, quantity: 42.6, id: std019, area_id: west}
+- {time: 473.9, quantity: 52.2, id: hvy020, area_id: north}
+- {time: 477.2, quantity: 35.7, id: std020, area_id: north}
+- {time: 485.5, quantity: 33.5, id: std021, area_id: west}
+- {time: 498, quantity: 33.1, id: std022, area_id: north}
+- {time: 502.2, quantity: 48.6, id: hvy021, area_id: north}
+- {time: 526.1, quantity: 40.1, id: hvy022, area_id: west}
+- {time: 527.3, quantity: 47, id: hvy023, area_id: north}
+- {time: 557.9, quantity: 53.5, id: hvy024, area_id: west}
+- {time: 559, quantity: 70.9, id: hvy025, area_id: west}
+- {time: 560, quantity: 33.1, id: std023, area_id: north}
+- {time: 564.7, quantity: 78.9, id: hvy026, area_id: west}
+- {time: 572.4, quantity: 67.9, id: hvy027, area_id: west}
+- {time: 573.4, quantity: 46.4, id: std024, area_id: north}
+- {time: 582.5, quantity: 31.1, id: std025, area_id: west}
+- {time: 583.1, quantity: 39.7, id: std026, area_id: west}
+- {time: 623, quantity: 65.1, id: hvy028, area_id: west}
+- {time: 625.5, quantity: 88.3, id: hvy029, area_id: west}
+- {time: 626.2, quantity: 43.1, id: std027, area_id: west}
+- {time: 626.8, quantity: 68.6, id: hvy030, area_id: north}
+- {time: 648.7, quantity: 39.5, id: std028, area_id: north}
+- {time: 655.6, quantity: 63.1, id: hvy031, area_id: north}
+- {time: 663.1, quantity: 48.5, id: hvy032, area_id: west}
+- {time: 665.9, quantity: 36.4, id: std029, area_id: west}
+- {time: 669.8, quantity: 30.8, id: std030, area_id: north}
+- {time: 692.9, quantity: 39, id: std031, area_id: west}
+- {time: 696.3, quantity: 38.8, id: std032, area_id: west}
+- {time: 712.4, quantity: 70.4, id: hvy033, area_id: north}
+- {time: 718, quantity: 50.4, id: hvy034, area_id: west}
+- {time: 748.7, quantity: 38.7, id: std033, area_id: north}
+- {time: 755, quantity: 97.6, id: hvy035, area_id: north}
+- {time: 785.5, quantity: 69.9, id: hvy036, area_id: north}
+- {time: 787.6, quantity: 31.4, id: hvy037, area_id: west}
+- {time: 799.9, quantity: 81.4, id: hvy038, area_id: west}
+- {time: 800.8, quantity: 87.2, id: hvy039, area_id: north}
+- {time: 805.7, quantity: 34.5, id: std034, area_id: north}
+- {time: 814.3, quantity: 40.6, id: std035, area_id: west}
+- {time: 815.6, quantity: 45.1, id: hvy040, area_id: north}
+- {time: 818.4, quantity: 40.8, id: hvy041, area_id: west}
+- {time: 818.5, quantity: 46.2, id: hvy042, area_id: north}

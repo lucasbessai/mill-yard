@@ -1,8 +1,9 @@
-"""Command-line entry point: run or watch a scenario, or solve an optimization problem."""
+"""Command-line entry point: run or watch a scenario, solve an optimization problem,
+sweep its Pareto weight, or enumerate loader fleets."""
 
 import argparse
 
-from mill_yard.cli import optimize, simulate
+from mill_yard.cli import fleet, optimize, pareto, simulate
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -14,9 +15,21 @@ def main(argv: list[str] | None = None) -> int:
     solve = commands.add_parser(
         "optimize", help="Optimize policy parameters or a yard layout from a problem YAML"
     )
+    fleets = commands.add_parser(
+        "fleet", help="Screen or optimize loader fleets around an optimization problem"
+    )
+    sweep = commands.add_parser(
+        "pareto", help="Sweep the wait-travel weight of a relative-objective problem"
+    )
     simulate.add_arguments(run, gui)
     optimize.add_arguments(solve)
+    fleet.add_arguments(fleets)
+    pareto.add_arguments(sweep)
     args = parser.parse_args(argv)
     if args.command == "optimize":
         return optimize.execute(args, parser)
+    if args.command == "fleet":
+        return fleet.execute(args, parser)
+    if args.command == "pareto":
+        return pareto.execute(args, parser)
     return simulate.execute(args, parser)

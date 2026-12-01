@@ -10,9 +10,10 @@ contributor needs before changing code.
 mill yard. Trucks arrive, queue in unloading areas, and occupy bays. Loaders move wood from trucks
 to piles and infeeds, and mills consume from the infeeds. Dispatch policies decide loader
 assignments. The model is deterministic, and the example data is illustrative, not calibrated.
-Policy weights and yard layout can each be optimized separately (`mill-yard optimize`). How they
-will be coupled into one MDO problem (and whether to add subsystems such as fleet size) is still
-undecided. Stochastic inputs and backward replay are not built yet.
+Policy weights and yard layout can be optimized separately or jointly (`mill-yard optimize`), and
+loader fleets are enumerated around any problem (`mill-yard fleet`). The objective is wait and
+travel relative to FIFO with a Pareto weight, plus priced shortfall. Stochastic inputs and
+backward replay are not built yet.
 
 Units are fixed everywhere: **minutes, metres, tonnes**. Speeds are m/min, and handling and
 consumption rates are t/min.
@@ -31,6 +32,8 @@ uv run ruff check --fix . ; uv run ruff format .                # what the pre-c
 uv run mill-yard run configs/experiments/traffic/1area_shared__003trucks_1loader_180min.yaml --policy fifo --validate
 uv run mill-yard gui <experiment.yaml> [--backend arcade] [--human]
 uv run mill-yard optimize configs/optimization/layout/1area_multi_mill__004trucks__2piles.yaml --budget 20
+uv run mill-yard fleet configs/optimization/fleet/3areas_quebec__training4days__heavy_fleets.yaml --workers 8
+uv run mill-yard pareto configs/optimization/joint/3areas_quebec__training4days__3piles_4weights.yaml --method coordinate --budget 40 --workers 8
 uv run python scripts/compare_traffic.py  # also compare_queues.py, compare_feature_profiles.py (print CSV)
 ```
 
@@ -71,13 +74,14 @@ the affected focused diagram and the combined one, then re-render with
   `create_policy` derive from it. Shared helpers live in `features.py`, `bay_release.py`, and
   `truck_dispatch.py`.
 - `config/`: strict YAML adapters. `loader.py` composes split inputs. `policy.py` loads
-  policy/feature YAML. `optimization.py` loads problem YAML (`kind: policy_optimization` or
-  `layout_optimization`).
+  policy/feature YAML. `optimization.py` loads problem YAML (`kind: policy_optimization`,
+  `layout_optimization`, or `joint_optimization`). `fleet.py` loads `kind: fleet_study`.
 - `records/`: `Recorder` (summary/events/snapshots), event schema (`SCHEMA_VERSION = 4` in
   `events.py`), and `persistence.py`, which writes `runs/<id>/{metadata,summary}.json` and
   `events.jsonl`.
-- `evaluations/`: `metrics.py` (pure metric functions), `objective.py` (the normalized
-  objective shared by every optimization problem), and `runs.py`. `runs.py` has `PolicyRun`
+- `evaluations/`: `metrics.py` (pure metric functions), `objective.py` (the objective
+  shared by every optimization problem: fixed-reference `ObjectiveParameters` or
+  FIFO-relative `RelativeObjective`), and `runs.py`. `runs.py` has `PolicyRun`
   (one picklable, scored policy run) and `RunPool` (serial or process-parallel, in order).
   Problems and the comparison scripts all run simulations through it.
 - `optimization/`: see [docs/optimization.md](docs/optimization.md). Problems
@@ -88,7 +92,12 @@ the affected focused diagram and the combined one, then re-render with
   outcomes)`, so `CachedProblem` can batch and parallelize them (`SolverSettings.workers`).
   `policy.py` optimizes any parameterized policy through a `ParameterSpace`. The two spaces are
   `weight_space.py` (feature weights, stick breaking) and `parameter_space.py` (`FieldSpace`,
-  bounded fields of any parameter dataclass).
+  bounded fields of any parameter dataclass). `fleet.py` enumerates loader fleets around
+  any problem (`FleetStudy`: screen or optimize each fleet). `joint.py` composes layout and
+  policy into `JointProblem` and provides the decomposed formulations (`RestrictedProblem`,
+  `alternate`, `NestedProblem`) used to check it. `pareto.py` sweeps the relative objective's
+  `alpha` (`mill-yard pareto`), builds the front from every simulated design, and re-scores
+  optima on held-out days.
 - `gui/`: two frontends over one shared `session.SimulationSession`. `app.py` is Tkinter (the
   default). `arcade_*.py` is the optional OpenGL frontend, imported only for `--backend arcade`.
   `presentation.py` and `controls.py` hold the shared display and operator-draft logic.
@@ -136,14 +145,18 @@ the affected focused diagram and the combined one, then re-render with
 
 ### Optimization conventions
 
-- Keep subsystems as separate `Problem`s, and keep solvers problem-agnostic. A future coupled
-  MDO formulation should compose problems, not modify them.
+- Keep subsystems as separate `Problem`s, and keep solvers problem-agnostic. Coupled formulations
+  (`JointProblem`, `NestedProblem`) compose problems; they don't modify them.
 - Layout candidates edit `YardDesign` and go through `compose_scenario`; don't patch a
   resolved `YardScenario`.
 - Optimize existing policies through a `ParameterSpace` (`FeatureWeightSpace` or `FieldSpace`);
   don't add parallel policy classes.
 - Results must not depend on `workers`. Keep jobs independent, pure, and picklable (top-level
   classes, no lambdas or open files), and return outcomes in submission order.
+- Problems' jobs record raw totals; `reduce` scores them with the problem's objective. Keep
+  it that way: an `OutcomeStore` reuses simulations across objectives (Pareto sweeps).
+  Relative-objective baselines are computed once on the baseline design and must stay fixed
+  across designs and fleets.
 - Evaluations are cached by design vector alone, which is valid only because each problem has a
   fixed `seeds` list (common random numbers). Keep that true when adding stochastic scenario
   samplers (`mill_yard.scenarios`): drive the sample from the `PolicyRun` seed.
@@ -163,13 +176,16 @@ Scenarios are composed from three independent YAML files plus an experiment pres
 - `configs/truck_schedules/` holds arrivals and the default horizon.
 - `configs/initial_conditions/` holds starting stock and loader positions. These must match an
   exact yard variant.
-- `configs/optimization/{policy,layout}/` holds optimization problems that reference the above.
+- `configs/optimization/{policy,layout,joint}/` holds optimization problems that reference the above;
+  `configs/optimization/fleet/` holds fleet studies that reference a problem.
 - `configs/experiments/` holds presets that reference the three files by paths **relative to the
   experiment file**.
 - The `3areas_quebec` family (`experiments/log_yard/`) approximates a real yard from a
   published study ([docs/log_yard_2010.md](docs/log_yard_2010.md)). Its schedules are generated
-  by `scripts/generate_log_yard_schedules.py` from `mill_yard.scenarios.log_yard_2010`; don't
-  edit them by hand (a test compares them with the generator).
+  by `scripts/generate_log_yard_schedules.py` from `mill_yard.scenarios.log_yard_2010`. The
+  `reference_day1-3` days train optimization problems; `validation_day1-3` (seeds 5-7) are held
+  out, so never add them to a problem. Don't edit the schedules by hand (a test compares them
+  with the generator).
 
 Policy choice is deliberately not part of an experiment. Every file, including policy
 parameter files and weight spaces, declares `kind` and `schema_version: 1`. The loader is strict: unknown keys and duplicate keys are errors.

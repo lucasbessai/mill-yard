@@ -11,12 +11,15 @@ drive the sample, so a fixed seed list gives common random numbers across design
 """
 
 import os
+from collections.abc import Mapping
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from statistics import fmean
 from time import perf_counter
 
 from mill_yard.evaluations.metrics import summary
 from mill_yard.evaluations.objective import (
+    BaselineTotals,
     ObjectiveParameters,
     ObjectiveScore,
     evaluate_objective,
@@ -106,3 +109,28 @@ def run_all(runs, workers: int = 1) -> list[RunOutcome]:
     """Convenience wrapper: execute runs once with a temporary pool."""
     with RunPool(workers) as pool:
         return pool.map(runs)
+
+
+def baseline_totals(
+    scenarios: Mapping[str, YardScenario],
+    policy: str = "fifo",
+    parameters=None,
+    seeds=(0,),
+    workers: int = 1,
+) -> dict[str, BaselineTotals]:
+    """Run a baseline policy on each scenario and seed; return mean totals per scenario."""
+    runs = [
+        PolicyRun(scenario, policy, parameters, seed)
+        for scenario in scenarios.values()
+        for seed in seeds
+    ]
+    outcomes = run_all(runs, workers)
+    totals = {}
+    for index, scenario_id in enumerate(scenarios):
+        scores = [o.score for o in outcomes[index * len(seeds) : (index + 1) * len(seeds)]]
+        totals[scenario_id] = BaselineTotals(
+            fmean(s.truck_wait_minutes for s in scores),
+            fmean(s.travel_metres for s in scores),
+            fmean(s.shortfall_tonnes for s in scores),
+        )
+    return totals

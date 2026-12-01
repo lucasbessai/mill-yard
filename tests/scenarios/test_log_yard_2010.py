@@ -36,7 +36,8 @@ def test_samples_are_deterministic_sorted_and_area_tagged():
     assert times == sorted(times)
     assert all(0 <= t < 840 for t in times)
     assert len({a.id for a in first.arrivals}) == len(first.arrivals)
-    assert {a.area_id for a in first.arrivals} <= {"tree_length", "shortwood", "measuring"}
+    assert {a.area_id for a in first.arrivals} <= {"west", "north", "scale"}
+    assert {a.id.rstrip("0123456789") for a in first.arrivals} <= {"std", "hvy", "lt"}
 
 
 def test_daily_volume_matches_the_papers_reference_week():
