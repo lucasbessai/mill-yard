@@ -1,0 +1,28 @@
+start 0 policy only  objective 0.6764 (wait 0.405, travel 0.947, shortfall 0.00); 66 designs, 264 new simulations, 68 s
+start 0 layout only  objective 0.7698 (wait 0.517, travel 0.997, shortfall 0.25); 149 designs, 560 new simulations, 138 s
+start 0 sequential   objective 0.7428 (wait 0.487, travel 0.998, shortfall 0.00); 140 designs, 280 new simulations, 75 s
+start 0 alternating  objective 0.7337 (wait 0.445, travel 1.022, shortfall 0.00); 142 designs, 408 new simulations, 108 s
+start 0 joint        objective 0.6731 (wait 0.394, travel 0.952, shortfall 0.00); 137 designs, 376 new simulations, 92 s
+start 0 nested       objective 0.6969 (wait 0.426, travel 0.968, shortfall 0.00); 300 designs, 1568 new simulations, 255 s
+start 1 policy only  objective 0.7249 (wait 0.451, travel 0.999, shortfall 0.00); 86 designs, 344 new simulations, 96 s
+start 1 layout only  objective 0.7828 (wait 0.521, travel 1.020, shortfall 0.25); 143 designs, 484 new simulations, 124 s
+start 1 sequential   objective 0.7329 (wait 0.434, travel 1.032, shortfall 0.00); 143 designs, 496 new simulations, 197 s
+start 1 alternating  objective 0.7311 (wait 0.437, travel 1.025, shortfall 0.00); 140 designs, 376 new simulations, 104 s
+start 1 joint        objective 0.7379 (wait 0.430, travel 1.046, shortfall 0.00); 142 designs, 456 new simulations, 121 s
+start 1 nested       objective 0.8117 (wait 0.506, travel 1.117, shortfall 0.00); 232 designs, 856 new simulations, 190 s
+start 2 policy only  objective 0.7016 (wait 0.437, travel 0.966, shortfall 0.00); 103 designs, 412 new simulations, 127 s
+start 2 layout only  objective 0.7678 (wait 0.510, travel 1.025, shortfall 0.00); 148 designs, 560 new simulations, 142 s
+start 2 sequential   objective 0.8001 (wait 0.444, travel 1.156, shortfall 0.00); 141 designs, 556 new simulations, 286 s
+start 2 alternating  objective 0.7618 (wait 0.425, travel 1.099, shortfall 0.00); 138 designs, 256 new simulations, 69 s
+start 2 joint        objective 0.7898 (wait 0.482, travel 1.097, shortfall 0.00); 145 designs, 496 new simulations, 182 s
+start 2 nested       objective 1.0114 (wait 0.529, travel 1.494, shortfall 0.00); 284 designs, 1528 new simulations, 580 s
+
+Baseline design: objective 0.8036
+formulation     mean    best   worst  designs  val mean
+policy only   0.7010  0.6764  0.7249       85    0.6773
+layout only   0.7735  0.7678  0.7828      147    0.7740
+sequential    0.7586  0.7329  0.8001      141    0.7511
+alternating   0.7422  0.7311  0.7618      140    0.7131
+joint         0.7336  0.6731  0.7898      141    0.7208
+nested        0.8400  0.6969  1.0114      272    0.8098
+Saved docs\results\formulations/comparison.json

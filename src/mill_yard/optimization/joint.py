@@ -411,8 +411,8 @@ class NestedProblem:
     """Bilevel formulation: the outer variables, each scored by an inner solve.
 
     Evaluating an outer design solves the ``inner`` block with the outer block
-    fixed (from the inner variables' baselines, with ``inner_settings``) and
-    returns that solve's best evaluation. If every inner solve found its true
+    fixed (starting from ``x0``, default the baseline, with ``inner_settings``)
+    and returns that solve's best evaluation. The outer search also starts at ``x0``. If every inner solve found its true
     optimum, minimizing this problem would equal the joint problem. All inner
     solves of a simulation-backed problem share one outcome store.
     """
@@ -421,6 +421,9 @@ class NestedProblem:
     outer: tuple[int, ...]
     inner_settings: object  # SolverSettings
     outcomes: OutcomeStore | None = field(default=None, compare=False)
+    # One (full x, inner evaluations, inner simulations) entry per inner solve.
+    inner_log: list = field(default_factory=list, compare=False)
+    x0: tuple[float, ...] | None = None
 
     def __post_init__(self):
         if self.outcomes is None and hasattr(self.problem, "jobs"):
@@ -433,6 +436,10 @@ class NestedProblem:
             raise ValueError("Leave at least one variable for the inner problem")
         object.__setattr__(self, "outer", outer)
         object.__setattr__(self, "inner", tuple(i for i in range(n) if i not in outer))
+        x0 = tuple(v.baseline for v in self.problem.variables) if self.x0 is None else self.x0
+        if len(x0) != n:
+            raise ValueError(f"x0 needs {n} values")
+        object.__setattr__(self, "x0", tuple(float(v) for v in x0))
 
     @property
     def kind(self) -> str:
@@ -440,14 +447,15 @@ class NestedProblem:
 
     @property
     def variables(self) -> tuple[DesignVariable, ...]:
-        return tuple(self.problem.variables[i] for i in self.outer)
+        variables = self.problem.variables
+        return tuple(replace(variables[i], baseline=self.x0[i]) for i in self.outer)
 
     @property
     def constraint_count(self) -> int:
         return self.problem.constraint_count
 
     def full_design(self, x) -> tuple[float, ...]:
-        full = [v.baseline for v in self.problem.variables]
+        full = list(self.x0)
         for index, value in zip(self.outer, x, strict=True):
             full[index] = float(value)
         return tuple(full)
@@ -458,7 +466,9 @@ class NestedProblem:
 
         restricted = RestrictedProblem(self.problem, self.inner, self.full_design(x))
         result = solve(restricted, self.inner_settings, outcomes=self.outcomes)
-        return restricted.full_design(result.best_x), result
+        full = restricted.full_design(result.best_x)
+        self.inner_log.append((full, result.evaluations, result.simulations))
+        return full, result
 
     def evaluate(self, x) -> Evaluation:
         full, result = self.inner_result(x)

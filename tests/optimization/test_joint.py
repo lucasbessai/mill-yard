@@ -212,3 +212,14 @@ def test_alternation_validates_blocks():
         alternate(Analytic(kinked), [(0,)], FINE)
     with pytest.raises(ValueError, match="one per block"):
         alternate(Analytic(kinked), [(0,), (1,)], [FINE])
+
+
+def test_nested_problem_starts_from_x0_and_logs_inner_solves():
+    nested = NestedProblem(Analytic(coupled_quadratic), (0,), FINE, x0=(2.0, -1.0))
+    assert nested.variables[0].baseline == 2.0
+    assert nested.full_design((1.0,)) == (1.0, -1.0)
+    evaluation = nested.evaluate((1.0,))
+    full, evaluations, _ = nested.inner_log[-1]
+    assert full[1] == pytest.approx(1.5, abs=1e-3)
+    assert evaluations >= 1
+    assert evaluation.objective == pytest.approx(1.75, abs=1e-6)

@@ -432,6 +432,63 @@ discrete dispatch choices or do nothing), so each local search can stop on a
 different plateau. Treat agreement between formulations as a hypothesis to test with
 several starts and larger budgets, not as a property of the method.
 
+**Full Quebec problem: coupled against single-subsystem formulations.**
+`scripts/compare_formulations.py` solves the current fleet's joint problem (decks and
+feature-scored weights, four training days, `alpha = 0.5`, shortfall price 0.05)
+six ways. All use coordinate search from the same three starts (the baseline design
+and two seeded random feasible designs) with about 150 designs each:
+
+- **policy only:** the weights, at the baseline layout;
+- **layout only:** the decks, with the baseline weights;
+- **sequential:** the layout first, then the weights (half the budget each);
+- **alternating:** two cycles of layout, then weights;
+- **joint:** all nine variables at once;
+- **nested:** the decks outside, each scored by an inner weight search. It needs two
+  polls per level, so it used about twice the designs.
+
+Cost counts every design a formulation evaluated, including designs an earlier run
+had already simulated. Final designs were re-scored on the three validation days.
+The baseline design scores 0.804 on training and 0.766 on validation; lower is
+better. Raw results are in
+[docs/results/formulations/](results/formulations/README.md).
+
+| Formulation | Baseline start | Random start 1 | Random start 2 | Validation (mean) | Designs per run |
+| --- | --- | --- | --- | --- | --- |
+| Policy only | 0.676 | **0.725** | **0.702** | **0.677** | 85 (converged early) |
+| Layout only | 0.770 | 0.783 | 0.768 | 0.774 | 147 |
+| Sequential | 0.743 | 0.733 | 0.800 | 0.751 | 141 |
+| Alternating | 0.734 | 0.731 | 0.762 | 0.713 | 140 |
+| Joint | **0.673** | 0.738 | 0.790 | 0.721 | 141 |
+| Nested | 0.697 | 0.812 | 1.011 | 0.810 | 272 |
+
+- **From the baseline start (the fair head-to-head), joint is best and policy only
+  is within 0.003.** Their validation scores are also nearly equal (0.660 and
+  0.659). The nested formulation is third (0.697) at twice the cost. Alternating and
+  sequential stop earlier (0.734, 0.743), and layout alone barely moves (0.770).
+- **Almost all the gain comes from the dispatch weights.** Every good design lowers
+  the cost weight (0.25 to 0.03–0.15) and raises the mill weight (0.45 to
+  0.5–0.68). Moving the decks alone improves the objective by about 0.03; tuning
+  the weights alone improves it by about 0.13.
+- **The layout–policy coupling is weak in this yard.** Coupling the two buys at most
+  0.003 over optimizing the policy alone, within the noise of a single start. The
+  pile-placement trade-off (piles near the bays against near the mill) is small
+  next to the dispatch decisions.
+- **Random starts penalize the coupled formulations.** Policy only keeps the
+  baseline layout, but the others must also recover from a random deck layout. Their
+  final travel (1.03–1.49 times FIFO's) shows that they often did not within 150
+  designs: with nine variables, a coordinate poll costs 18 designs, so the search
+  moves slowly.
+- **The nested formulation is not worth its cost here.** It matched neither joint nor
+  policy only, and from a poor start its small outer budget left it worst (1.011).
+
+The theory still holds: with unlimited budgets, nested equals joint and both are at
+least as good as either subsystem alone. What the comparison measures is practical.
+At a fixed, modest budget, the cheapest effective formulation is to optimize the
+weakly coupled subsystem that matters (here, the policy). A joint search adds little
+and costs more per step. A larger layout trade-off would need a yard where deck
+placement drives more of the travel, for example many more piles or longer
+retrieval distances.
+
 ```yaml
 kind: joint_optimization
 schema_version: 1
