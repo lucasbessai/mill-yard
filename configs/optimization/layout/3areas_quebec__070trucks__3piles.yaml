@@ -1,9 +1,12 @@
 # Place the three stocking decks of the Quebec log yard under FIFO dispatch, each
-# within its real zone in the paper's Figure 1. Bays, the measuring pile, and the
-# mill entrances stay fixed. About 1.5 s per simulation.
+# within its real zone in the paper's Figure 1. Score each candidate on three
+# reference days. Bays, the measuring pile, and the mill entrances stay fixed.
 kind: layout_optimization
 schema_version: 1
-experiment: ../../experiments/log_yard/3areas_quebec__070trucks_reference_day1_840min.yaml
+experiments:
+  - ../../experiments/log_yard/3areas_quebec__070trucks_reference_day1_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__068trucks_reference_day2_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__073trucks_reference_day3_840min.yaml
 policy: fifo
 policy_config: ../../policies/fifo.yaml
 assets:
@@ -21,8 +24,8 @@ objective:
   reference_distance: 40000
   reference_shortfall: 10
 solver:
-  method: coordinate
+  method: omads
   budget: 100
   workers: 4
-  coordinate:
-    poll: exhaustive
+  omads:
+    opportunistic: true

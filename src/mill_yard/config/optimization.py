@@ -116,10 +116,28 @@ def _policy_problem(path, data):
 
 
 def _layout_problem(path, data):
-    files = load_scenario_files(_relative(path.parent, data.pop("experiment"), "experiment"))
-    if files.legacy is not None:
+    experiment_paths = data.pop("experiments", None)
+    if experiment_paths is None:
+        experiment_paths = [data.pop("experiment")]
+    if not isinstance(experiment_paths, list) or not experiment_paths:
+        raise ValueError("experiments must be a nonempty list")
+    files_list = [
+        load_scenario_files(_relative(path.parent, value, "experiment"))
+        for value in experiment_paths
+    ]
+    if any(files.legacy is not None for files in files_list):
         raise ValueError("Layout optimization needs an experiment with separate yard files")
-    base = files.load()
+    bases = [files.load() for files in files_list]
+    base = bases[0]
+    for scenario in bases[1:]:
+        if (
+            (scenario.stops, scenario.piles, scenario.infeeds, scenario.loaders,
+             scenario.unloading_areas)
+            != (base.stops, base.piles, base.infeeds, base.loaders, base.unloading_areas)
+            or (scenario.horizon, scenario.wake_mode, scenario.wake_interval)
+            != (base.horizon, base.wake_mode, base.wake_interval)
+        ):
+            raise ValueError("Layout experiments must share yard, initial conditions, and run settings")
     bounds = _mapping(data, "bounds")
     if set(bounds) - {"x", "y"}:
         raise ValueError("bounds permits x and y")
@@ -141,10 +159,13 @@ def _layout_problem(path, data):
     data.setdefault("policy", "fifo")
     policy, parameters = _policy_settings(path, data)
     return LayoutProblem(
-        yard=load_yard_design(files.yard),
-        schedule=load_truck_schedule(files.truck_schedule),
-        initial=load_initial_conditions(files.initial_conditions),
+        yard=load_yard_design(files_list[0].yard),
+        schedule=load_truck_schedule(files_list[0].truck_schedule),
+        initial=load_initial_conditions(files_list[0].initial_conditions),
         assets=tuple(movable),
+        additional_schedules=tuple(
+            load_truck_schedule(item.truck_schedule) for item in files_list[1:]
+        ),
         policy=policy,
         policy_parameters=parameters,
         seeds=_seeds(data),
@@ -153,7 +174,9 @@ def _layout_problem(path, data):
         horizon=base.horizon,
         wake_mode=base.wake_mode,
         wake_interval=base.wake_interval,
-        configuration_sources=base.configuration_sources,
+        configuration_sources=tuple(
+            source for scenario in bases for source in scenario.configuration_sources
+        ),
     )
 
 

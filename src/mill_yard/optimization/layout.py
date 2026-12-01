@@ -51,7 +51,7 @@ class MovableAsset:
 
 @dataclass(frozen=True)
 class LayoutProblem:
-    """Minimize one scenario's objective over selected asset locations.
+    """Minimize the mean objective across schedules and seeds over asset locations.
 
     Constraints keep every moved asset at least ``min_spacing`` metres from
     every other located asset (stops, piles, and infeeds). A design that
@@ -64,6 +64,7 @@ class LayoutProblem:
     schedule: TruckSchedule
     initial: InitialConditions
     assets: tuple[MovableAsset, ...]
+    additional_schedules: tuple[TruckSchedule, ...] = ()
     policy: str = "fifo"
     policy_parameters: object = None
     seeds: tuple[int, ...] = (0,)
@@ -77,6 +78,7 @@ class LayoutProblem:
 
     def __post_init__(self):
         object.__setattr__(self, "assets", tuple(self.assets))
+        object.__setattr__(self, "additional_schedules", tuple(self.additional_schedules))
         if not self.assets:
             raise ValueError("Select at least one asset to move")
         keys = [(a.kind, a.id) for a in self.assets]
@@ -157,10 +159,10 @@ class LayoutProblem:
         }
         return replace(self.yard, **changes)
 
-    def scenario(self, x) -> YardScenario:
+    def scenario(self, x, schedule=None) -> YardScenario:
         scenario = compose_scenario(
             self.yard_design(x),
-            self.schedule,
+            self.schedule if schedule is None else schedule,
             self.initial,
             horizon=self.horizon,
             wake_mode=self.wake_mode,
@@ -178,9 +180,9 @@ class LayoutProblem:
     def jobs(self, x) -> list[PolicyRun]:
         if any(value > 0 for value in self.constraints(x)):
             return []  # Infeasible spacing: not simulated.
-        scenario = self.scenario(x)
         return [
-            PolicyRun(scenario, self.policy, self.policy_parameters, seed, self.objective)
+            PolicyRun(self.scenario(x, schedule), self.policy, self.policy_parameters, seed, self.objective)
+            for schedule in (self.schedule, *self.additional_schedules)
             for seed in self.seeds
         ]
 
@@ -188,6 +190,18 @@ class LayoutProblem:
         constraints = self.constraints(x)
         if not outcomes:
             return Evaluation(inf, constraints, {"simulated": False})
+        schedules = (self.schedule, *self.additional_schedules)
+        per_day = {}
+        for index, schedule in enumerate(schedules):
+            day_outcomes = outcomes[index * len(self.seeds) : (index + 1) * len(self.seeds)]
+            per_day[f"day_{index + 1}"] = {
+                "objective": fmean(o.score.total for o in day_outcomes),
+                **{
+                    name: fmean(getattr(o.score, name) for o in day_outcomes)
+                    for name in ("truck_wait_minutes", "travel_metres", "shortfall_tonnes")
+                },
+                "unfinished_trucks": fmean(o.unfinished_trucks for o in day_outcomes),
+            }
         components = {
             name: fmean(getattr(o.score, name) for o in outcomes)
             for name in ("truck_wait_minutes", "travel_metres", "shortfall_tonnes")
@@ -199,6 +213,7 @@ class LayoutProblem:
                 "simulated": True,
                 **components,
                 "unfinished_trucks": fmean(o.unfinished_trucks for o in outcomes),
+                "days": per_day,
             },
             simulations=len(outcomes),
         )
@@ -223,6 +238,7 @@ class LayoutProblem:
             if self.policy_parameters is None
             else asdict(self.policy_parameters),
             "seeds": list(self.seeds),
+            "schedules": len(self.additional_schedules) + 1,
             "min_spacing": self.min_spacing,
             "objective": asdict(self.objective),
             "configuration_sources": [asdict(s) for s in self.configuration_sources],
