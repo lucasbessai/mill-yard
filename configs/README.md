@@ -57,7 +57,7 @@ see [optimization problems](../docs/optimization.md#problem-files).
 | `2areas_uneven` | 3 bays, 2 piles, 1 mill; 2 different loaders | Unequal bay counts and North-heavy arrivals |
 | `3areas_compact` | 4 bays, 2 piles, 1 mill; 2 loaders | Full storage and initially empty infeed |
 | `3areas_central` | 6 bays, 4 central piles, 1 mill; 3 loaders | Eight-hour, long-travel workload with arrival waves |
-| `3areas_quebec` | 5 bays, 4 piles, 2 mill entrances; 3 different loaders | Real Quebec sawmill log yard (Beaudoin et al. 2012); sampled 14-hour days under `experiments/log_yard/` |
+| `3areas_quebec` | 5 bays, 4 piles, 2 mill entrances; 3 different loaders | Real Quebec sawmill log yard (Beaudoin et al. 2012); sampled 14-hour days and a four-hour morning under `experiments/log_yard/` |
 
 For a quick start, use
 [the three-truck, one-loader preset](experiments/traffic/1area_shared__003trucks_1loader_180min.yaml).

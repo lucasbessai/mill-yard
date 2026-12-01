@@ -1,7 +1,7 @@
 """Yard asset coordinates as an optimization subsystem.
 
 The problem edits a ``YardDesign`` and recomposes it with the unchanged truck
-schedule and initial conditions, so every candidate passes the same physical
+schedules and initial conditions, so every candidate passes the same physical
 validation as a yard loaded from YAML. Loader starting positions come from the
 initial conditions and do not follow moved assets.
 """
@@ -50,14 +50,37 @@ class MovableAsset:
 
 
 @dataclass(frozen=True)
+class LayoutScenario:
+    """Schedule and run settings for a layout experiment."""
+
+    schedule: TruckSchedule
+    horizon: float | None = None
+    wake_mode: str = "interval"
+    wake_interval: float = 5.0
+    configuration_sources: tuple[ConfigurationSource, ...] = ()
+
+    def compose(self, yard: YardDesign, initial: InitialConditions) -> YardScenario:
+        scenario = compose_scenario(
+            yard,
+            self.schedule,
+            initial,
+            horizon=self.horizon,
+            wake_mode=self.wake_mode,
+            wake_interval=self.wake_interval,
+        )
+        return replace(scenario, configuration_sources=self.configuration_sources)
+
+
+@dataclass(frozen=True)
 class LayoutProblem:
-    """Minimize one scenario's objective over selected asset locations.
+    """Minimize the mean objective over selected asset locations.
 
     Constraints keep every moved asset at least ``min_spacing`` metres from
     every other located asset (stops, piles, and infeeds). A design that
     violates spacing is not simulated; its objective is reported as infinite.
     The dispatch policy is fixed while the layout changes. Each design runs
-    once per seed and reports the mean.
+    once per scenario and seed. All scenarios share the same yard and initial
+    conditions.
     """
 
     yard: YardDesign
@@ -73,6 +96,7 @@ class LayoutProblem:
     wake_mode: str = "interval"
     wake_interval: float = 5.0
     configuration_sources: tuple[ConfigurationSource, ...] = ()
+    additional_scenarios: tuple[LayoutScenario, ...] = ()
     kind: str = field(default="layout", init=False)
 
     def __post_init__(self):
@@ -114,7 +138,8 @@ class LayoutProblem:
             else (),
         )
         # Fail now, not on the first evaluation, if the baseline cannot compose.
-        self.scenario(self.baseline)
+        object.__setattr__(self, "additional_scenarios", tuple(self.additional_scenarios))
+        self.scenarios(self.baseline)
 
     @staticmethod
     def _locations(yard) -> dict[tuple[str, str], Point]:
@@ -157,16 +182,26 @@ class LayoutProblem:
         }
         return replace(self.yard, **changes)
 
-    def scenario(self, x) -> YardScenario:
-        scenario = compose_scenario(
-            self.yard_design(x),
+    def _primary_scenario(self) -> LayoutScenario:
+        return LayoutScenario(
             self.schedule,
-            self.initial,
-            horizon=self.horizon,
-            wake_mode=self.wake_mode,
-            wake_interval=self.wake_interval,
+            self.horizon,
+            self.wake_mode,
+            self.wake_interval,
+            self.configuration_sources,
         )
-        return replace(scenario, configuration_sources=self.configuration_sources)
+
+    def scenario(self, x) -> YardScenario:
+        """Compose the first scenario, preserving the single-scenario API."""
+        return self._primary_scenario().compose(self.yard_design(x), self.initial)
+
+    def scenarios(self, x) -> tuple[YardScenario, ...]:
+        """Compose every scenario using the same candidate yard."""
+        yard = self.yard_design(x)
+        return tuple(
+            inputs.compose(yard, self.initial)
+            for inputs in (self._primary_scenario(), *self.additional_scenarios)
+        )
 
     def constraints(self, x) -> tuple[float, ...]:
         """Spacing shortfalls in metres; zero or negative means the pair is feasible."""
@@ -178,9 +213,9 @@ class LayoutProblem:
     def jobs(self, x) -> list[PolicyRun]:
         if any(value > 0 for value in self.constraints(x)):
             return []  # Infeasible spacing: not simulated.
-        scenario = self.scenario(x)
         return [
             PolicyRun(scenario, self.policy, self.policy_parameters, seed, self.objective)
+            for scenario in self.scenarios(x)
             for seed in self.seeds
         ]
 
@@ -215,6 +250,11 @@ class LayoutProblem:
         }
 
     def metadata(self) -> dict:
+        sources = dict.fromkeys(
+            source
+            for inputs in (self._primary_scenario(), *self.additional_scenarios)
+            for source in inputs.configuration_sources
+        )
         return {
             "kind": self.kind,
             "assets": [asdict(a) for a in self.assets],
@@ -225,5 +265,5 @@ class LayoutProblem:
             "seeds": list(self.seeds),
             "min_spacing": self.min_spacing,
             "objective": asdict(self.objective),
-            "configuration_sources": [asdict(s) for s in self.configuration_sources],
+            "configuration_sources": [asdict(s) for s in sources],
         }

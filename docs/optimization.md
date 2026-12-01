@@ -94,14 +94,18 @@ dominate. The details hold each scenario's averaged outcomes.
   `pile`, `stop`, or `infeed`. Each asset adds `kind.id.x` and `kind.id.y`
   variables. The baseline is the yard file's location.
 - **Each candidate** is built by moving the selected assets in the `YardDesign` and
-  calling `compose_scenario` with the unchanged schedule and initial conditions. It
-  therefore passes the same validation as a YAML yard.
+  calling `compose_scenario` once per experiment with its own schedule and run
+  settings and the shared initial conditions. Each composed scenario passes the
+  same validation as a YAML yard.
 - **Constraints:** one per pair of located assets that includes a moved asset,
   `min_spacing - distance <= 0`. This covers stops, piles, and infeeds, not just
   pile pairs. A layout that violates spacing is **not simulated**; its objective
   is reported as infinite.
 - **Dispatch** uses any automated built-in policy with its normal parameter file,
-  held fixed while the layout changes. `seeds` works as in the policy problem.
+  held fixed while the layout changes. The objective is the arithmetic mean
+  over all experiment and seed combinations. Use `scenarios(x)` to compose all
+  scenarios. The existing `scenario(x)` method composes the first one.
+  Python callers can supply extra `LayoutScenario` inputs via `additional_scenarios`.
 - **Not modelled yet:** loader starting positions come from the initial
   conditions and do not follow moved assets. Unloading-area queue anchors are
   display-only and are not variables.
@@ -146,6 +150,10 @@ solver:
   coordinate: {poll: exhaustive}      # also omads: {...}, de: {...}
 ```
 
+A layout file accepts either `experiment` (one path) or `experiments` (a nonempty
+list of paths). All listed experiments must reference the same yard and initial
+conditions files. Each keeps its own truck schedule, horizon, and wake settings.
+
 The file names follow `<family>__<workload>__<variables>.yaml`.
 
 | File | Variables | Notes |
@@ -155,9 +163,18 @@ The file names follow `<family>__<workload>__<variables>.yaml`.
 | `policy/2areas_uneven__012trucks__fifo_thresholds.yaml` | 3 | FIFO replenishment thresholds (`parameter_bounds`). |
 | `layout/1area_multi_mill__004trucks__2piles.yaml` | 4 | Small, quick (about 0.2 s per simulation). |
 | `layout/3areas_central__042trucks__4piles.yaml` | 8 | Eight-hour, three-area yard. |
-| `policy/3areas_quebec__reference3days__4weights.yaml` | 3 | Real log yard, three sampled 14-hour days (about 2 s each). |
-| `policy/3areas_quebec__reference3days__fifo_thresholds.yaml` | 3 | FIFO (the yard's current practice) on the same days. |
-| `layout/3areas_quebec__070trucks__3piles.yaml` | 6 | Stocking decks, each bounded to its real zone. |
+| `policy/3areas_quebec__reference3days__4weights.yaml` | 3 | Shared weights across all five Quebec experiments. |
+| `policy/3areas_quebec__reference3days__fifo_thresholds.yaml` | 3 | FIFO (the yard's current practice) on the three full reference days. |
+| `layout/3areas_quebec__070trucks__3piles.yaml` | 6 | Stocking decks bounded to their zones, evaluated on the three full reference days. |
+
+Both Quebec feature-scored problems use the same geometry, winter initial
+conditions, and reference totals of 600 truck-minutes, 40,000 metres, and
+10 tonnes. Layout uses the 70-, 68-, and 73-truck days. Policy adds the 22-truck
+reference morning and the 133-truck peak day. Each scenario has equal weight in
+the mean, but the objective uses cumulative totals at each horizon with common
+reference scales. The 240-minute morning has less time to accumulate wait,
+travel, and shortfall than the 840-minute days. Longer or busier runs can
+therefore have a larger influence on the fitted weights.
 
 ## Solvers
 

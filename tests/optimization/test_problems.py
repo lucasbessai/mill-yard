@@ -1,6 +1,7 @@
 """Policy-weight and layout problems built from small in-memory yards."""
 
 from dataclasses import replace
+from statistics import fmean
 
 import pytest
 
@@ -19,7 +20,7 @@ from mill_yard.model.configuration import (
 )
 from mill_yard.model.scenario import StopSpec
 from mill_yard.model.types import Point
-from mill_yard.optimization.layout import LayoutProblem, MovableAsset
+from mill_yard.optimization.layout import LayoutProblem, LayoutScenario, MovableAsset
 from mill_yard.optimization.parameter_space import FieldSpace
 from mill_yard.optimization.policy import PolicyParameterProblem
 from mill_yard.optimization.problem import CachedProblem
@@ -171,7 +172,37 @@ def test_layout_evaluation_matches_a_direct_run(components):
     result = run_yard(problem.scenario((80, 10)), ThresholdPolicy(), record="summary")
     direct = evaluate_objective(result)
     assert evaluation.feasible
+    assert evaluation.simulations == 1
     assert evaluation.objective == pytest.approx(direct.total)
+
+
+def test_layout_averages_each_scenario_and_seed(components):
+    _, schedule, _ = components
+    second = LayoutScenario(replace(schedule, arrivals=schedule.arrivals[:2]), horizon=45)
+    problem = make_layout(
+        components, policy="threshold", additional_scenarios=(second,), seeds=(3, 5)
+    )
+    x = (80, 10)
+    jobs = problem.jobs(x)
+    assert [(job.scenario.horizon, job.seed) for job in jobs] == [
+        (60, 3),
+        (60, 5),
+        (45, 3),
+        (45, 5),
+    ]
+    assert [len(job.scenario.arrivals) for job in jobs] == [4, 4, 2, 2]
+    scenarios = problem.scenarios(x)
+    assert all(s.piles[0].location == Point(*x) for s in scenarios)
+    direct = [
+        evaluate_objective(run_yard(s, ThresholdPolicy(), record="summary")) for s in scenarios
+    ]
+    assert direct[0].total != pytest.approx(direct[1].total)
+    evaluation = problem.evaluate(x)
+    assert evaluation.simulations == 4
+    assert evaluation.objective == pytest.approx(fmean(score.total for score in direct))
+    assert evaluation.details["travel_metres"] == pytest.approx(
+        fmean(score.travel_metres for score in direct)
+    )
 
 
 @pytest.mark.parametrize(

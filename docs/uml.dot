@@ -134,7 +134,7 @@ digraph MillYard {
     DesignVariable [label="{DesignVariable|name, lower, upper, baseline\l}"];
     Evaluation [label="{Evaluation|objective, constraints g ≤ 0\ldetails, rank\l}"];
     PolicyParameterProblem [label="{PolicyParameterProblem|scenarios, policy, parameters\lspace, seeds, objective\l}"];
-    LayoutProblem [label="{LayoutProblem|yard, schedule, initial\lassets, min_spacing, seeds\l}"];
+    LayoutProblem [label="{LayoutProblem|yard, schedule, initial\lassets, min_spacing, seeds\ladditional_scenarios: LayoutScenario[]\l}"];
     MovableAsset [label="{MovableAsset|pile / stop / infeed, bounds\l}"];
     ParameterSpace [label="{«protocol»\nParameterSpace|variables(base) / decode(x, base)\l}", fillcolor="#ede9fe"];
     FeatureWeightSpace [label="{FeatureWeightSpace|trainable / fixed named weights\lstick-breaking unit coordinates\l}"];

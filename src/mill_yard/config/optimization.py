@@ -18,7 +18,7 @@ from mill_yard.config.loader import (
 from mill_yard.config.policy import load_feature_weight_space, load_policy_parameters
 from mill_yard.evaluations.objective import ObjectiveParameters
 from mill_yard.model.types import ConfigurationSource
-from mill_yard.optimization.layout import LayoutProblem, MovableAsset
+from mill_yard.optimization.layout import LayoutProblem, LayoutScenario, MovableAsset
 from mill_yard.optimization.parameter_space import FieldSpace
 from mill_yard.optimization.policy import PolicyParameterProblem
 from mill_yard.optimization.solve import (
@@ -80,16 +80,22 @@ def _policy_settings(path, data):
     return policy, load_policy_parameters(policy, config)
 
 
-def _policy_problem(path, data):
-    paths = data.pop("experiments")
+def _experiments(path, paths):
     if not isinstance(paths, list) or not paths:
         raise ValueError("experiments must be a nonempty list")
-    scenarios = {}
+    experiments = {}
     for value in paths:
         experiment = _relative(path.parent, value, "experiment")
-        if experiment.stem in scenarios:
+        if experiment.stem in experiments:
             raise ValueError(f"Experiment names must be unique: {experiment.stem}")
-        scenarios[experiment.stem] = load_scenario_files(experiment).load()
+        experiments[experiment.stem] = load_scenario_files(experiment)
+    return experiments
+
+
+def _policy_problem(path, data):
+    scenarios = {
+        name: files.load() for name, files in _experiments(path, data.pop("experiments")).items()
+    }
     data.setdefault("policy", "feature-scored")
     policy, parameters = _policy_settings(path, data)
     weight_space = data.pop("weight_space", None)
@@ -116,10 +122,28 @@ def _policy_problem(path, data):
 
 
 def _layout_problem(path, data):
-    files = load_scenario_files(_relative(path.parent, data.pop("experiment"), "experiment"))
-    if files.legacy is not None:
-        raise ValueError("Layout optimization needs an experiment with separate yard files")
-    base = files.load()
+    if ("experiment" in data) == ("experiments" in data):
+        raise ValueError("Choose exactly one of experiment or experiments")
+    paths = [data.pop("experiment")] if "experiment" in data else data.pop("experiments")
+    experiments = _experiments(path, paths).values()
+    first = next(iter(experiments))
+    scenarios = []
+    for files in experiments:
+        if files.legacy is not None:
+            raise ValueError("Layout optimization needs experiments with separate yard files")
+        if (files.yard, files.initial_conditions) != (first.yard, first.initial_conditions):
+            raise ValueError("Layout experiments must share yard and initial conditions files")
+        base = files.load()
+        scenarios.append(
+            LayoutScenario(
+                load_truck_schedule(files.truck_schedule),
+                base.horizon,
+                base.wake_mode,
+                base.wake_interval,
+                base.configuration_sources,
+            )
+        )
+    primary, *additional = scenarios
     bounds = _mapping(data, "bounds")
     if set(bounds) - {"x", "y"}:
         raise ValueError("bounds permits x and y")
@@ -141,19 +165,20 @@ def _layout_problem(path, data):
     data.setdefault("policy", "fifo")
     policy, parameters = _policy_settings(path, data)
     return LayoutProblem(
-        yard=load_yard_design(files.yard),
-        schedule=load_truck_schedule(files.truck_schedule),
-        initial=load_initial_conditions(files.initial_conditions),
+        yard=load_yard_design(first.yard),
+        schedule=primary.schedule,
+        initial=load_initial_conditions(first.initial_conditions),
         assets=tuple(movable),
         policy=policy,
         policy_parameters=parameters,
         seeds=_seeds(data),
         min_spacing=float(data.pop("min_spacing", 0.0)),
         objective=ObjectiveParameters(**_mapping(data, "objective")),
-        horizon=base.horizon,
-        wake_mode=base.wake_mode,
-        wake_interval=base.wake_interval,
-        configuration_sources=base.configuration_sources,
+        horizon=primary.horizon,
+        wake_mode=primary.wake_mode,
+        wake_interval=primary.wake_interval,
+        configuration_sources=primary.configuration_sources,
+        additional_scenarios=tuple(additional),
     )
 
 

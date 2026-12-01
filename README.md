@@ -562,6 +562,8 @@ uv run mill-yard optimize configs/optimization/policy/1area_shared__015trucks_2l
 uv run mill-yard optimize configs/optimization/policy/1area_shared__traffic6__4weights.yaml --budget 100
 uv run mill-yard optimize configs/optimization/layout/1area_multi_mill__004trucks__2piles.yaml --layout-plot runs/optimization/layout.png
 uv run mill-yard optimize configs/optimization/layout/3areas_central__042trucks__4piles.yaml --method omads --save
+uv run mill-yard optimize configs/optimization/layout/3areas_quebec__070trucks__3piles.yaml --save
+uv run --extra optimization mill-yard optimize configs/optimization/policy/3areas_quebec__reference3days__4weights.yaml --save
 ```
 
 `--method`, `--budget`, `--seed`, and `--workers` override the file's `solver`
@@ -575,6 +577,13 @@ stops, or infeeds, starting at the yard file's coordinates, while keeping every
 moved asset `min_spacing` metres from every other located asset; layouts that
 violate spacing are not simulated. `--save` writes `optimization.json` and
 `history.csv` under `runs/optimization/`.
+
+The Quebec layout search averages the 70-, 68-, and 73-truck reference days with
+fixed four-weight feature-scored dispatch. The Quebec policy search learns one
+set of four weights on those days plus the 22-truck reference morning and
+133-truck peak day. Both use the same yard, winter starting stock, and objective
+scales. The policy objective averages run totals, so the 240-minute morning and
+840-minute days have different exposure to accumulated wait, travel, and shortfall.
 
 ```powershell
 uv run python scripts/compare_objectives.py configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml
