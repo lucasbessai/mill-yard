@@ -603,6 +603,15 @@ Both commands use the three full reference days and save PNG plots and CSV
 results under `runs/optimization/landscape/`. See the
 [sweep options and output details](docs/optimization.md#objective-landscape-sweeps).
 
+Run the [SLSQP policy experiments](docs/optimization.md#slsqp-policy-experiments)
+with the optional SciPy dependency. Pass `--baseline-only` for the initial run
+or omit it to include the additional starting weights.
+
+```powershell
+uv run --extra optimization python scripts/run_policy_slsqp.py --baseline-only
+uv run --extra optimization python scripts/run_policy_slsqp.py
+```
+
 The objective normalizes total truck waiting, loader travel, and mill shortfall
 by illustrative references (60 minutes, 5 km, 10 tonnes) and averages them with
 preference weights. See [optimization problems, solvers, and outputs](docs/optimization.md).

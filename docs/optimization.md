@@ -301,6 +301,64 @@ baseline slices can reveal plateaus and sharp transitions at the sampled
 scale. The plotted lines and contours interpolate between evaluations, so
 they cannot establish a mathematical discontinuity on their own.
 
+## SLSQP policy experiments
+
+Run the baseline first, then run the multi-start experiment from the repository
+root. Both commands try steps of `1e-4` and `1e-2` for each starting point.
+
+```sh
+uv run --extra optimization python scripts/run_policy_slsqp.py --baseline-only
+uv run --extra optimization python scripts/run_policy_slsqp.py
+```
+
+The default study uses the same three full Quebec reference days as the
+landscape sweeps. Each run uses the objective and simulation seeds from the
+policy optimization YAML. The baseline is the YAML's feature-scored profile.
+The multi-start defaults add `truck_led` (0.50, 0.30, 0.05, 0.15) and
+`mill_led` (0.20, 0.55, 0.05, 0.20) in truck, mill, inventory, cost order.
+
+SciPy's `minimize(method="SLSQP")` approximates derivatives using its
+absolute finite-difference step `eps` in the three bounded stick-breaking
+coordinates. The existing weight space maps every probe and line search
+trial to four nonnegative weights that sum to one, with bay release fixed
+at zero. The step is measured in stick-breaking coordinates, so the resulting
+changes in individual policy weights depend on the current vector. Each score
+comes from the original simulation and optimization objective.
+
+- Repeat `--start NAME=TRUCK,MILL,INVENTORY,COST` to replace the two extra
+  default starts. The configured baseline is always included. Starts must
+  be distinct, nonnegative, and sum to one.
+- Use `--steps` for the finite-difference steps, `--maxiter` for the iteration
+  limit (default 20), and `--ftol` for SciPy's stopping tolerance (default `1e-6`).
+- Use `--workers` to change the number of parallel scenario/seed simulation
+  processes (default 3, or 0 for one per CPU). Use `--config` for an alternate
+  policy optimization YAML, and `--scenarios` to select experiment stems or
+  `all`. A custom config defaults to all its scenarios.
+- Use `--output-dir` to save a run to a separate directory. For example:
+
+```sh
+uv run --extra optimization python scripts/run_policy_slsqp.py --start balanced=0.25,0.25,0.25,0.25 --start truck=0.55,0.25,0.05,0.15 --maxiter 12 --ftol 1e-6 --steps 1e-4 1e-2 --output-dir runs/optimization/slsqp/custom
+```
+
+Outputs default to `runs/optimization/slsqp/baseline` and
+`runs/optimization/slsqp/multistart`.
+
+- `results.csv` contains one row per start and step. It saves SciPy's returned
+  weights and objective, exact termination message, status, iterations,
+  objective calls, timings, and constraint residuals. Each feasible returned
+  point is simulated again outside the solver cache. The independently
+  verified score drives `objective_decrease`. `objective_improved` is true
+  when that score is strictly lower than the initial score.
+  `solver_success` is SciPy's separate stopping assessment and can be true
+  when the run returns at the initial weights. `returned_initial_weights`
+  tests for agreement within `1e-9` per weight.
+- `history.csv` and `objective_history.png` show the raw objective calls,
+  including finite-difference probes and rejected line-search trials.
+  Repeated calls can use the per-run cache. `final_objectives.png` shows the
+  independently verified final scores and starting scores by start and step.
+- `experiment.json` records the scenario and policy inputs, objective
+  settings, seeds, starts, solver options, and software versions.
+
 ## Toward MDO
 
 The coupling is undecided. What exists now for it:
