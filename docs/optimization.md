@@ -359,6 +359,9 @@ Outputs default to `runs/optimization/slsqp/baseline` and
 - `experiment.json` records the scenario and policy inputs, objective
   settings, seeds, starts, solver options, and software versions.
 
+The [Quebec dispatch policy results](results/quebec-policy/README.md) include
+reference-day, held-out, and five-scenario comparisons.
+
 ## Toward MDO
 
 The coupling is undecided. What exists now for it:
