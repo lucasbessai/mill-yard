@@ -56,19 +56,19 @@ def test_cli_streams_saved_scored_run(tmp_path, monkeypatch, capsys):
     assert "Saved run" in capsys.readouterr().out
 
 
-def test_gui_command_routes_to_the_optional_desktop_adapter(monkeypatch):
+def test_gui_command_can_select_tkinter(monkeypatch):
     calls = []
     monkeypatch.setitem(
         sys.modules,
         "mill_yard.gui.app",
         SimpleNamespace(launch=lambda path, **options: calls.append((path, options))),
     )
-    assert main(["gui", "example.yaml", "--human", "--speed", "2"]) == 0
+    assert main(["gui", "example.yaml", "--backend", "tkinter", "--human", "--speed", "2"]) == 0
     assert calls[0][1]["policy"] == "human"
     assert calls[0][1]["speed"] == 2
 
 
-def test_gui_command_can_select_arcade_without_importing_tk(monkeypatch):
+def test_gui_command_defaults_to_arcade_without_importing_tk(monkeypatch):
     calls = []
     monkeypatch.setitem(sys.modules, "mill_yard.gui.app", None)
     monkeypatch.setitem(
@@ -76,7 +76,7 @@ def test_gui_command_can_select_arcade_without_importing_tk(monkeypatch):
         "mill_yard.gui.arcade_app",
         SimpleNamespace(launch=lambda path, **options: calls.append((path, options))),
     )
-    assert main(["gui", "example.yaml", "--backend", "arcade", "--human"]) == 0
+    assert main(["gui", "example.yaml", "--human"]) == 0
     assert calls[0][0] == "example.yaml"
     assert calls[0][1]["policy"] == "human"
 
@@ -84,9 +84,9 @@ def test_gui_command_can_select_arcade_without_importing_tk(monkeypatch):
 def test_missing_arcade_extra_has_an_actionable_error(monkeypatch, capsys):
     monkeypatch.setitem(sys.modules, "mill_yard.gui.arcade_app", None)
     with pytest.raises(SystemExit) as error:
-        main(["gui", "example.yaml", "--backend", "arcade"])
+        main(["gui", "example.yaml"])
     assert error.value.code == 2
-    assert "uv sync --extra gui" in capsys.readouterr().err
+    assert "uv run --extra gui mill-yard gui" in capsys.readouterr().err
 
 
 def test_cli_three_inputs_record_effective_horizon_and_source_hashes(tmp_path, monkeypatch):
@@ -133,7 +133,7 @@ def test_gui_cli_passes_independent_inputs_to_desktop_adapter(monkeypatch):
     calls = []
     monkeypatch.setitem(
         sys.modules,
-        "mill_yard.gui.app",
+        "mill_yard.gui.arcade_app",
         SimpleNamespace(launch=lambda path, **options: calls.append((path, options))),
     )
     assert (

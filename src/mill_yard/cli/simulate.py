@@ -85,7 +85,10 @@ def add_arguments(run, gui):
     run.add_argument("--trace-state", action="store_true", help="Include state in the live trace")
     run.add_argument("--save", action="store_true", help="Save results under runs/")
     gui.add_argument(
-        "--backend", choices=("tkinter", "arcade"), default="tkinter", help="Desktop frontend"
+        "--backend",
+        choices=("arcade", "tkinter"),
+        default="arcade",
+        help="Desktop frontend (default: %(default)s)",
     )
     gui.add_argument(
         "--speed",
@@ -199,7 +202,7 @@ def execute(args, parser) -> int:
         except ImportError as exc:
             parser.error(
                 f"Cannot open {args.backend} GUI: {exc}. "
-                "For Arcade, install the gui extra with uv sync --extra gui."
+                "For Arcade, launch with uv run --extra gui mill-yard gui."
             )
         except (OSError, ValueError, RuntimeError) as exc:
             parser.error(f"Cannot open {args.backend} GUI: {exc}")

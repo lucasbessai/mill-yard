@@ -926,7 +926,7 @@ class ArcadeYardWindow(arcade.Window):
 
 
 def launch(scenario_path, **options):
-    """Open Arcade only when explicitly selected; headless runs never import it."""
+    """Open the Arcade window and close its session when the event loop exits."""
     window = ArcadeYardWindow(scenario_path, **options)
     try:
         arcade.run()

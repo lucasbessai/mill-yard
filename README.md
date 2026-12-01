@@ -23,9 +23,9 @@ uv sync --all-extras --group dev
 ```
 
 For a basic installation without development tools or optional extras, use
-`uv sync --no-dev` instead. The default desktop interface uses Tkinter from the
-selected Python installation. The optional `gui` extra installs Arcade for the
-alternative OpenGL interface (`uv sync --extra gui`). The optional `optimization`
+`uv sync --no-dev` instead. The default desktop interface uses Arcade, supplied by
+the `gui` extra. Select `--backend tkinter` to use Tkinter from the selected Python
+installation. The optional `optimization`
 extra installs OMADS and SciPy for those solvers (`uv sync --extra optimization`);
 coordinate search needs neither.
 
@@ -124,11 +124,11 @@ Only the original `scored` policy uses the scored-weight options. See **Dispatch
 below for their interpretation and limitations. Supplying these options with a
 different policy is rejected rather than silently ignored.
 
-### Desktop viewer and operator
+### Tkinter viewer and operator
 
 ```powershell
-uv run mill-yard gui configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml --policy scored --speed 5
-uv run mill-yard gui configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml --human --validate
+uv run mill-yard gui configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml --backend tkinter --policy scored --speed 5
+uv run mill-yard gui configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml --backend tkinter --human --validate
 ```
 
 The first command watches an automated policy; the second lets you dispatch loaders.
@@ -171,13 +171,12 @@ The terminal simulation does not import Tkinter and still works without a displa
 
 ### Arcade viewer and operator
 
-Both desktop interfaces use the same simulation session and dispatch logic. Tkinter
-remains the default; select Arcade explicitly:
+Both desktop interfaces use the same simulation session and dispatch logic.
+`mill-yard gui` defaults to Arcade. Include the `gui` extra when launching with uv.
 
 ```powershell
-uv sync --extra gui
-uv run --extra gui mill-yard gui configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml --backend arcade --policy scored --speed 5
-uv run --extra gui mill-yard gui configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml --backend arcade --human --validate
+uv run --extra gui mill-yard gui configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml --policy scored --speed 5
+uv run --extra gui mill-yard gui configs/experiments/traffic/1area_shared__015trucks_2loaders_180min.yaml --human --validate
 ```
 
 Scroll the mouse wheel over the yard to zoom around the pointer; drag with any mouse
@@ -231,8 +230,8 @@ Event rows show brief details; saved JSON records contain the full payloads. Wit
 
 ![Arcade operator interface with loader flags and event history](docs/images/arcade_gui.png)
 
-Arcade requires a graphical desktop and OpenGL 3.3 support. It is imported only for
-`--backend arcade`; Tkinter and terminal runs do not require the optional dependency.
+Arcade requires a graphical desktop and OpenGL 3.3 support. Tkinter and terminal
+runs work without the `gui` extra.
 Save / S writes the committed run under `runs/`. Backward replay and opening saved
 runs remain future work in both interfaces.
 
@@ -493,7 +492,7 @@ mixing coefficients, demand-coverage settings, and cost assumptions. Both GUI
 policy menus also offer `feature-scored`.
 
 ```powershell
-uv run --extra gui mill-yard gui configs/experiments/queues/3areas_central__042trucks_waves_480min.yaml --backend arcade --policy feature-scored --feature-config configs/policies/feature_scored__v4_5weights.yaml --record snapshots --validate
+uv run --extra gui mill-yard gui configs/experiments/queues/3areas_central__042trucks_waves_480min.yaml --policy feature-scored --feature-config configs/policies/feature_scored__v4_5weights.yaml --record snapshots --validate
 uv run python scripts/compare_feature_profiles.py
 ```
 

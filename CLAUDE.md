@@ -30,7 +30,7 @@ uv run pytest tests/policies/test_fifo.py # one file
 uv run pytest tests/simulation/test_engine.py -k horizon -n 0   # one test, no xdist (easier debugging)
 uv run ruff check --fix . ; uv run ruff format .                # what the pre-commit hooks run
 uv run mill-yard run configs/experiments/traffic/1area_shared__003trucks_1loader_180min.yaml --policy fifo --validate
-uv run mill-yard gui <experiment.yaml> [--backend arcade] [--human]
+uv run --extra gui mill-yard gui <experiment.yaml> [--backend tkinter] [--human]
 uv run mill-yard optimize configs/optimization/layout/1area_multi_mill__004trucks__2piles.yaml --budget 20
 uv run mill-yard fleet configs/optimization/fleet/3areas_quebec__training4days__heavy_fleets.yaml --workers 8
 uv run mill-yard pareto configs/optimization/joint/3areas_quebec__training4days__3piles_4weights.yaml --method coordinate --budget 40 --workers 8
@@ -98,8 +98,9 @@ the affected focused diagram and the combined one, then re-render with
   `alternate`, `NestedProblem`) used to check it. `pareto.py` sweeps the relative objective's
   `alpha` (`mill-yard pareto`), builds the front from every simulated design, and re-scores
   optima on held-out days.
-- `gui/`: two frontends over one shared `session.SimulationSession`. `app.py` is Tkinter (the
-  default). `arcade_*.py` is the optional OpenGL frontend, imported only for `--backend arcade`.
+- `gui/`: two frontends over one shared `session.SimulationSession`. `arcade_*.py` is the
+  OpenGL frontend and the default (it needs the `gui` extra). `app.py` is Tkinter, selected with
+  `--backend tkinter`. Each frontend is imported only when selected.
   `presentation.py` and `controls.py` hold the shared display and operator-draft logic.
 - `cli/`: argparse entry point. `__init__.py` has `main`. `simulate.py` has `run`/`gui`, and
   `optimize.py` has `optimize`. It is a thin adapter over the Python API.

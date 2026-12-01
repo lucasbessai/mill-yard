@@ -124,8 +124,8 @@ Or select components independently:
 uv run mill-yard run --yard configs/yards/3areas_central__6bays_4piles_1mill_3loaders.yaml --truck-schedule configs/truck_schedules/3areas_central__042trucks_waves_480min.yaml --initial-conditions configs/initial_conditions/3areas_central__6bays_4piles_1mill_3loaders__partial_stock.yaml --horizon 480 --policy fifo --validate
 ```
 
-Use `gui` instead of `run` with the same input arguments. For Arcade, add
-`--backend arcade` and install/select the `gui` extra as described in the README.
+Use `gui` instead of `run` with the same input arguments. Arcade is the default
+and uses the `gui` extra. Select `--backend tkinter` to use Tkinter.
 An experiment path and component flags cannot be combined; incomplete selections
 are rejected. The policy YAML flags retain their existing meanings.
 
