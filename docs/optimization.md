@@ -512,6 +512,9 @@ days alike, so the numbers compare across fleets. Shortfall is in tonnes per day
 
 ![Pareto fronts of six loader fleets on the training days and their optima on the validation days](images/quebec_fleet_fronts.png)
 
+The raw results (every design, each optimum, and its validation point) are in
+[docs/results/quebec_fleet_sweeps/](results/quebec_fleet_sweeps/).
+
 What it shows:
 
 - **Adding the peak day fixed validation.** On the current fleet, every optimum's

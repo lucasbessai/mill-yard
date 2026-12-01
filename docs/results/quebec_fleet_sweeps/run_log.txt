@@ -1,0 +1,61 @@
+
+heavy2+light1: 466 designs, 38 non-dominated, 1864 simulations, 490 s
+ alpha  price    wait  travel  short t | val wait val travel val short
+  base          0.522   0.985     1.00 |    0.468      0.970      0.00
+     1   0.05   0.377   1.711     0.00 |    0.305      1.630      0.00
+  0.75   0.05   0.394   0.952     0.00 |    0.351      0.970      0.00
+   0.5   0.05   0.395   0.942     0.00 |    0.357      0.970      0.00
+  0.25   0.05   0.405   0.925     0.00 |    0.356      0.957      0.00
+   0.1   0.05   0.405   0.924     0.00 |    0.356      0.967      0.00
+Saved heavy2+light1: runs\pareto\fleets\20261201T165002Z_8e4d4df5bc56
+
+heavy3: 426 designs, 35 non-dominated, 1704 simulations, 404 s
+ alpha  price    wait  travel  short t | val wait val travel val short
+  base          0.455   0.730     2.50 |    0.412      0.709      1.47
+     1   0.05   0.312   2.950     0.00 |    0.315      2.663      0.00
+  0.75   0.05   0.336   0.749     0.00 |    0.321      0.718      0.13
+   0.5   0.05   0.336   0.749     0.00 |    0.321      0.718      0.13
+  0.25   0.05   0.339   0.712     0.00 |    0.329      0.697      0.13
+   0.1   0.05   0.355   0.700     0.00 |    0.369      0.697      0.13
+Saved heavy3: runs\pareto\fleets\20261201T165646Z_a8762974297f
+
+heavy4: 428 designs, 11 non-dominated, 1712 simulations, 405 s
+ alpha  price    wait  travel  short t | val wait val travel val short
+  base          0.241   0.731     1.00 |    0.210      0.676      1.47
+     1   0.05   0.102   0.753     0.00 |    0.113      0.710      0.00
+  0.75   0.05   0.103   0.715     0.00 |    0.112      0.694      0.00
+   0.5   0.05   0.104   0.697     0.00 |    0.119      0.703      0.00
+  0.25   0.05   0.103   0.691     0.00 |    0.120      0.696      0.00
+   0.1   0.05   0.105   0.683     0.00 |    0.116      0.682      0.00
+Saved heavy4: runs\pareto\fleets\20261201T170332Z_d71db33b0289
+
+heavy2+light2: 467 designs, 13 non-dominated, 1868 simulations, 579 s
+ alpha  price    wait  travel  short t | val wait val travel val short
+  base          0.281   1.079     0.00 |    0.268      1.081      0.00
+     1   0.05   0.135   1.618     0.00 |    0.151      1.543      0.00
+  0.75   0.05   0.131   1.082     0.00 |    0.146      1.035      0.00
+   0.5   0.05   0.132   1.059     0.00 |    0.152      1.005      0.00
+  0.25   0.05   0.139   1.046     0.00 |    0.147      1.014      0.00
+   0.1   0.05   0.144   1.044     0.00 |    0.148      1.011      0.00
+Saved heavy2+light2: runs\pareto\fleets\20261201T171310Z_a53fd831dfbe
+
+heavy3+light1: 477 designs, 5 non-dominated, 1908 simulations, 508 s
+ alpha  price    wait  travel  short t | val wait val travel val short
+  base          0.244   0.959     0.50 |    0.228      0.866      0.00
+     1   0.05   0.106   1.050     0.00 |    0.125      0.984      0.00
+  0.75   0.05   0.108   0.921     0.00 |    0.120      0.878      0.00
+   0.5   0.05   0.109   0.913     0.00 |    0.119      0.875      0.00
+  0.25   0.05   0.109   0.901     0.00 |    0.118      0.864      0.00
+   0.1   0.05   0.105   0.891     0.00 |    0.120      0.865      0.00
+Saved heavy3+light1: runs\pareto\fleets\20261201T172139Z_c7f8960e0b3f
+
+heavy3+light2: 448 designs, 16 non-dominated, 1792 simulations, 598 s
+ alpha  price    wait  travel  short t | val wait val travel val short
+  base          0.192   1.005     0.50 |    0.177      0.930      1.27
+     1   0.05   0.058   1.137     0.00 |    0.070      1.061      0.00
+  0.75   0.05   0.064   1.012     0.00 |    0.064      0.979      0.00
+   0.5   0.05   0.064   1.003     0.00 |    0.066      0.962      0.13
+  0.25   0.05   0.062   0.971     0.00 |    0.069      0.931      0.00
+   0.1   0.05   0.062   0.970     0.00 |    0.070      0.917      0.00
+Saved heavy3+light2: runs\pareto\fleets\20261201T173137Z_0de5bd2da72e
+Fleet plot: runs\pareto\quebec_fleets.png
