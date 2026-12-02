@@ -179,3 +179,24 @@ def test_epsilon_sweep_shares_the_alpha_sweeps_simulations(sweep):
     assert tight.feasible  # The front's least-travel design already meets the cap.
     assert tight.point.relative_travel <= travels[0] + 1e-12
     assert set(result.front) <= set(result.points)
+
+
+def test_epsilon_figures_use_the_course_style_without_leaking_it(sweep, tmp_path):
+    import matplotlib
+
+    from mill_yard.optimization.pareto import epsilon_sweep
+    from mill_yard.optimization.plots import STYLE, plot_epsilon_check, plot_epsilon_fleets
+
+    store = sweep.store.copy()
+    travels = sorted(p.relative_travel for p in sweep.front)
+    result = epsilon_sweep(sweep.problem, [travels[0], travels[-1]], SETTINGS, store=store)
+    optima = {
+        "alpha": [s.point for s in sweep.solves],
+        "coordinate": [s.point for s in result.solves],
+    }
+    check = (sweep.points, sweep.front, result.front, optima, [travels[0], travels[-1]])
+    before = matplotlib.rcParams["font.size"]
+    assert before != STYLE["font.size"] or matplotlib.rcParams["axes.grid"] != STYLE["axes.grid"]
+    assert plot_epsilon_check(*check, tmp_path / "one.png").exists()
+    assert plot_epsilon_fleets({"a": check, "b": check}, tmp_path / "two.png").exists()
+    assert matplotlib.rcParams["font.size"] == before
