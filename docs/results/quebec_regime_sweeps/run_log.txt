@@ -1,0 +1,75 @@
+regular training, heavy2+light1
+alpha=1, price=0.05: objective 0.3294 (wait 0.329, travel 1.094, shortfall 0.00 t); 306 new simulations
+alpha=0.75, price=0.05: objective 0.4695 (wait 0.320, travel 0.919, shortfall 0.00 t); 258 new simulations
+alpha=0.5, price=0.05: objective 0.5937 (wait 0.326, travel 0.862, shortfall 0.00 t); 273 new simulations
+alpha=0.25, price=0.05: objective 0.7257 (wait 0.326, travel 0.859, shortfall 0.00 t); 276 new simulations
+alpha=0.1, price=0.05: objective 0.8045 (wait 0.325, travel 0.858, shortfall 0.00 t); 282 new simulations
+regular training, heavy3
+Resuming with 1 complete fleet/workload sweeps
+regular training, heavy3
+alpha=1, price=0.05: objective 0.2934 (wait 0.293, travel 1.730, shortfall 0.00 t); 288 new simulations
+alpha=0.75, price=0.05: objective 0.3861 (wait 0.289, travel 0.679, shortfall 0.00 t); 213 new simulations
+alpha=0.5, price=0.05: objective 0.4631 (wait 0.276, travel 0.650, shortfall 0.00 t); 264 new simulations
+alpha=0.25, price=0.05: objective 0.5553 (wait 0.281, travel 0.647, shortfall 0.00 t); 252 new simulations
+alpha=0.1, price=0.05: objective 0.6075 (wait 0.280, travel 0.644, shortfall 0.00 t); 225 new simulations
+regular training, heavy4
+alpha=1, price=0.05: objective 0.1097 (wait 0.110, travel 0.692, shortfall 0.00 t); 273 new simulations
+alpha=0.75, price=0.05: objective 0.2510 (wait 0.108, travel 0.681, shortfall 0.00 t); 249 new simulations
+alpha=0.5, price=0.05: objective 0.3771 (wait 0.119, travel 0.635, shortfall 0.00 t); 282 new simulations
+alpha=0.25, price=0.05: objective 0.5047 (wait 0.123, travel 0.632, shortfall 0.00 t); 255 new simulations
+alpha=0.1, price=0.05: objective 0.5799 (wait 0.123, travel 0.631, shortfall 0.00 t); 258 new simulations
+regular training, heavy2+light2
+alpha=1, price=0.05: objective 0.1324 (wait 0.132, travel 1.110, shortfall 0.00 t); 264 new simulations
+alpha=0.75, price=0.05: objective 0.3614 (wait 0.144, travel 1.012, shortfall 0.00 t); 252 new simulations
+alpha=0.5, price=0.05: objective 0.5642 (wait 0.140, travel 0.988, shortfall 0.00 t); 267 new simulations
+alpha=0.25, price=0.05: objective 0.7675 (wait 0.154, travel 0.972, shortfall 0.00 t); 252 new simulations
+alpha=0.1, price=0.05: objective 0.8850 (wait 0.163, travel 0.965, shortfall 0.00 t); 297 new simulations
+regular training, heavy3+light1
+alpha=1, price=0.05: objective 0.1121 (wait 0.112, travel 0.899, shortfall 0.00 t); 282 new simulations
+alpha=0.75, price=0.05: objective 0.3028 (wait 0.112, travel 0.876, shortfall 0.00 t); 291 new simulations
+alpha=0.5, price=0.05: objective 0.4902 (wait 0.110, travel 0.870, shortfall 0.00 t); 285 new simulations
+alpha=0.25, price=0.05: objective 0.6781 (wait 0.122, travel 0.863, shortfall 0.00 t); 306 new simulations
+alpha=0.1, price=0.05: objective 0.7890 (wait 0.122, travel 0.863, shortfall 0.00 t); 267 new simulations
+regular training, heavy3+light2
+alpha=1, price=0.05: objective 0.0670 (wait 0.067, travel 1.073, shortfall 0.00 t); 282 new simulations
+alpha=0.75, price=0.05: objective 0.2960 (wait 0.075, travel 0.959, shortfall 0.00 t); 243 new simulations
+alpha=0.5, price=0.05: objective 0.5087 (wait 0.071, travel 0.947, shortfall 0.00 t); 264 new simulations
+alpha=0.25, price=0.05: objective 0.7208 (wait 0.075, travel 0.936, shortfall 0.00 t); 207 new simulations
+alpha=0.1, price=0.05: objective 0.8492 (wait 0.075, travel 0.935, shortfall 0.00 t); 297 new simulations
+peak training, heavy2+light1
+alpha=1, price=0.05: objective 0.3843 (wait 0.384, travel 1.255, shortfall 0.00 t); 300 new simulations
+alpha=0.75, price=0.05: objective 0.5446 (wait 0.365, travel 1.082, shortfall 0.00 t); 225 new simulations
+alpha=0.5, price=0.05: objective 0.7015 (wait 0.373, travel 1.030, shortfall 0.00 t); 312 new simulations
+alpha=0.25, price=0.05: objective 0.7961 (wait 0.469, travel 0.905, shortfall 0.00 t); 288 new simulations
+alpha=0.1, price=0.05: objective 0.5327 (wait 3.660, travel 0.185, shortfall 0.00 t); 288 new simulations
+peak training, heavy3
+alpha=1, price=0.05: objective 0.2658 (wait 0.266, travel 1.021, shortfall 0.00 t); 315 new simulations
+alpha=0.75, price=0.05: objective 0.4475 (wait 0.260, travel 1.011, shortfall 0.00 t); 288 new simulations
+alpha=0.5, price=0.05: objective 0.6336 (wait 0.260, travel 1.007, shortfall 0.00 t); 288 new simulations
+alpha=0.25, price=0.05: objective 0.7785 (wait 0.344, travel 0.923, shortfall 0.00 t); 303 new simulations
+alpha=0.1, price=0.05: objective 0.4760 (wait 3.510, travel 0.139, shortfall 0.00 t); 276 new simulations
+peak training, heavy4
+alpha=1, price=0.05: objective 0.0603 (wait 0.060, travel 1.282, shortfall 0.00 t); 294 new simulations
+alpha=0.75, price=0.05: objective 0.2495 (wait 0.065, travel 0.802, shortfall 0.00 t); 222 new simulations
+alpha=0.5, price=0.05: objective 0.4232 (wait 0.066, travel 0.780, shortfall 0.00 t); 240 new simulations
+alpha=0.25, price=0.05: objective 0.5956 (wait 0.066, travel 0.772, shortfall 0.00 t); 297 new simulations
+alpha=0.1, price=0.05: objective 0.4758 (wait 3.655, travel 0.123, shortfall 0.00 t); 300 new simulations
+peak training, heavy2+light2
+alpha=1, price=0.05: objective 0.0867 (wait 0.087, travel 1.484, shortfall 0.00 t); 309 new simulations
+alpha=0.75, price=0.05: objective 0.3741 (wait 0.113, travel 1.159, shortfall 0.00 t); 294 new simulations
+alpha=0.5, price=0.05: objective 0.6230 (wait 0.111, travel 1.101, shortfall 0.33 t); 306 new simulations
+alpha=0.25, price=0.05: objective 0.7177 (wait 0.403, travel 0.823, shortfall 0.00 t); 303 new simulations
+alpha=0.1, price=0.05: objective 0.5163 (wait 2.391, travel 0.308, shortfall 0.00 t); 264 new simulations
+peak training, heavy3+light1
+alpha=1, price=0.05: objective 0.0687 (wait 0.069, travel 1.104, shortfall 0.00 t); 285 new simulations
+alpha=0.75, price=0.05: objective 0.3069 (wait 0.080, travel 0.987, shortfall 0.00 t); 273 new simulations
+alpha=0.5, price=0.05: objective 0.5331 (wait 0.080, travel 0.986, shortfall 0.00 t); 216 new simulations
+alpha=0.25, price=0.05: objective 0.6374 (wait 0.312, travel 0.737, shortfall 0.13 t); 294 new simulations
+alpha=0.1, price=0.05: objective 0.5192 (wait 3.042, travel 0.239, shortfall 0.00 t); 285 new simulations
+peak training, heavy3+light2
+alpha=1, price=0.05: objective 0.0356 (wait 0.036, travel 1.099, shortfall 0.00 t); 273 new simulations
+alpha=0.75, price=0.05: objective 0.2930 (wait 0.035, travel 1.068, shortfall 0.00 t); 210 new simulations
+alpha=0.5, price=0.05: objective 0.5435 (wait 0.037, travel 1.050, shortfall 0.00 t); 243 new simulations
+alpha=0.25, price=0.05: objective 0.7770 (wait 0.039, travel 1.023, shortfall 0.00 t); 300 new simulations
+alpha=0.1, price=0.05: objective 0.5521 (wait 2.774, travel 0.305, shortfall 0.00 t); 264 new simulations
+Saved cohort scores and Pareto results in runs/regime-full
