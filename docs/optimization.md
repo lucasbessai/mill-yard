@@ -707,7 +707,7 @@ Quebec problem:
 Training days, relative to FIFO; zero shortfall unless stated. In bold: designs
 that dominate everything the alpha sweep found.
 
-![Weighted-sum front against the epsilon-constraint front, whole and zoomed on the knee](results/epsilon_constraint/epsilon_check.png)
+![Weighted-sum front against the epsilon-constraint front, whole and zoomed on the knee](results/epsilon_constraint/heavy2+light1/epsilon_check.png)
 
 What it shows:
 
