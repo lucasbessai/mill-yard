@@ -606,7 +606,9 @@ What it shows:
 - **The wait-travel trade-off within a fleet is narrow** (a few hundredths in
   each). `alpha = 1` (travel ignored) gives slightly lower wait at up to three times
   the travel; any `alpha` from 0.75 down picks nearly the same designs. The fleet
-  choice matters far more than `alpha`.
+  choice matters far more than `alpha`. The
+  [epsilon-constraint check](#epsilon-constraint-check-of-the-weighted-sum-front)
+  explains why: the front has a sharp knee, and every `alpha` lands on it.
 - **Optima transfer to the held-out days** within about 0.04 in wait and travel.
   Shortfall stays at or near 0 (at most 0.13 t/day).
 
@@ -722,6 +724,11 @@ What it shows:
   along the low-travel branch (0.715 against 0.862 travel at a cap of 0.90). Both
   met every cap. At a cap of 0.92, neither found a design without shortfall: the
   cap sits right at the knee.
+
+**Bottom line.** The earlier conclusions stand. Within a fleet there is essentially
+one sensible operating point, the knee: on the current fleet, about 0.36 of FIFO's
+wait and 0.92–0.97 of its travel on the validation days. The real decision is the
+fleet, not `alpha`.
 
 The raw results are in [docs/results/epsilon_constraint/](results/epsilon_constraint/README.md).
 
