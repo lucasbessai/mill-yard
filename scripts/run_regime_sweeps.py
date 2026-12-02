@@ -19,6 +19,19 @@ STUDY = Path("configs/optimization/fleet/3areas_quebec__training4days__mixed_fle
 EXPERIMENTS = Path("configs/experiments/log_yard")
 FLEETS = ("heavy2+light1", "heavy3", "heavy4", "heavy2+light2", "heavy3+light1", "heavy3+light2")
 ALPHAS = (1.0, 0.75, 0.5, 0.25, 0.1)
+SCORE_FIELDS = (
+    "training_regime",
+    "fleet",
+    "alpha",
+    "split",
+    "evaluated_regime",
+    "relative_wait",
+    "relative_travel",
+    "shortfall_tonnes",
+    "unfinished_trucks",
+    "balanced_score",
+    "pareto_file",
+)
 
 
 def peak_days(template, seeds):
@@ -47,6 +60,38 @@ def describe_days(days):
     }
 
 
+def resume_scores(output, manifest):
+    """Reuse complete sweeps from a run with identical inputs and settings."""
+    previous = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads(json.dumps(manifest))
+    manifest["created_utc"] = previous["created_utc"]
+    if previous != manifest:
+        raise ValueError("The existing run uses different schedules, fleets, or solver settings")
+    with (output / "scores.csv").open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.reader(stream))
+    if not rows or tuple(rows[0]) != SCORE_FIELDS:
+        raise ValueError("The existing score table has unexpected columns")
+    counts = {}
+    for row in rows[1:]:
+        if len(row) != len(SCORE_FIELDS) or not (output / row[-1]).is_file():
+            raise ValueError("A previous score row is incomplete or missing its Pareto file")
+        key = tuple(row[:2])
+        counts[key] = counts.get(key, 0) + 1
+    expected = 3 * (len(manifest["alphas"]) + 1)
+    if any(count != expected for count in counts.values()):
+        raise ValueError("The existing score table has an incomplete sweep")
+    return rows[1:], set(counts)
+
+
+def save_scores(output, rows):
+    pending = output / "scores.csv.tmp"
+    with pending.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(SCORE_FIELDS)
+        writer.writerows(rows)
+    pending.replace(output / "scores.csv")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fleets", nargs="+", default=FLEETS)
@@ -54,7 +99,8 @@ def main():
     parser.add_argument("--budget", type=int, default=120, help="Designs per alpha")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--training-days", type=int, choices=(1, 3), default=3)
-    parser.add_argument("--output-dir", type=Path, required=True, help="New run directory")
+    parser.add_argument("--output-dir", type=Path, required=True, help="Run directory")
+    parser.add_argument("--resume", action="store_true", help="Skip sweeps already saved here")
     args = parser.parse_args()
 
     if not STUDY.is_file():
@@ -63,8 +109,8 @@ def main():
         parser.error("Budget and workers must be positive, and alphas must lie in [0, 1]")
     if len(set(args.fleets)) != len(args.fleets) or len(set(args.alphas)) != len(args.alphas):
         parser.error("Supply distinct fleet labels and alpha values")
-    if args.output_dir.exists():
-        parser.error("Choose a new output directory")
+    if args.output_dir.exists() != args.resume:
+        parser.error("Choose a new output directory or use --resume for an existing run")
 
     config = load_fleet_study(STUDY)
     study = config.study
@@ -112,7 +158,6 @@ def main():
             workers=args.workers,
         )
     )
-    args.output_dir.mkdir(parents=True)
     manifest = {
         "created_utc": datetime.now(UTC).isoformat(),
         "fleet_config": asdict(config.source),
@@ -124,69 +169,64 @@ def main():
         "validation": {key: describe_days(cohort) for key, cohort in validation.items()},
         "fifo_references": {key: asdict(totals) for key, totals in references.items()},
     }
-    (args.output_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", "utf-8")
-
-    with (args.output_dir / "scores.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.writer(stream)
-        writer.writerow(
-            (
-                "training_regime",
-                "fleet",
-                "alpha",
-                "split",
-                "evaluated_regime",
-                "relative_wait",
-                "relative_travel",
-                "shortfall_tonnes",
-                "unfinished_trucks",
-                "balanced_score",
-                "pareto_file",
-            )
+    if args.resume:
+        try:
+            score_rows, completed = resume_scores(args.output_dir, manifest)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(f"Resuming with {len(completed)} complete fleet/workload sweeps", flush=True)
+    else:
+        args.output_dir.mkdir(parents=True)
+        (args.output_dir / "manifest.json").write_text(
+            json.dumps(manifest, indent=2) + "\n", "utf-8"
         )
-        for regime, days in training.items():
-            objective = replace(
-                original.objective, baselines={key: references[key] for key in days}
-            )
-            ref_problem = original.with_scenarios(days).with_objective(objective)
-            regime_study = replace(study, problem=ref_problem)
-            for label in args.fleets:
-                print(f"{regime} training, {label}", flush=True)
-                fleet = fleets[label]
-                problem = regime_study.inner(fleet)
-                sweep = pareto_sweep(problem, args.alphas, settings, log=print)
-                path = save_pareto(sweep, args.output_dir / regime / label, source=config.source)
-                designs = [solve.point.x for solve in sweep.solves]
-                cohorts = [("train", regime, (sweep.baseline, *(s.point for s in sweep.solves)))]
-                for workload, examples in validation.items():
-                    base, points = validate_designs(
-                        problem,
-                        {
-                            k: scenario_with_fleet(day, study.catalogue, fleet)
-                            for k, day in examples.items()
-                        },
-                        designs,
-                        workers=args.workers,
-                        baselines={key: references[key] for key in examples},
-                    )
-                    cohorts.append(("held_out", workload, (base, *points)))
-                for split, workload, points in cohorts:
-                    for alpha, p in zip(("baseline", *args.alphas), points, strict=True):
-                        writer.writerow(
-                            (
-                                regime,
-                                label,
-                                alpha,
-                                split,
-                                workload,
-                                p.relative_wait,
-                                p.relative_travel,
-                                p.shortfall_tonnes,
-                                p.unfinished_trucks,
-                                p.objective(0.5, objective.shortfall_price),
-                                (path / "pareto.json").relative_to(args.output_dir),
-                            )
+        score_rows, completed = [], set()
+        save_scores(args.output_dir, score_rows)
+
+    for regime, days in training.items():
+        objective = replace(original.objective, baselines={key: references[key] for key in days})
+        ref_problem = original.with_scenarios(days).with_objective(objective)
+        regime_study = replace(study, problem=ref_problem)
+        for label in args.fleets:
+            if (regime, label) in completed:
+                continue
+            print(f"{regime} training, {label}", flush=True)
+            fleet = fleets[label]
+            problem = regime_study.inner(fleet)
+            sweep = pareto_sweep(problem, args.alphas, settings, log=print)
+            path = save_pareto(sweep, args.output_dir / regime / label, source=config.source)
+            designs = [solve.point.x for solve in sweep.solves]
+            cohorts = [("train", regime, (sweep.baseline, *(s.point for s in sweep.solves)))]
+            for workload, examples in validation.items():
+                base, points = validate_designs(
+                    problem,
+                    {
+                        k: scenario_with_fleet(day, study.catalogue, fleet)
+                        for k, day in examples.items()
+                    },
+                    designs,
+                    workers=args.workers,
+                    baselines={key: references[key] for key in examples},
+                )
+                cohorts.append(("held_out", workload, (base, *points)))
+            for split, workload, points in cohorts:
+                for alpha, p in zip(("baseline", *args.alphas), points, strict=True):
+                    score_rows.append(
+                        (
+                            regime,
+                            label,
+                            alpha,
+                            split,
+                            workload,
+                            p.relative_wait,
+                            p.relative_travel,
+                            p.shortfall_tonnes,
+                            p.unfinished_trucks,
+                            p.objective(0.5, objective.shortfall_price),
+                            (path / "pareto.json").relative_to(args.output_dir),
                         )
-                stream.flush()
+                    )
+            save_scores(args.output_dir, score_rows)
     print(f"Saved cohort scores and Pareto results in {args.output_dir}", flush=True)
 
 
