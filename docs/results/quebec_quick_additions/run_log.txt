@@ -1,0 +1,14 @@
+FIFO references vs regime manifest: max abs difference 0
+(a) heavy2+light1 done
+(a) heavy3 done
+(a) heavy4 done
+(a) heavy2+light2 done
+(a) heavy3+light1 done
+(a) heavy3+light2 done
+(a) regular-validation reproduction: max abs difference 0
+(b) fifo done
+(b) empty-queue-first done
+(b) longest-queue-first done
+(b) feature-scored start done
+(b) joint optimum (alpha 0.5) done
+Saved results in docs/results/quebec_quick_additions
