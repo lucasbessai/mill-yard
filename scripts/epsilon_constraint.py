@@ -352,7 +352,8 @@ def summarize(folder):
     gains = []
     for r in data["epsilon_solves"]:
         before = r["alpha_sweep"]
-        if before is None or before["shortfall_tonnes"] > 0:
+        # Below the knee the alpha sweep has nothing comparable, so the gain is meaningless.
+        if r["epsilon"] < knee or before is None or before["shortfall_tonnes"] > 0:
             continue
         after = min(r[label]["relative_wait"] for label in ("coordinate", "omads"))
         gains.append(before["relative_wait"] - after)

@@ -1,0 +1,45 @@
+=== heavy3+light2 ===
+alpha=1, price=0.05: objective 0.0582 (wait 0.058, travel 1.137, shortfall 0.00 t); 400 new simulations
+alpha=0.75, price=0.05: objective 0.3009 (wait 0.064, travel 1.012, shortfall 0.00 t); 332 new simulations
+alpha=0.5, price=0.05: objective 0.5336 (wait 0.064, travel 1.003, shortfall 0.00 t); 392 new simulations
+alpha=0.25, price=0.05: objective 0.7437 (wait 0.062, travel 0.971, shortfall 0.00 t); 348 new simulations
+alpha=0.1, price=0.05: objective 0.8793 (wait 0.062, travel 0.970, shortfall 0.00 t); 320 new simulations
+alpha sweep: 1792 simulations, 607 s
+Reproduces the saved alpha optima: 5 of 5
+knee travel 0.9701; caps 0.946, 0.965, 0.975, 0.985, 0.999, 1.009, 1.028, 1.048, 1.164, 1.358
+epsilon sweep (coordinate)
+epsilon=0.946: wait 0.6667, travel 0.9183, shortfall 0.00 t; 348 new simulations
+epsilon=0.965: wait 0.2470, travel 0.9574, shortfall 0.00 t; 380 new simulations
+epsilon=0.975: wait 0.0621, travel 0.9709, shortfall 0.00 t; 328 new simulations
+epsilon=0.985: wait 0.0611, travel 0.9828, shortfall 0.00 t; 392 new simulations
+epsilon=0.999: wait 0.0593, travel 0.9966, shortfall 0.00 t; 360 new simulations
+epsilon=1.009: wait 0.0581, travel 1.0069, shortfall 0.00 t; 388 new simulations
+epsilon=1.028: wait 0.0581, travel 1.0062, shortfall 0.00 t; 404 new simulations
+epsilon=1.048: wait 0.0581, travel 1.0060, shortfall 0.00 t; 352 new simulations
+epsilon=1.164: wait 0.0581, travel 1.0062, shortfall 0.00 t; 408 new simulations
+epsilon=1.358: wait 0.0581, travel 1.0063, shortfall 0.00 t; 404 new simulations
+coordinate: 3764 simulations, 1327 s
+epsilon sweep (omads)
+epsilon=0.946: wait 3.5924, travel 0.7398, shortfall 0.75 t; 292 new simulations
+epsilon=0.965: wait 1.5305, travel 0.7789, shortfall 0.25 t; 360 new simulations
+epsilon=0.975: wait 0.0621, travel 0.9714, shortfall 0.00 t; 292 new simulations
+epsilon=0.985: wait 0.0611, travel 0.9847, shortfall 0.00 t; 280 new simulations
+epsilon=0.999: wait 0.0593, travel 0.9962, shortfall 0.00 t; 292 new simulations
+epsilon=1.009: wait 0.0566, travel 1.0078, shortfall 0.00 t; 92 new simulations
+epsilon=1.028: wait 0.0566, travel 1.0078, shortfall 0.00 t; 284 new simulations
+epsilon=1.048: wait 0.0566, travel 1.0078, shortfall 0.00 t; 196 new simulations
+epsilon=1.164: wait 0.0566, travel 1.0078, shortfall 0.00 t; 128 new simulations
+epsilon=1.358: wait 0.0566, travel 1.0078, shortfall 0.00 t; 0 new simulations
+omads: 2216 simulations, 1463 s
+   eps |       alpha-sweep best |         coordinate eps |           OMADS PB eps
+ 0.946 |       21.3313 @ 0.4034 |        0.6667 @ 0.9183 |        3.5924 @ 0.7398
+ 0.965 |       21.3313 @ 0.4034 |        0.2470 @ 0.9574 |        1.5305 @ 0.7789
+ 0.975 |        0.0621 @ 0.9714 |        0.0621 @ 0.9709 |        0.0621 @ 0.9714
+ 0.985 |        0.0611 @ 0.9844 |        0.0611 @ 0.9828 |        0.0611 @ 0.9847
+ 0.999 |        0.0593 @ 0.9962 |        0.0593 @ 0.9966 |        0.0593 @ 0.9962
+ 1.009 |        0.0593 @ 0.9962 |        0.0581 @ 1.0069 |        0.0566 @ 1.0078
+ 1.028 |        0.0593 @ 0.9962 |        0.0581 @ 1.0062 |        0.0566 @ 1.0078
+ 1.048 |        0.0593 @ 0.9962 |        0.0581 @ 1.0060 |        0.0566 @ 1.0078
+ 1.164 |        0.0582 @ 1.1374 |        0.0581 @ 1.0062 |        0.0566 @ 1.0078
+ 1.358 |        0.0582 @ 1.1374 |        0.0581 @ 1.0063 |        0.0566 @ 1.0078
+Saved docs\results\epsilon_constraint\heavy3+light2

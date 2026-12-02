@@ -4,7 +4,9 @@ Raw results behind
 [the epsilon-constraint check](../../optimization.md#epsilon-constraint-check-of-the-weighted-sum-front)
 in docs/optimization.md. The problem is the joint Quebec problem (three decks plus
 the feature-scored weights), trained on reference days 1–3 and the peak day. It
-is checked one fleet at a time.
+is checked one fleet at a time, for all six fleets of
+[quebec_fleet_sweeps](../quebec_fleet_sweeps/README.md); the cross-fleet findings
+are under [All six fleets](../../optimization.md#all-six-fleets).
 
 ## Method
 
@@ -37,11 +39,11 @@ multiples above reproduce that grid.
 
 The run is deterministic, so any machine produces the same files, apart from
 timing. It runs on the CPU (SimPy); a GPU doesn't help. Set `--workers` to about
-the number of physical cores. With 8 workers, each fleet takes about 50 minutes.
+the number of physical cores. With 8 workers, each fleet takes 35–60 minutes.
 
 ```powershell
 uv sync --all-extras --group dev
-# The five fleets not yet checked (about 4 hours with 8 workers):
+# Re-run some fleets (all five non-current fleets took about 4 hours with 8 workers):
 uv run python -u scripts/epsilon_constraint.py `
   --fleets heavy3 heavy4 heavy2+light2 heavy3+light1 heavy3+light2 --workers 8 --save `
   | Tee-Object runs/epsilon_fleets_log.txt
@@ -75,9 +77,10 @@ Each fleet's results are in `<fleet>/`:
 - **Run checks:** the reproduced alpha optima.
 - **Front shape:** the knee travel, the least wait, the least wait and least travel found below the knee, and the ranges of the alpha optima.
 - **Weighted sum:** the number of non-dominated points without shortfall, how many of them a weighted sum can reach (`supported`), and the largest wait gap to the convex hull near the knee.
-- **Training gains:** the largest gain at a cap and over the alpha optima.
+- **Training gains:** the largest wait gain of an epsilon solve over the alpha sweep's best design within the same cap (caps at or above the knee only), and the largest gain of any design over an alpha optimum at no more travel.
 - **Validation:** the ranges for designs near the knee.
 
 Wait and travel are relative to the current fleet's FIFO on the baseline layout,
-per day, averaged over days. The heavy2+light1 run took about 45 minutes with 8
-workers on 2026-12-01 (8 236 simulations).
+per day, averaged over days. With 8 workers on 2026-12-01, heavy2+light1 took
+about 45 minutes (8 236 simulations), and the other five fleets took 37–61 minutes
+each (7 292–8 152 simulations).
