@@ -20,8 +20,8 @@ dependencies = [
 
 [project.optional-dependencies]
 # OMADS and SciPy are imported only when their solver is selected. OMADS is pinned:
-# the adapter relies on 2610 option names, log messages, and side effects.
-optimization = ["omads==2610.0", "scipy>=1.15"]
+# the adapter relies on 2612 option names, log messages, and side effects.
+optimization = ["omads==2612.1", "scipy>=1.15"]
 # Tkinter is supplied by Python/OS; Arcade is an optional OpenGL frontend.
 gui = ["arcade>=3.3.3,<4"]
 

@@ -1,9 +1,14 @@
-"""Run OMADS 2610 on a unit-cube view of any Problem.
+"""Run OMADS 2612.1 on any Problem.
 
-OMADS ignores per-variable scaling in this version, so the adapter maps every
-variable to [0, 1]: ``psize_init`` and ``tol`` are then fractions of each range.
-OMADS changes process-wide logging, warning filters, and NumPy's global RNG and
-leaves its log file open; the adapter restores and closes them after each run.
+The adapter passes the problem's own bounds with ``scaling: 1``. OMADS 2612
+polls in units of ``(ub - lb) / scaling`` per variable, so ``psize_init`` and
+``tol`` are fractions of each variable's range, as in the other solvers.
+Constraints are passed with an explicit barrier type each (``EB`` or ``PB``,
+see ``constraint_barriers``), as the course notebooks do.
+
+OMADS still changes process-wide state: it reconfigures root logging (and
+leaves its log file open, which locks it on Windows), resets warning filters,
+and seeds NumPy's global RNG. The adapter restores all of these after each run.
 """
 
 import logging
@@ -16,17 +21,17 @@ from threading import Lock
 
 import numpy as np
 
-from mill_yard.optimization.problem import BudgetExhausted, from_unit, to_unit
+from mill_yard.optimization.problem import BudgetExhausted, constraint_barriers
 from mill_yard.optimization.solve import SolverOutcome
 
 _lock = Lock()
+_CRITERION = "Termination criterion hit:"
 
 
-def _close_new_handlers(root, root_before, named_before):
+def _close_new_handlers(named_before):
     """Close handlers OMADS opened (its log file stays locked on Windows otherwise)."""
-    for handler in root.handlers:
-        if handler not in root_before:
-            handler.close()
+    for handler in logging.getLogger().handlers:
+        handler.close()
     for name, logger in logging.root.manager.loggerDict.items():
         for handler in list(getattr(logger, "handlers", ())):
             if handler not in named_before.get(name, ()):
@@ -34,31 +39,38 @@ def _close_new_handlers(root, root_before, named_before):
                 logger.removeHandler(handler)
 
 
+def _stop_codes(log_path: Path) -> list[str]:
+    """Termination messages in the order OMADS logged them."""
+    if not log_path.exists():
+        return []
+    return [
+        line.split(_CRITERION, 1)[1].strip()
+        for line in log_path.read_text(encoding="utf-8").splitlines()
+        if _CRITERION in line
+    ]
+
+
 def run(cached, settings, log) -> SolverOutcome:
     """Run the poll step alone, or full MADS with Latin hypercube search."""
     options = settings.omads
-    variables = cached.problem.variables
-    start_x = cached.best_x
-    start_u = to_unit(variables, start_x)
+    problem = cached.problem
+    variables = problem.variables
+    barriers = list(constraint_barriers(problem)) or ["EB"]  # Matches blackbox's [0.0].
 
-    def blackbox(u):
-        # Reuse the exact start vector so float round trips cannot spend budget.
-        u = tuple(float(value) for value in u)
-        return cached.blackbox(start_x if u == start_u else from_unit(variables, u))
+    def blackbox(x):
+        return cached.blackbox(tuple(float(value) for value in x))
 
     log(f"Running OMADS ({'search + poll' if options.full_mads else 'poll'})")
     with _lock, TemporaryDirectory(prefix="mill-yard-omads-") as directory:
         data = {
             "evaluator": {"blackbox": blackbox},
             "param": {
-                "baseline": list(start_u),
-                "lb": [0.0] * len(variables),
-                "ub": [1.0] * len(variables),
+                "baseline": list(cached.best_x),
+                "lb": [v.lower for v in variables],
+                "ub": [v.upper for v in variables],
                 "var_names": [v.name for v in variables],
-                # OMADS 2610 mesh projection tests for the full enum name.
-                "var_type": ["REAL"] * len(variables),
-                "mesh_type": "ORTHO",
-                "scaling": 1.0,
+                "scaling": 1.0,  # Steps are fractions of each range.
+                "constraints_type": barriers,
                 "post_dir": directory,
             },
             "options": {
@@ -69,7 +81,7 @@ def run(cached, settings, log) -> SolverOutcome:
                 "direction_type": options.direction_type,
                 "rich_direction": options.rich_direction,
                 "opportunistic": options.opportunistic,
-                "store_cache": True,  # Required in 2610 for frame centres.
+                "store_cache": True,  # MADS needs it for frame centres (still in 2612.1).
                 "check_cache": True,
                 "parallel_mode": False,
                 "display": False,
@@ -77,8 +89,8 @@ def run(cached, settings, log) -> SolverOutcome:
         }
         if options.full_mads:
             data["search"] = {"type": "sampling", "s_method": "LH", "ns": options.search_samples}
-        # OMADS reconfigures root logging with force=True, which would close the
-        # caller's handlers, so give it a throwaway list and restore the original.
+        # OMADS replaces the root logger's handlers with its own file handler; give it
+        # a throwaway list and restore the caller's afterwards.
         root = logging.getLogger()
         handlers, level = root.handlers[:], root.level
         named = {
@@ -96,23 +108,17 @@ def run(cached, settings, log) -> SolverOutcome:
         except BudgetExhausted:
             pass
         finally:
-            _close_new_handlers(root, [], named)
+            _close_new_handlers(named)
             root.handlers = handlers
             root.setLevel(level)
             np.random.set_state(rng_state)  # noqa: NPY002
-        log_path = Path(directory) / "OMADS.log"
-        messages = [
-            line.split("Termination criterion hit:", 1)[1].strip()
-            for line in (
-                log_path.read_text(encoding="utf-8") if log_path.exists() else ""
-            ).splitlines()
-            if "Termination criterion hit:" in line
-        ]
+        codes = _stop_codes(Path(directory) / "OMADS.log")
     iterations = None if output is None else int(output["niterations"])
-    # The 2610 poll step logs "budget exhausted" even when the mesh converged, and
-    # its nbb_evals is unreliable, so the cache decides whether the budget ran out.
-    if cached.remaining is not None and cached.remaining <= 0:
+    # OMADS 2612 ends its log with one stop code. The poll step also logs "budget
+    # is exhausted" on every exit, so only the last line counts.
+    final = codes[-1].rstrip(".") if codes else ""
+    if (cached.remaining is not None and cached.remaining <= 0) or final == "MAX_BB_EVAL_REACHED":
         return SolverOutcome("evaluation_budget", "Evaluation budget exhausted.", iterations)
-    if not options.full_mads or any("minimum threshold" in m for m in messages):
+    if final == "MIN_MESH_REACHED":
         return SolverOutcome("mesh_tolerance", "Mesh size reached the tolerance.", iterations)
-    return SolverOutcome("solver_stop", " ".join(messages) or "OMADS stopped.", iterations)
+    return SolverOutcome("solver_stop", final or "OMADS stopped.", iterations)

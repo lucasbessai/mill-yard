@@ -915,7 +915,7 @@ requires-dist = [
     { name = "arcade", marker = "extra == 'gui'", specifier = ">=3.3.3,<4" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "numpy", specifier = ">=1.26" },
-    { name = "omads", marker = "extra == 'optimization'", specifier = "==2610.0" },
+    { name = "omads", marker = "extra == 'optimization'", specifier = "==2612.1" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "scipy", marker = "extra == 'optimization'", specifier = ">=1.15" },
     { name = "simpy", specifier = ">=4.1" },
@@ -1023,7 +1023,7 @@ wheels = [
 
 [[package]]
 name = "omads"
-version = "2610"
+version = "2612.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "deap" },
@@ -1037,7 +1037,7 @@ dependencies = [
     { name = "scipy" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0f/87/17e762b35d2b23c70b172352f86292df00f32f24be41394dcde606fb1d35/omads-2610-py3-none-any.whl", hash = "sha256:d00dcb0e6b2c41fef81fbfa1d924f37f59c18d99a6e2a59fba80b105a746b853", size = 142797, upload-time = "2026-10-16T01:18:58.645Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/43/196d20a471caf3878e3e4c2e2e4988a2ddfde4435bb52443c06121c2107c/omads-2612.1-py3-none-any.whl", hash = "sha256:79095ea625d1efcd930f4098640d7ca5a3de2fd5306479a11ff60cc4756cfa25", size = 161178, upload-time = "2026-11-03T02:53:29.52Z" },
 ]
 
 [[package]]

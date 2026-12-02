@@ -348,3 +348,78 @@ def plot_fleet_fronts(sweeps, path, validations=None):
         axes.grid(True, alpha=0.3)
         axes.legend(fontsize=8)
     return _save(plt, figure, path)
+
+
+def plot_epsilon_check(points, alpha_front, full_front, optima, epsilons, path, zoom=None):
+    """Wait against travel: the weighted-sum front against the epsilon-constraint one.
+
+    ``points`` are the alpha sweep's designs (grey); the two fronts are drawn
+    over designs without shortfall. ``optima`` maps a method label (``alpha``,
+    then one per epsilon sweep) to its optima; epsilons are dotted travel caps.
+    Left: the whole front (log wait). Right: ``zoom`` ((travel low, high), (wait
+    low, high)), by default around the optima without shortfall.
+    """
+    plt, figure, panels = _figure(ncols=2, figsize=(14, 6))
+    markers = {"alpha": "s", "coordinate": "o", "omads": "^"}
+    fronts = []
+    for front, style, color, label in (
+        (alpha_front, "-", "#1f4e79", "front from the alpha sweep"),
+        (full_front, "--", "#c0392b", "front with the epsilon sweeps"),
+    ):
+        clean = sorted(
+            (p for p in front if p.shortfall_tonnes == 0), key=lambda p: p.relative_travel
+        )
+        fronts.append((clean, style, color, label))
+    for axes in panels:
+        axes.scatter(
+            [p.relative_travel for p in points],
+            [p.relative_wait for p in points],
+            s=8,
+            color="0.75",
+            label="alpha-sweep designs (any shortfall)",
+        )
+        for clean, style, color, label in fronts:
+            axes.step(
+                [p.relative_travel for p in clean],
+                [p.relative_wait for p in clean],
+                style,
+                where="post",
+                color=color,
+                label=f"{label} (no shortfall)",
+            )
+        for index, (label, solved) in enumerate(optima.items()):
+            axes.scatter(
+                [p.relative_travel for p in solved],
+                [p.relative_wait for p in solved],
+                marker=markers.get(label, "D"),
+                s=55,
+                color=f"C{index + 1}",
+                edgecolors=["#c0392b" if p.shortfall_tonnes > 0 else "black" for p in solved],
+                label=f"{label} optima",
+                zorder=3,
+            )
+        for epsilon in epsilons:
+            axes.axvline(epsilon, color="0.5", linestyle=":", linewidth=0.8)
+        axes.set(
+            xlabel="Loader travel relative to FIFO (capped)",
+            ylabel="Truck wait relative to FIFO (minimized)",
+        )
+        axes.grid(True, alpha=0.3)
+    whole, detail = panels
+    whole.set_yscale("log")
+    whole.set_xlim(min(epsilons) - 0.25, max(epsilons) + 0.05)
+    whole.set_title("Whole front (dotted: travel caps; red edge: shortfall)")
+    whole.legend(fontsize=8)
+    if zoom is None:
+        good = [p for solved in optima.values() for p in solved if p.shortfall_tonnes == 0]
+        good = [p for p in good if p.relative_wait < 1.5 * min(q.relative_wait for q in good)]
+        travel = [p.relative_travel for p in good]
+        wait = [p.relative_wait for p in good]
+        zoom = (
+            (min(travel) - 0.01, min(max(travel), max(epsilons)) + 0.01),
+            (min(wait) - 0.01, max(wait) + 0.02),
+        )
+    detail.set_xlim(*zoom[0])
+    detail.set_ylim(*zoom[1])
+    detail.set_title("The knee, zoomed")
+    return _save(plt, figure, path)

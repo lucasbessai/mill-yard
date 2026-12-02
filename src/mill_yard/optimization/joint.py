@@ -33,6 +33,7 @@ from mill_yard.optimization.problem import (
     Evaluation,
     OutcomeStore,
     check_seeds,
+    constraint_barriers,
     evaluate_serially,
 )
 
@@ -262,6 +263,10 @@ class RestrictedProblem:
         return self.problem.constraint_count
 
     @property
+    def constraint_barriers(self) -> tuple[str, ...]:
+        return constraint_barriers(self.problem)
+
+    @property
     def seeds(self):
         return self.problem.seeds
 
@@ -453,6 +458,10 @@ class NestedProblem:
     @property
     def constraint_count(self) -> int:
         return self.problem.constraint_count
+
+    @property
+    def constraint_barriers(self) -> tuple[str, ...]:
+        return constraint_barriers(self.problem)
 
     def full_design(self, x) -> tuple[float, ...]:
         full = list(self.x0)

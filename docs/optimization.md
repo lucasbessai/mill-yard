@@ -241,17 +241,27 @@ coordinate search 2.2× but OMADS only 1.4×. On Windows, starting the worker
 processes costs a few seconds, so use `workers` for runs longer than about a
 minute.
 
-- **`omads`** (`OmadsSettings`): the OMADS 2610 poll step, or full MADS with
-  Latin hypercube search (`full_mads: true`). The adapter maps every variable to
-  `[0, 1]` because OMADS 2610 ignores per-variable scaling. As a result,
-  `psize_init` and `tol` are fractions of each range. The adapter also does three
-  things OMADS doesn't:
-  - It isolates OMADS's process-wide side effects (root logging reconfigured with
-    `force=True`, an open log file, and NumPy's global RNG).
-  - It works out the stop reason from the evaluation count, because the poll step
-    always logs "budget exhausted".
-  - It passes OMADS a budget and handles constraints through OMADS's own `[f, [g]]`
-    form.
+- **`omads`** (`OmadsSettings`): the OMADS 2612.1 poll step (the version the
+  course notebooks use), or full MADS with Latin hypercube search
+  (`full_mads: true`). The adapter passes the problem's own bounds with
+  `scaling: 1`. OMADS 2612 polls in units of `(ub - lb) / scaling` per variable, so
+  `psize_init` and `tol` are fractions of each range. (OMADS 2610 ignored
+  per-variable scaling, so the adapter used to map every variable to `[0, 1]`.)
+  Other details:
+  - **Constraints** go through OMADS's `[f, [g]]` form with an explicit barrier
+    each (`constraints_type`), as in the course notebooks. A problem declares
+    them in `constraint_barriers`. `EB` (extreme barrier) marks a priori
+    constraints that reject a design outright, often before simulating it: deck
+    spacing and invalid policy parameters. It is the default. `PB` (progressive
+    barrier) marks relaxable constraints on simulated outputs, such as the
+    epsilon-constraint travel cap. Coordinate search makes no such distinction:
+    it ranks every design by violation, then objective.
+  - **Process-wide side effects.** OMADS 2612.1 still replaces the root logger's
+    handlers, leaves its log file open (locked on Windows), resets warning
+    filters, and seeds NumPy's global RNG. The adapter restores all of these.
+  - **Stop reason.** The poll step logs "evaluation budget is exhausted" on every
+    exit, but 2612.1 ends its log with one stop code (`MIN_MESH_REACHED` or
+    `MAX_BB_EVAL_REACHED`); the adapter reads that code.
 - **`coordinate`** (`CoordinateSettings`): Ben's compass search, generalized.
   - Steps start at `initial_step` (25%) of each range and halve after a poll that
     finds no improvement. The search stops when every step is below `tol` of its
@@ -449,12 +459,13 @@ coordinates and two weight coordinates), sharing one outcome store. One run with
 | --- | --- | --- | --- |
 | Grid, 5 points per variable | 0.569 | 625 | 500 |
 | Joint, coordinate search | 0.538 | 55 | 44 |
-| Joint, OMADS | 0.590 | 60 | 46 |
+| Joint, OMADS 2612.1 | 0.606 | 60 | 41 |
 | Alternating (layout, then weights) | 0.524 | 150 | 94 |
 | Nested (layout outer, weights inner) | 0.538 | 17 outer | 192 |
 
-The formulations stop at different designs (0.52–0.59), and three beat the coarse
-grid. The objective is piecewise constant in the weights (small changes either flip
+The formulations stop at different designs (0.52–0.61), and three beat the coarse
+grid. (OMADS 2610 stopped at 0.590 with the unit-cube adapter; the 2612.1 poll takes
+a different path on this plateau-ridden objective.) The objective is piecewise constant in the weights (small changes either flip
 discrete dispatch choices or do nothing), so each local search can stop on a
 different plateau. Treat agreement between formulations as a hypothesis to test with
 several starts and larger budgets, not as a property of the method.
@@ -552,6 +563,8 @@ relative objective (policy, layout, or joint); `mill-yard pareto` runs it.
   solve's optimum. A design is non-dominated when no other design is at least as
   good in relative wait, relative travel, and shortfall, and better in one. This
   fills gaps a weighted sum can't reach and often beats budget-limited optima.
+  `epsilon_sweep` checks the front with the epsilon-constraint method (see
+  [the check](#epsilon-constraint-check-of-the-weighted-sum-front)).
   Shortfall below 1e-6 t (float noise) counts as zero.
 - **Validation** (`--validate EXPERIMENT ...`, policy and joint problems): each
   optimum is re-scored on held-out days, with FIFO baselines recomputed on those
@@ -620,7 +633,9 @@ What it shows:
 - **The wait-travel trade-off within a fleet is narrow** (a few hundredths in
   each). `alpha = 1` (travel ignored) gives slightly lower wait at up to three times
   the travel; any `alpha` from 0.75 down picks nearly the same designs. The fleet
-  choice matters far more than `alpha`.
+  choice matters far more than `alpha`. The
+  [epsilon-constraint check](#epsilon-constraint-check-of-the-weighted-sum-front)
+  explains why: the front has a sharp knee, and every `alpha` lands on it.
 - **Optima transfer to the held-out days** within about 0.04 in wait and travel.
   Shortfall stays at or near 0 (at most 0.13 t/day).
 
@@ -649,6 +664,100 @@ Fleet cost is not part of these numbers; read the table with each fleet's loader
 count (and, if priced, its relative cost) as the third axis. The relative objective
 weights every loader's km equally; a per-type cost per km would be needed to
 optimize with the light loaders' lower operating cost.
+
+### Epsilon-constraint check of the weighted-sum front
+
+A weighted sum `alpha * W + (1 - alpha) * D` only reaches points on the convex hull
+of the front (the L12 course notebooks show it missing the non-convex Fonseca-Fleming
+front). The epsilon-constraint method doesn't have that limit: it minimizes one
+objective with the other capped. `epsilon_sweep` in `optimization/pareto.py` does
+this with `EpsilonConstraintProblem`:
+
+```text
+minimize    W/W_s + shortfall_price * S        (the relative objective at alpha = 1)
+subject to  the problem's own constraints       (EB: deck spacing, valid weights)
+            D/D_s - epsilon <= 0                (PB: a simulated output)
+```
+
+Its simulations are the problem's own, so it shares the alpha sweep's outcome store,
+and each cap warm-starts from the best stored design within it. The check
+(`scripts/epsilon_constraint.py`) used the current fleet (heavy2+light1) on the joint
+Quebec problem:
+
+1. **The alpha sweep was re-run.** It reproduced all five saved optima exactly.
+2. **Ten caps, epsilon = 0.90–1.30, were solved twice, each from a copy of the
+   sweep's store:**
+   - with coordinate search (the sweep's solver, which ranks designs by violation
+     first);
+   - with OMADS 2612.1, with the travel cap as a progressive barrier.
+
+   Each solve had 120 designs. The extra search cost 4 032 and 2 340 simulations
+   (about 18 minutes each with 8 workers), against 1 864 for the alpha sweep.
+
+| Travel cap | Alpha sweep's best within the cap: wait @ travel | Coordinate epsilon solve | OMADS (PB) epsilon solve |
+| --- | --- | --- | --- |
+| 0.90 | none without heavy wait | 3.385 @ 0.862 | 4.582 @ 0.715 |
+| 0.92 | 0.412 @ 0.918 (2.5 t shortfall) | 0.411 @ 0.919 (2.5 t) | 0.409 @ 0.920 (1.25 t) |
+| 0.93 | 0.402 @ 0.930 | **0.396 @ 0.919** | 0.400 @ 0.928 |
+| 0.94 | 0.387 @ 0.936 | 0.386 @ 0.935 | 0.387 @ 0.936 |
+| 0.95 | 0.387 @ 0.936 | **0.376 @ 0.942** | 0.387 @ 0.936 |
+| 0.96 | 0.387 @ 0.936 | **0.376 @ 0.942** | 0.376 @ 0.951 |
+| 0.98–1.30 | 0.376 @ 0.961 | **0.374 @ 0.942** | 0.376 @ 0.961 |
+
+Training days, relative to FIFO; zero shortfall unless stated. In bold: designs
+that dominate everything the alpha sweep found.
+
+![Weighted-sum front against the epsilon-constraint front, whole and zoomed on the knee](results/epsilon_constraint/epsilon_check.png)
+
+What it shows:
+
+- **The front has a sharp knee at about 0.92 of FIFO's travel.**
+  - *Above the knee, wait barely moves.* It falls from 0.40 to 0.374 of FIFO's by
+    travel 0.94, then stays flat; the lowest wait found, 0.363, needs 1.32 of FIFO's
+    travel.
+  - *Below the knee, wait explodes.* A cap of 0.90 already costs 3.4 times FIFO's
+    wait (at travel 0.86), and travel 0.71 costs 4.6 times.
+  - *This is why `alpha` barely mattered in the fleet sweeps.* Every `alpha` from
+    0.1 to 0.75 lands at the knee. A weighted sum would need `alpha` below about
+    0.02 to step off it.
+- **The weighted sum misses no part of the front that matters.** With the epsilon
+  sweeps, the front without shortfall has 28 points; 9 are supported (each
+  minimizes some weighted sum).
+  - *Near the knee,* the unsupported points sit within 0.001 of the convex hull:
+    noise-level dents, not a hidden region.
+  - *Genuine non-convexity* appears only on the low-travel branch (travel
+    0.71–0.86, wait 3–10 times FIFO's), which no yard would choose.
+- **The alpha sweep's optima were not fully converged.** At the knee,
+  coordinate-search epsilon solves found designs that dominate them:
+  - 0.374 @ 0.942 against the `alpha = 0.5` optimum's 0.395 @ 0.942, about 5% less
+    wait;
+  - 0.396 @ 0.919 against the `alpha = 0.25` and 0.1 optima's 0.405 @ 0.924.
+
+  These designs are supported, so a weighted sum could have reached them. The gap
+  comes from search budget (about 1 000 more designs), not the scalarization. The
+  sweep's `alpha = 0.75` and 0.5 optima were also dominated by a design a later
+  `alpha` found (0.387 @ 0.936). Building the front from every simulated design
+  already corrects for that.
+- **The training gains don't carry over to validation.**
+  - The best coordinate design (0.374 training wait) scores 0.363 wait and 0.975
+    travel on the held-out days, against 0.357 and 0.971 for the `alpha = 0.5`
+    optimum.
+  - Every optimum at the knee, from any method, validates at 0.33–0.38 wait and
+    0.93–0.98 travel with zero shortfall.
+  - Differences of 0.01–0.02 in training wait are below what the training days can
+    resolve. For decisions, the alpha sweep's front is accurate enough.
+- **The two solvers differ.** At the same budget, coordinate search improved more
+  at the knee, while OMADS mostly re-found the sweep's designs. OMADS went further
+  along the low-travel branch (0.715 against 0.862 travel at a cap of 0.90). Both
+  met every cap. At a cap of 0.92, neither found a design without shortfall: the
+  cap sits right at the knee.
+
+**Bottom line.** The earlier conclusions stand. Within a fleet there is essentially
+one sensible operating point, the knee: on the current fleet, about 0.36 of FIFO's
+wait and 0.92–0.97 of its travel on the validation days. The real decision is the
+fleet, not `alpha`.
+
+The raw results are in [docs/results/epsilon_constraint/](results/epsilon_constraint/README.md).
 
 ### Which fleet is preferable, and under what assumptions
 

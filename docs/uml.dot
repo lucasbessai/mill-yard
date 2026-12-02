@@ -133,7 +133,7 @@ digraph MillYard {
   }
   subgraph cluster_optimization {
     label="mill_yard.optimization"; color="#b0a2cb"; style="rounded,filled"; fillcolor="#f8f5fc";
-    Problem [label="{«protocol»\nProblem|variables, constraint_count\l+ jobs(x) / reduce(x, outcomes)\l+ evaluate(x) → Evaluation\l}", fillcolor="#ede9fe"];
+    Problem [label="{«protocol»\nProblem|variables, constraint_count\l+ constraint_barriers (EB / PB)\l+ jobs(x) / reduce(x, outcomes)\l+ evaluate(x) → Evaluation\l}", fillcolor="#ede9fe"];
     DesignVariable [label="{DesignVariable|name, lower, upper, baseline\l}"];
     Evaluation [label="{Evaluation|objective, constraints g ≤ 0\ldetails, rank\l}"];
     PolicyParameterProblem [label="{PolicyParameterProblem|scenarios, policy, parameters\lspace, seeds, objective\l}"];
@@ -169,6 +169,12 @@ digraph MillYard {
     ParetoSweep -> Solvers [style=dashed, label="per alpha"];
     ParetoSweep -> OutcomeStore [label="shares one"];
     ParetoSweep -> RestrictedProblem [style=dashed, label="warm start"];
+    EpsilonSweep [label="{epsilon_sweep()|one solve per travel cap epsilon\lsame store as the alpha sweep\l}", fillcolor="#ede9fe"];
+    EpsilonProblem [label="{EpsilonConstraintProblem|min relative wait\lrelative travel ≤ epsilon (PB)\l}"];
+    EpsilonProblem -> Problem [arrowhead=empty, style=dashed];
+    EpsilonProblem -> Problem [label="wraps"];
+    EpsilonSweep -> EpsilonProblem [label="one per epsilon"];
+    EpsilonSweep -> OutcomeStore [label="shares"];
     CachedProblem -> OutcomeStore [style=dashed, label="reuses"];
     FleetStudy -> FleetCatalogue;
     FleetStudy -> Problem [label="problem_with_fleet"];

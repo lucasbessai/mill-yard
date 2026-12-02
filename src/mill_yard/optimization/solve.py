@@ -38,7 +38,7 @@ def require_method(method: str):
 
 @dataclass(frozen=True)
 class OmadsSettings:
-    """OMADS 2610 options in unit-cube coordinates (fractions of each range).
+    """OMADS 2612.1 options; ``psize_init`` and ``tol`` are fractions of each range.
 
     ``full_mads`` adds a Latin hypercube search step before each poll.
     """
