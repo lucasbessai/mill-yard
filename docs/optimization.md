@@ -681,8 +681,9 @@ subject to  the problem's own constraints       (EB: deck spacing, valid weights
 
 Its simulations are the problem's own, so it shares the alpha sweep's outcome store,
 and each cap warm-starts from the best stored design within it. The check
-(`scripts/epsilon_constraint.py`) used the current fleet (heavy2+light1) on the joint
-Quebec problem:
+(`scripts/epsilon_constraint.py`) was first run on the current fleet (heavy2+light1)
+on the joint Quebec problem, then repeated on the other five fleets
+([all six fleets](#all-six-fleets)). On the current fleet:
 
 1. **The alpha sweep was re-run.** It reproduced all five saved optima exactly.
 2. **Ten caps, epsilon = 0.90–1.30, were solved twice, each from a copy of the
@@ -752,10 +753,80 @@ What it shows:
   met every cap. At a cap of 0.92, neither found a design without shortfall: the
   cap sits right at the knee.
 
-**Bottom line.** The earlier conclusions stand. Within a fleet there is essentially
-one sensible operating point, the knee: on the current fleet, about 0.36 of FIFO's
-wait and 0.92–0.97 of its travel on the validation days. The real decision is the
-fleet, not `alpha`.
+#### All six fleets
+
+The same check ran on every fleet of the [fleet sweeps](#pareto-sweep), with the
+caps placed relative to each fleet's knee: 0.975, 0.995, 1.005, 1.015, 1.03, 1.04, 1.06, 1.08, 1.2 and 1.4 times it.
+The knee is the least travel among the alpha sweep's designs that have no shortfall
+and wait at most 1.5 times the least wait. (Without the wait condition, a design
+that barely moves the loaders, at about 0.2 travel and 20 times FIFO's wait, would
+count as the knee.) The multiples reproduce the current fleet's grid. Each fleet
+took about 7 300–8 200 simulations, 35–60 minutes with 8 workers.
+
+| Fleet | Knee travel | Alpha optima: wait (travel) | Least wait found | Best wait below the knee (cap 0.975–0.995 × knee) | Front points (supported) | Largest hull gap near the knee | Largest wait gain over an alpha optimum | Validation near the knee: wait (travel) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| heavy2+light1 | 0.924 | 0.394–0.405 (0.924–0.952) | 0.363 | 3.39 | 32 (8) | 0.001 | 0.023 | 0.33–0.38 (0.93–0.98) |
+| heavy3 | 0.700 | 0.336–0.355 (0.700–0.749) | 0.291 | 1.63 | 22 (6) | 0.032 | 0.028 | 0.31–0.37 (0.70–0.73) |
+| heavy4 | 0.683 | 0.103–0.105 (0.683–0.715) | 0.094 | 1.80 | 40 (7) | 0.003 | 0.008 | 0.107–0.120 (0.68–0.73) |
+| heavy2+light2 | 1.044 | 0.131–0.144 (1.044–1.082) | 0.127 | 3.28 | 12 (3) | 0.011 | 0.006 | 0.131–0.152 (1.00–1.05) |
+| heavy3+light1 | 0.891 | 0.105–0.109 (0.891–0.921) | 0.096 | 2.89 | 26 (7) | 0.003 | 0.012 | 0.116–0.123 (0.85–0.88) |
+| heavy3+light2 | 0.970 | 0.062–0.064 (0.970–1.012) | 0.057 | 0.25 | 31 (6) | 0.002 | 0.007 | 0.064–0.072 (0.92–0.98) |
+
+Training days, relative to the current fleet's FIFO as in the fleet sweeps, zero
+shortfall (at most 0.13 t/day on the validation days). "Alpha optima" are `alpha` =
+0.75 to 0.1. The front points are the non-dominated designs without
+shortfall, from every sweep. "Near the knee" means at least 0.99 of the knee's
+travel and at most 1.5 times the least wait. Every fleet's alpha sweep reproduced
+its five saved optima. Per-fleet tables and figures are in
+[the results folder](results/epsilon_constraint/README.md), and the whole table is
+[summary.csv](results/epsilon_constraint/summary.csv).
+
+![Each fleet's knee: weighted-sum and epsilon-constraint fronts and optima](results/epsilon_constraint/fleet_knees.png)
+
+What the other fleets add:
+
+- **Every fleet has the same sharp knee.** Capping travel 0.5–2.5% below the knee
+  multiplies wait by 4 to 30, to 1.6–3.4 times FIFO's wait on five fleets. Even
+  heavy3+light2, the most forgiving fleet, goes from 0.062 to 0.25. Above the knee,
+  any amount of extra travel buys only 0.01–0.06 of FIFO's wait. Every `alpha` from 0.1 to 0.75 lands
+  on the knee for every fleet.
+- **The weighted sum reaches the front that matters on five fleets.** Near the knee,
+  unsupported points sit within 0.011 of the convex hull. The exception is heavy3:
+  its front drops from 0.344 to 0.311 wait between travel 0.706 and 0.710, so the
+  points just left of that step (0.70–0.71 travel) are 0.03 above the hull. No
+  weighted sum picks them, but they offer about 1% less travel for 0.03 more wait,
+  which no yard would want either.
+- **The epsilon solves beat the alpha optima only slightly on training** (0.006–0.028
+  of FIFO's wait, largest on heavy3 and heavy2+light1). With the hull gaps this
+  small, the gap is search budget, as on the current fleet.
+- **On the held-out days, those gains are noise.** Comparing each fleet's best epsilon
+  design with its best alpha optimum (wait on validation days):
+
+  | Fleet | Best alpha optimum | Best epsilon design |
+  | --- | --- | --- |
+  | heavy2+light1 | 0.351 | 0.363 |
+  | heavy3 | 0.321 (0.13 t shortfall) | 0.318 |
+  | heavy4 | 0.120 | 0.114 |
+  | heavy2+light2 | 0.146 | 0.131 |
+  | heavy3+light1 | 0.120 | 0.116 |
+  | heavy3+light2 | 0.069 | 0.072 (0.13 t shortfall) |
+
+  The epsilon design waits less on four fleets and more on two, by at most 0.015.
+  The largest gain, heavy2+light2's 0.015 (about 10%), came from a training gain of
+  only 0.004, so it is more likely day-to-day variation than a better design.
+- **Neither solver dominates.** Above the knee, OMADS (PB) found the lowest wait on
+  heavy3, heavy2+light2 and heavy3+light2, and coordinate search on heavy2+light1,
+  heavy4 and heavy3+light1. Below the knee the two alternate too. That fits two
+  local searches with 120 designs each.
+- **The fleet ranking is unchanged.** Wait at the knee orders the fleets as in the
+  fleet study (heavy3+light2 < heavy4 ≈ heavy3+light1 < heavy2+light2 < heavy3 <
+  heavy2+light1), and no epsilon design moves a fleet past another.
+
+**Bottom line.** The earlier conclusions stand for every fleet. Within a fleet there
+is essentially one sensible operating point, the knee (on the current fleet, about
+0.36 of FIFO's wait and 0.92–0.97 of its travel on the validation days). The weighted
+sum finds it, and the epsilon-constraint method adds nothing that survives the
+held-out days. The real decision is the fleet, not `alpha`.
 
 The raw results are in [docs/results/epsilon_constraint/](results/epsilon_constraint/README.md).
 

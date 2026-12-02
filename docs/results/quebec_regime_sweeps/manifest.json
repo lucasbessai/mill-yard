@@ -1,0 +1,7894 @@
+{
+  "created_utc": "2026-12-02T01:40:40.319603+00:00",
+  "fleet_config": {
+    "kind": "fleet_study",
+    "path": "configs/optimization/fleet/3areas_quebec__training4days__mixed_fleets.yaml",
+    "sha256": "6d35b8f242912493dec209fecb7375585850c263d2a66c7f003ce95a5750a7b1"
+  },
+  "solver": {
+    "method": "coordinate",
+    "budget": 120,
+    "seed": 42,
+    "workers": 8,
+    "coordinate": {
+      "poll": "exhaustive",
+      "initial_step": 0.25,
+      "tol": 0.0001
+    }
+  },
+  "fleets": [
+    "heavy2+light1",
+    "heavy3",
+    "heavy4",
+    "heavy2+light2",
+    "heavy3+light1",
+    "heavy3+light2"
+  ],
+  "alphas": [
+    1.0,
+    0.75,
+    0.5,
+    0.25,
+    0.1
+  ],
+  "generated_peak_intensity": 2.1,
+  "training": {
+    "regular": {
+      "3areas_quebec__070trucks_reference_day1_840min": {
+        "horizon": 840,
+        "trucks": 70,
+        "sources": [
+          {
+            "kind": "experiment",
+            "path": "configs/experiments/log_yard/3areas_quebec__070trucks_reference_day1_840min.yaml",
+            "sha256": "cc0692a40fde1d92d7d3cf79f1f1eff5af02424e0e671ad1dc192df585e155c8"
+          },
+          {
+            "kind": "yard",
+            "path": "configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml",
+            "sha256": "44e79885ade59280a24a42c712d7e5bfb0f8afc4376616fa7673e0e74dd455ce"
+          },
+          {
+            "kind": "truck_schedule",
+            "path": "configs/truck_schedules/3areas_quebec__070trucks_reference_day1_840min.yaml",
+            "sha256": "0efce5da68ca40e9522f11ae761aff24374f771aa5114f2775d9b823e5e4acb3"
+          },
+          {
+            "kind": "initial_conditions",
+            "path": "configs/initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml",
+            "sha256": "e4b54157fc10b3e56119756a1a7e7e4afeb09e9fded35c36413df203fd228096"
+          }
+        ],
+        "arrivals": [
+          {
+            "time": 3.6,
+            "quantity": 32.1,
+            "id": "std001",
+            "area_id": "north"
+          },
+          {
+            "time": 5.4,
+            "quantity": 53,
+            "id": "hvy001",
+            "area_id": "north"
+          },
+          {
+            "time": 10.7,
+            "quantity": 65.3,
+            "id": "hvy002",
+            "area_id": "west"
+          },
+          {
+            "time": 18.6,
+            "quantity": 52.4,
+            "id": "hvy003",
+            "area_id": "west"
+          },
+          {
+            "time": 21,
+            "quantity": 38.6,
+            "id": "std002",
+            "area_id": "north"
+          },
+          {
+            "time": 23.3,
+            "quantity": 34.4,
+            "id": "std003",
+            "area_id": "north"
+          },
+          {
+            "time": 52.5,
+            "quantity": 39.8,
+            "id": "std004",
+            "area_id": "west"
+          },
+          {
+            "time": 71.9,
+            "quantity": 41.8,
+            "id": "hvy004",
+            "area_id": "north"
+          },
+          {
+            "time": 77.3,
+            "quantity": 89.3,
+            "id": "hvy005",
+            "area_id": "west"
+          },
+          {
+            "time": 107.2,
+            "quantity": 38.1,
+            "id": "std005",
+            "area_id": "west"
+          },
+          {
+            "time": 113.5,
+            "quantity": 49,
+            "id": "hvy006",
+            "area_id": "west"
+          },
+          {
+            "time": 142.3,
+            "quantity": 85.3,
+            "id": "hvy007",
+            "area_id": "north"
+          },
+          {
+            "time": 153.9,
+            "quantity": 65.8,
+            "id": "hvy008",
+            "area_id": "north"
+          },
+          {
+            "time": 171.3,
+            "quantity": 50.3,
+            "id": "hvy009",
+            "area_id": "north"
+          },
+          {
+            "time": 176.1,
+            "quantity": 37,
+            "id": "std006",
+            "area_id": "west"
+          },
+          {
+            "time": 176.7,
+            "quantity": 37.7,
+            "id": "std007",
+            "area_id": "west"
+          },
+          {
+            "time": 183.7,
+            "quantity": 37.4,
+            "id": "std008",
+            "area_id": "west"
+          },
+          {
+            "time": 192.8,
+            "quantity": 35.3,
+            "id": "std009",
+            "area_id": "north"
+          },
+          {
+            "time": 202.8,
+            "quantity": 47.3,
+            "id": "hvy010",
+            "area_id": "west"
+          },
+          {
+            "time": 216.5,
+            "quantity": 31.7,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 219.7,
+            "quantity": 37,
+            "id": "std010",
+            "area_id": "north"
+          },
+          {
+            "time": 278.3,
+            "quantity": 69.5,
+            "id": "hvy011",
+            "area_id": "west"
+          },
+          {
+            "time": 287.3,
+            "quantity": 36.3,
+            "id": "std011",
+            "area_id": "north"
+          },
+          {
+            "time": 296.9,
+            "quantity": 40.8,
+            "id": "std012",
+            "area_id": "north"
+          },
+          {
+            "time": 297.6,
+            "quantity": 34.3,
+            "id": "std013",
+            "area_id": "north"
+          },
+          {
+            "time": 300.3,
+            "quantity": 52.1,
+            "id": "hvy012",
+            "area_id": "north"
+          },
+          {
+            "time": 302.5,
+            "quantity": 36.4,
+            "id": "std014",
+            "area_id": "north"
+          },
+          {
+            "time": 311.7,
+            "quantity": 75.5,
+            "id": "hvy013",
+            "area_id": "west"
+          },
+          {
+            "time": 314.9,
+            "quantity": 40.4,
+            "id": "std015",
+            "area_id": "west"
+          },
+          {
+            "time": 333.4,
+            "quantity": 29.5,
+            "id": "std016",
+            "area_id": "west"
+          },
+          {
+            "time": 334,
+            "quantity": 79.3,
+            "id": "hvy014",
+            "area_id": "north"
+          },
+          {
+            "time": 334.3,
+            "quantity": 25.5,
+            "id": "lt002",
+            "area_id": "scale"
+          },
+          {
+            "time": 336.8,
+            "quantity": 44.4,
+            "id": "hvy015",
+            "area_id": "west"
+          },
+          {
+            "time": 337.9,
+            "quantity": 75.4,
+            "id": "hvy016",
+            "area_id": "west"
+          },
+          {
+            "time": 347.5,
+            "quantity": 44.6,
+            "id": "std017",
+            "area_id": "west"
+          },
+          {
+            "time": 374.7,
+            "quantity": 51.8,
+            "id": "hvy017",
+            "area_id": "north"
+          },
+          {
+            "time": 377.4,
+            "quantity": 31.8,
+            "id": "std018",
+            "area_id": "north"
+          },
+          {
+            "time": 397.9,
+            "quantity": 52.3,
+            "id": "hvy018",
+            "area_id": "north"
+          },
+          {
+            "time": 398.3,
+            "quantity": 38.2,
+            "id": "std019",
+            "area_id": "west"
+          },
+          {
+            "time": 419.1,
+            "quantity": 42.2,
+            "id": "hvy019",
+            "area_id": "west"
+          },
+          {
+            "time": 425.8,
+            "quantity": 54.8,
+            "id": "hvy020",
+            "area_id": "north"
+          },
+          {
+            "time": 477.5,
+            "quantity": 39.7,
+            "id": "std020",
+            "area_id": "north"
+          },
+          {
+            "time": 508.3,
+            "quantity": 51,
+            "id": "hvy021",
+            "area_id": "west"
+          },
+          {
+            "time": 528,
+            "quantity": 35,
+            "id": "std021",
+            "area_id": "north"
+          },
+          {
+            "time": 545,
+            "quantity": 41.2,
+            "id": "hvy022",
+            "area_id": "north"
+          },
+          {
+            "time": 548.2,
+            "quantity": 41.5,
+            "id": "std022",
+            "area_id": "west"
+          },
+          {
+            "time": 568.7,
+            "quantity": 37.6,
+            "id": "std023",
+            "area_id": "west"
+          },
+          {
+            "time": 573.5,
+            "quantity": 45.2,
+            "id": "hvy023",
+            "area_id": "west"
+          },
+          {
+            "time": 580.4,
+            "quantity": 38.8,
+            "id": "std024",
+            "area_id": "west"
+          },
+          {
+            "time": 602.8,
+            "quantity": 34.9,
+            "id": "std025",
+            "area_id": "west"
+          },
+          {
+            "time": 607.9,
+            "quantity": 38.9,
+            "id": "std026",
+            "area_id": "north"
+          },
+          {
+            "time": 636.1,
+            "quantity": 50,
+            "id": "hvy024",
+            "area_id": "west"
+          },
+          {
+            "time": 641.4,
+            "quantity": 41.1,
+            "id": "std027",
+            "area_id": "west"
+          },
+          {
+            "time": 666.5,
+            "quantity": 28,
+            "id": "std028",
+            "area_id": "west"
+          },
+          {
+            "time": 695.4,
+            "quantity": 38.9,
+            "id": "std029",
+            "area_id": "west"
+          },
+          {
+            "time": 706.6,
+            "quantity": 38,
+            "id": "std030",
+            "area_id": "west"
+          },
+          {
+            "time": 711.3,
+            "quantity": 34.6,
+            "id": "std031",
+            "area_id": "north"
+          },
+          {
+            "time": 721.7,
+            "quantity": 36.7,
+            "id": "std032",
+            "area_id": "west"
+          },
+          {
+            "time": 735.9,
+            "quantity": 42,
+            "id": "std033",
+            "area_id": "west"
+          },
+          {
+            "time": 743.3,
+            "quantity": 45.2,
+            "id": "hvy025",
+            "area_id": "west"
+          },
+          {
+            "time": 748.1,
+            "quantity": 68.8,
+            "id": "hvy026",
+            "area_id": "west"
+          },
+          {
+            "time": 750.3,
+            "quantity": 52.3,
+            "id": "hvy027",
+            "area_id": "north"
+          },
+          {
+            "time": 753.9,
+            "quantity": 39.6,
+            "id": "std034",
+            "area_id": "north"
+          },
+          {
+            "time": 754.3,
+            "quantity": 39.7,
+            "id": "std035",
+            "area_id": "west"
+          },
+          {
+            "time": 758.8,
+            "quantity": 35.2,
+            "id": "std036",
+            "area_id": "north"
+          },
+          {
+            "time": 792.4,
+            "quantity": 39.1,
+            "id": "std037",
+            "area_id": "west"
+          },
+          {
+            "time": 805.6,
+            "quantity": 38.9,
+            "id": "std038",
+            "area_id": "west"
+          },
+          {
+            "time": 806.9,
+            "quantity": 31.9,
+            "id": "lt003",
+            "area_id": "scale"
+          },
+          {
+            "time": 814.6,
+            "quantity": 27.2,
+            "id": "std039",
+            "area_id": "north"
+          },
+          {
+            "time": 835.2,
+            "quantity": 47.3,
+            "id": "std040",
+            "area_id": "north"
+          }
+        ]
+      },
+      "3areas_quebec__068trucks_reference_day2_840min": {
+        "horizon": 840,
+        "trucks": 68,
+        "sources": [
+          {
+            "kind": "experiment",
+            "path": "configs/experiments/log_yard/3areas_quebec__068trucks_reference_day2_840min.yaml",
+            "sha256": "16aa9890a28e47d9041b33a4c44d85a03c35d04e9ca9589b8846dfc2e20d8e79"
+          },
+          {
+            "kind": "yard",
+            "path": "configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml",
+            "sha256": "44e79885ade59280a24a42c712d7e5bfb0f8afc4376616fa7673e0e74dd455ce"
+          },
+          {
+            "kind": "truck_schedule",
+            "path": "configs/truck_schedules/3areas_quebec__068trucks_reference_day2_840min.yaml",
+            "sha256": "b7f9dfb0b206f27d24bc72e4c20a9aa12517dc2a613757da5809ef88288793af"
+          },
+          {
+            "kind": "initial_conditions",
+            "path": "configs/initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml",
+            "sha256": "e4b54157fc10b3e56119756a1a7e7e4afeb09e9fded35c36413df203fd228096"
+          }
+        ],
+        "arrivals": [
+          {
+            "time": 1.3,
+            "quantity": 37.4,
+            "id": "std001",
+            "area_id": "north"
+          },
+          {
+            "time": 2.2,
+            "quantity": 49.7,
+            "id": "hvy001",
+            "area_id": "west"
+          },
+          {
+            "time": 7.8,
+            "quantity": 57,
+            "id": "hvy002",
+            "area_id": "west"
+          },
+          {
+            "time": 16.7,
+            "quantity": 50,
+            "id": "hvy003",
+            "area_id": "north"
+          },
+          {
+            "time": 26.2,
+            "quantity": 35.7,
+            "id": "std002",
+            "area_id": "north"
+          },
+          {
+            "time": 47.3,
+            "quantity": 36.7,
+            "id": "std003",
+            "area_id": "west"
+          },
+          {
+            "time": 90,
+            "quantity": 67.7,
+            "id": "hvy004",
+            "area_id": "north"
+          },
+          {
+            "time": 104.7,
+            "quantity": 62,
+            "id": "hvy005",
+            "area_id": "west"
+          },
+          {
+            "time": 106,
+            "quantity": 59.8,
+            "id": "hvy006",
+            "area_id": "west"
+          },
+          {
+            "time": 111.2,
+            "quantity": 71.8,
+            "id": "hvy007",
+            "area_id": "west"
+          },
+          {
+            "time": 121.6,
+            "quantity": 35.4,
+            "id": "std004",
+            "area_id": "west"
+          },
+          {
+            "time": 122.3,
+            "quantity": 36,
+            "id": "std005",
+            "area_id": "west"
+          },
+          {
+            "time": 123.5,
+            "quantity": 78.8,
+            "id": "hvy008",
+            "area_id": "west"
+          },
+          {
+            "time": 129.4,
+            "quantity": 33.4,
+            "id": "std006",
+            "area_id": "west"
+          },
+          {
+            "time": 146.3,
+            "quantity": 88.4,
+            "id": "hvy009",
+            "area_id": "west"
+          },
+          {
+            "time": 154.6,
+            "quantity": 29.8,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 158.7,
+            "quantity": 66.2,
+            "id": "hvy010",
+            "area_id": "west"
+          },
+          {
+            "time": 160.9,
+            "quantity": 73.9,
+            "id": "hvy011",
+            "area_id": "west"
+          },
+          {
+            "time": 189.6,
+            "quantity": 56.4,
+            "id": "hvy012",
+            "area_id": "west"
+          },
+          {
+            "time": 203.1,
+            "quantity": 48.8,
+            "id": "hvy013",
+            "area_id": "west"
+          },
+          {
+            "time": 224.8,
+            "quantity": 51.2,
+            "id": "hvy014",
+            "area_id": "west"
+          },
+          {
+            "time": 237.3,
+            "quantity": 45.8,
+            "id": "hvy015",
+            "area_id": "north"
+          },
+          {
+            "time": 237.3,
+            "quantity": 37.1,
+            "id": "std007",
+            "area_id": "north"
+          },
+          {
+            "time": 253.2,
+            "quantity": 42.5,
+            "id": "std008",
+            "area_id": "west"
+          },
+          {
+            "time": 270.8,
+            "quantity": 61.6,
+            "id": "hvy016",
+            "area_id": "west"
+          },
+          {
+            "time": 283.6,
+            "quantity": 69.3,
+            "id": "hvy017",
+            "area_id": "west"
+          },
+          {
+            "time": 296.5,
+            "quantity": 45.5,
+            "id": "hvy018",
+            "area_id": "west"
+          },
+          {
+            "time": 298.3,
+            "quantity": 62.1,
+            "id": "hvy019",
+            "area_id": "north"
+          },
+          {
+            "time": 307.4,
+            "quantity": 42.4,
+            "id": "std009",
+            "area_id": "west"
+          },
+          {
+            "time": 314,
+            "quantity": 31.1,
+            "id": "std010",
+            "area_id": "north"
+          },
+          {
+            "time": 370.8,
+            "quantity": 24.1,
+            "id": "lt002",
+            "area_id": "scale"
+          },
+          {
+            "time": 394.9,
+            "quantity": 42.5,
+            "id": "hvy020",
+            "area_id": "north"
+          },
+          {
+            "time": 422.8,
+            "quantity": 67.4,
+            "id": "hvy021",
+            "area_id": "north"
+          },
+          {
+            "time": 441.6,
+            "quantity": 56.7,
+            "id": "hvy022",
+            "area_id": "west"
+          },
+          {
+            "time": 450.1,
+            "quantity": 37.9,
+            "id": "std011",
+            "area_id": "west"
+          },
+          {
+            "time": 460,
+            "quantity": 42.7,
+            "id": "std012",
+            "area_id": "west"
+          },
+          {
+            "time": 479.4,
+            "quantity": 59.8,
+            "id": "hvy023",
+            "area_id": "west"
+          },
+          {
+            "time": 482.9,
+            "quantity": 37.3,
+            "id": "std013",
+            "area_id": "north"
+          },
+          {
+            "time": 496.3,
+            "quantity": 71.4,
+            "id": "hvy024",
+            "area_id": "north"
+          },
+          {
+            "time": 539.6,
+            "quantity": 28.9,
+            "id": "std014",
+            "area_id": "north"
+          },
+          {
+            "time": 563.8,
+            "quantity": 41.6,
+            "id": "std015",
+            "area_id": "west"
+          },
+          {
+            "time": 566.5,
+            "quantity": 31.9,
+            "id": "std016",
+            "area_id": "north"
+          },
+          {
+            "time": 567.2,
+            "quantity": 39.3,
+            "id": "std017",
+            "area_id": "west"
+          },
+          {
+            "time": 567.6,
+            "quantity": 35.2,
+            "id": "std018",
+            "area_id": "west"
+          },
+          {
+            "time": 582.4,
+            "quantity": 51.2,
+            "id": "hvy025",
+            "area_id": "north"
+          },
+          {
+            "time": 588.1,
+            "quantity": 50.5,
+            "id": "hvy026",
+            "area_id": "west"
+          },
+          {
+            "time": 602.5,
+            "quantity": 83.6,
+            "id": "hvy027",
+            "area_id": "north"
+          },
+          {
+            "time": 603.6,
+            "quantity": 39.5,
+            "id": "std019",
+            "area_id": "west"
+          },
+          {
+            "time": 616.5,
+            "quantity": 22,
+            "id": "lt003",
+            "area_id": "scale"
+          },
+          {
+            "time": 617.2,
+            "quantity": 37.5,
+            "id": "std020",
+            "area_id": "north"
+          },
+          {
+            "time": 620.1,
+            "quantity": 37.3,
+            "id": "std021",
+            "area_id": "west"
+          },
+          {
+            "time": 624.2,
+            "quantity": 46.4,
+            "id": "hvy028",
+            "area_id": "north"
+          },
+          {
+            "time": 636.3,
+            "quantity": 48,
+            "id": "hvy029",
+            "area_id": "north"
+          },
+          {
+            "time": 650.1,
+            "quantity": 42.6,
+            "id": "hvy030",
+            "area_id": "west"
+          },
+          {
+            "time": 675.1,
+            "quantity": 36.9,
+            "id": "std022",
+            "area_id": "north"
+          },
+          {
+            "time": 691.5,
+            "quantity": 33,
+            "id": "std023",
+            "area_id": "north"
+          },
+          {
+            "time": 694.1,
+            "quantity": 30.6,
+            "id": "std024",
+            "area_id": "north"
+          },
+          {
+            "time": 715.3,
+            "quantity": 33.5,
+            "id": "std025",
+            "area_id": "west"
+          },
+          {
+            "time": 717.9,
+            "quantity": 62.8,
+            "id": "hvy031",
+            "area_id": "north"
+          },
+          {
+            "time": 720.5,
+            "quantity": 49.7,
+            "id": "hvy032",
+            "area_id": "west"
+          },
+          {
+            "time": 749,
+            "quantity": 53.1,
+            "id": "hvy033",
+            "area_id": "north"
+          },
+          {
+            "time": 769.1,
+            "quantity": 60.4,
+            "id": "hvy034",
+            "area_id": "west"
+          },
+          {
+            "time": 796.3,
+            "quantity": 34.3,
+            "id": "std026",
+            "area_id": "north"
+          },
+          {
+            "time": 796.6,
+            "quantity": 31.1,
+            "id": "std027",
+            "area_id": "west"
+          },
+          {
+            "time": 797.3,
+            "quantity": 39,
+            "id": "std028",
+            "area_id": "west"
+          },
+          {
+            "time": 804.3,
+            "quantity": 38.6,
+            "id": "std029",
+            "area_id": "west"
+          },
+          {
+            "time": 831,
+            "quantity": 38,
+            "id": "std030",
+            "area_id": "west"
+          },
+          {
+            "time": 831.1,
+            "quantity": 32.8,
+            "id": "std031",
+            "area_id": "west"
+          }
+        ]
+      },
+      "3areas_quebec__073trucks_reference_day3_840min": {
+        "horizon": 840,
+        "trucks": 73,
+        "sources": [
+          {
+            "kind": "experiment",
+            "path": "configs/experiments/log_yard/3areas_quebec__073trucks_reference_day3_840min.yaml",
+            "sha256": "8f553a7e45f4e1ebd10ad5fcb867d977401e960aad1cb94e9533736ab8a8dbcf"
+          },
+          {
+            "kind": "yard",
+            "path": "configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml",
+            "sha256": "44e79885ade59280a24a42c712d7e5bfb0f8afc4376616fa7673e0e74dd455ce"
+          },
+          {
+            "kind": "truck_schedule",
+            "path": "configs/truck_schedules/3areas_quebec__073trucks_reference_day3_840min.yaml",
+            "sha256": "c5f3d408f919179d3a8c0a9e767f199f7c896985dbafe9ca1e64dcdab78b97b7"
+          },
+          {
+            "kind": "initial_conditions",
+            "path": "configs/initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml",
+            "sha256": "e4b54157fc10b3e56119756a1a7e7e4afeb09e9fded35c36413df203fd228096"
+          }
+        ],
+        "arrivals": [
+          {
+            "time": 2.7,
+            "quantity": 71.3,
+            "id": "hvy001",
+            "area_id": "west"
+          },
+          {
+            "time": 7.2,
+            "quantity": 38.7,
+            "id": "std001",
+            "area_id": "west"
+          },
+          {
+            "time": 9.5,
+            "quantity": 54.9,
+            "id": "hvy002",
+            "area_id": "west"
+          },
+          {
+            "time": 23.5,
+            "quantity": 78.8,
+            "id": "hvy003",
+            "area_id": "west"
+          },
+          {
+            "time": 27.1,
+            "quantity": 80.5,
+            "id": "hvy004",
+            "area_id": "west"
+          },
+          {
+            "time": 30.2,
+            "quantity": 41.1,
+            "id": "std002",
+            "area_id": "west"
+          },
+          {
+            "time": 38.1,
+            "quantity": 25,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 78,
+            "quantity": 30.9,
+            "id": "std003",
+            "area_id": "north"
+          },
+          {
+            "time": 87.1,
+            "quantity": 53,
+            "id": "hvy005",
+            "area_id": "north"
+          },
+          {
+            "time": 103.1,
+            "quantity": 35.6,
+            "id": "std004",
+            "area_id": "north"
+          },
+          {
+            "time": 112.6,
+            "quantity": 34.7,
+            "id": "std005",
+            "area_id": "north"
+          },
+          {
+            "time": 161.3,
+            "quantity": 34.7,
+            "id": "std006",
+            "area_id": "west"
+          },
+          {
+            "time": 180.5,
+            "quantity": 50.2,
+            "id": "hvy006",
+            "area_id": "north"
+          },
+          {
+            "time": 213.2,
+            "quantity": 64.3,
+            "id": "hvy007",
+            "area_id": "north"
+          },
+          {
+            "time": 233.1,
+            "quantity": 52.8,
+            "id": "hvy008",
+            "area_id": "west"
+          },
+          {
+            "time": 238.9,
+            "quantity": 62.3,
+            "id": "hvy009",
+            "area_id": "west"
+          },
+          {
+            "time": 246.3,
+            "quantity": 44.5,
+            "id": "hvy010",
+            "area_id": "north"
+          },
+          {
+            "time": 246.8,
+            "quantity": 32.8,
+            "id": "std007",
+            "area_id": "north"
+          },
+          {
+            "time": 264.7,
+            "quantity": 38.5,
+            "id": "std008",
+            "area_id": "west"
+          },
+          {
+            "time": 289.7,
+            "quantity": 47.1,
+            "id": "std009",
+            "area_id": "north"
+          },
+          {
+            "time": 318.2,
+            "quantity": 84.2,
+            "id": "hvy011",
+            "area_id": "north"
+          },
+          {
+            "time": 345.4,
+            "quantity": 31.6,
+            "id": "std010",
+            "area_id": "north"
+          },
+          {
+            "time": 384.5,
+            "quantity": 31.4,
+            "id": "std011",
+            "area_id": "west"
+          },
+          {
+            "time": 386.4,
+            "quantity": 55,
+            "id": "hvy012",
+            "area_id": "north"
+          },
+          {
+            "time": 386.6,
+            "quantity": 33.6,
+            "id": "std012",
+            "area_id": "west"
+          },
+          {
+            "time": 386.9,
+            "quantity": 48.8,
+            "id": "hvy013",
+            "area_id": "north"
+          },
+          {
+            "time": 394.9,
+            "quantity": 54.3,
+            "id": "hvy014",
+            "area_id": "north"
+          },
+          {
+            "time": 408.6,
+            "quantity": 59,
+            "id": "hvy015",
+            "area_id": "north"
+          },
+          {
+            "time": 420,
+            "quantity": 75.1,
+            "id": "hvy016",
+            "area_id": "west"
+          },
+          {
+            "time": 433.9,
+            "quantity": 27.7,
+            "id": "std013",
+            "area_id": "north"
+          },
+          {
+            "time": 436.8,
+            "quantity": 51.9,
+            "id": "hvy017",
+            "area_id": "north"
+          },
+          {
+            "time": 442.2,
+            "quantity": 72.6,
+            "id": "hvy018",
+            "area_id": "west"
+          },
+          {
+            "time": 447.2,
+            "quantity": 84,
+            "id": "hvy019",
+            "area_id": "north"
+          },
+          {
+            "time": 461,
+            "quantity": 47.5,
+            "id": "std014",
+            "area_id": "north"
+          },
+          {
+            "time": 470.9,
+            "quantity": 26.8,
+            "id": "std015",
+            "area_id": "north"
+          },
+          {
+            "time": 476.6,
+            "quantity": 31,
+            "id": "std016",
+            "area_id": "north"
+          },
+          {
+            "time": 477.5,
+            "quantity": 43.5,
+            "id": "std017",
+            "area_id": "west"
+          },
+          {
+            "time": 486.4,
+            "quantity": 40.8,
+            "id": "hvy020",
+            "area_id": "north"
+          },
+          {
+            "time": 510.6,
+            "quantity": 45,
+            "id": "hvy021",
+            "area_id": "north"
+          },
+          {
+            "time": 517.4,
+            "quantity": 59.9,
+            "id": "hvy022",
+            "area_id": "west"
+          },
+          {
+            "time": 530.9,
+            "quantity": 37.9,
+            "id": "std018",
+            "area_id": "west"
+          },
+          {
+            "time": 531.6,
+            "quantity": 45.6,
+            "id": "hvy023",
+            "area_id": "west"
+          },
+          {
+            "time": 531.6,
+            "quantity": 70.4,
+            "id": "hvy024",
+            "area_id": "west"
+          },
+          {
+            "time": 534.2,
+            "quantity": 86.2,
+            "id": "hvy025",
+            "area_id": "west"
+          },
+          {
+            "time": 582.3,
+            "quantity": 58.7,
+            "id": "hvy026",
+            "area_id": "west"
+          },
+          {
+            "time": 591.9,
+            "quantity": 53.1,
+            "id": "hvy027",
+            "area_id": "west"
+          },
+          {
+            "time": 600.5,
+            "quantity": 39.8,
+            "id": "std019",
+            "area_id": "west"
+          },
+          {
+            "time": 607.7,
+            "quantity": 25.2,
+            "id": "lt002",
+            "area_id": "scale"
+          },
+          {
+            "time": 617.9,
+            "quantity": 53.4,
+            "id": "hvy028",
+            "area_id": "west"
+          },
+          {
+            "time": 623.2,
+            "quantity": 45.5,
+            "id": "hvy029",
+            "area_id": "west"
+          },
+          {
+            "time": 627.3,
+            "quantity": 38.5,
+            "id": "std020",
+            "area_id": "west"
+          },
+          {
+            "time": 627.7,
+            "quantity": 29,
+            "id": "std021",
+            "area_id": "north"
+          },
+          {
+            "time": 644.1,
+            "quantity": 52.3,
+            "id": "hvy030",
+            "area_id": "north"
+          },
+          {
+            "time": 645.9,
+            "quantity": 53.7,
+            "id": "hvy031",
+            "area_id": "west"
+          },
+          {
+            "time": 653.1,
+            "quantity": 37.5,
+            "id": "std022",
+            "area_id": "north"
+          },
+          {
+            "time": 653.5,
+            "quantity": 47.1,
+            "id": "std023",
+            "area_id": "north"
+          },
+          {
+            "time": 661.1,
+            "quantity": 33.1,
+            "id": "std024",
+            "area_id": "north"
+          },
+          {
+            "time": 668.3,
+            "quantity": 52.3,
+            "id": "hvy032",
+            "area_id": "north"
+          },
+          {
+            "time": 673.1,
+            "quantity": 38.6,
+            "id": "std025",
+            "area_id": "west"
+          },
+          {
+            "time": 682.6,
+            "quantity": 26.5,
+            "id": "std026",
+            "area_id": "north"
+          },
+          {
+            "time": 692.5,
+            "quantity": 31.9,
+            "id": "std027",
+            "area_id": "north"
+          },
+          {
+            "time": 697.9,
+            "quantity": 30.4,
+            "id": "std028",
+            "area_id": "north"
+          },
+          {
+            "time": 706.5,
+            "quantity": 53,
+            "id": "hvy033",
+            "area_id": "north"
+          },
+          {
+            "time": 708.2,
+            "quantity": 34.4,
+            "id": "std029",
+            "area_id": "north"
+          },
+          {
+            "time": 718.9,
+            "quantity": 66.9,
+            "id": "hvy034",
+            "area_id": "west"
+          },
+          {
+            "time": 733,
+            "quantity": 53.4,
+            "id": "hvy035",
+            "area_id": "north"
+          },
+          {
+            "time": 738.9,
+            "quantity": 66.6,
+            "id": "hvy036",
+            "area_id": "west"
+          },
+          {
+            "time": 740.6,
+            "quantity": 55.3,
+            "id": "hvy037",
+            "area_id": "west"
+          },
+          {
+            "time": 751.7,
+            "quantity": 39.1,
+            "id": "std030",
+            "area_id": "west"
+          },
+          {
+            "time": 800.3,
+            "quantity": 52.2,
+            "id": "hvy038",
+            "area_id": "north"
+          },
+          {
+            "time": 801.9,
+            "quantity": 33,
+            "id": "std031",
+            "area_id": "west"
+          },
+          {
+            "time": 820.7,
+            "quantity": 40.4,
+            "id": "std032",
+            "area_id": "north"
+          },
+          {
+            "time": 825.9,
+            "quantity": 35.9,
+            "id": "std033",
+            "area_id": "north"
+          }
+        ]
+      }
+    },
+    "peak": {
+      "3areas_quebec__133trucks_peak_day1_840min": {
+        "horizon": 840,
+        "trucks": 133,
+        "sources": [
+          {
+            "kind": "experiment",
+            "path": "configs/experiments/log_yard/3areas_quebec__133trucks_peak_day1_840min.yaml",
+            "sha256": "091e3e18420bdd760d6f3fb667c3064c7093dcd4b2ae3cd39f58b43818f4c117"
+          },
+          {
+            "kind": "yard",
+            "path": "configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml",
+            "sha256": "44e79885ade59280a24a42c712d7e5bfb0f8afc4376616fa7673e0e74dd455ce"
+          },
+          {
+            "kind": "truck_schedule",
+            "path": "configs/truck_schedules/3areas_quebec__133trucks_peak_day1_840min.yaml",
+            "sha256": "a451b32475e3335b8bdf98b380e0cf487ded779db4097a34fb5357c24abc985c"
+          },
+          {
+            "kind": "initial_conditions",
+            "path": "configs/initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml",
+            "sha256": "e4b54157fc10b3e56119756a1a7e7e4afeb09e9fded35c36413df203fd228096"
+          }
+        ],
+        "arrivals": [
+          {
+            "time": 1.7,
+            "quantity": 32.1,
+            "id": "std001",
+            "area_id": "north"
+          },
+          {
+            "time": 2.6,
+            "quantity": 87.5,
+            "id": "hvy001",
+            "area_id": "west"
+          },
+          {
+            "time": 10,
+            "quantity": 38.6,
+            "id": "std002",
+            "area_id": "north"
+          },
+          {
+            "time": 11.1,
+            "quantity": 34.4,
+            "id": "std003",
+            "area_id": "north"
+          },
+          {
+            "time": 12.4,
+            "quantity": 64.2,
+            "id": "hvy002",
+            "area_id": "north"
+          },
+          {
+            "time": 15.5,
+            "quantity": 51.9,
+            "id": "hvy003",
+            "area_id": "west"
+          },
+          {
+            "time": 18.3,
+            "quantity": 51.1,
+            "id": "hvy004",
+            "area_id": "west"
+          },
+          {
+            "time": 25,
+            "quantity": 39.8,
+            "id": "std004",
+            "area_id": "west"
+          },
+          {
+            "time": 51.1,
+            "quantity": 38.1,
+            "id": "std005",
+            "area_id": "west"
+          },
+          {
+            "time": 68.5,
+            "quantity": 64.7,
+            "id": "hvy005",
+            "area_id": "west"
+          },
+          {
+            "time": 80.6,
+            "quantity": 52.4,
+            "id": "hvy006",
+            "area_id": "north"
+          },
+          {
+            "time": 83.9,
+            "quantity": 37,
+            "id": "std006",
+            "area_id": "west"
+          },
+          {
+            "time": 84.1,
+            "quantity": 37.7,
+            "id": "std007",
+            "area_id": "west"
+          },
+          {
+            "time": 84.8,
+            "quantity": 52.1,
+            "id": "hvy007",
+            "area_id": "west"
+          },
+          {
+            "time": 87.5,
+            "quantity": 37.4,
+            "id": "std008",
+            "area_id": "west"
+          },
+          {
+            "time": 91.8,
+            "quantity": 35.3,
+            "id": "std009",
+            "area_id": "north"
+          },
+          {
+            "time": 103.1,
+            "quantity": 31.7,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 104.6,
+            "quantity": 37,
+            "id": "std010",
+            "area_id": "north"
+          },
+          {
+            "time": 106.9,
+            "quantity": 51.3,
+            "id": "hvy008",
+            "area_id": "north"
+          },
+          {
+            "time": 112.1,
+            "quantity": 61.9,
+            "id": "hvy009",
+            "area_id": "west"
+          },
+          {
+            "time": 122.6,
+            "quantity": 25.2,
+            "id": "hvy010",
+            "area_id": "west"
+          },
+          {
+            "time": 125.4,
+            "quantity": 60.8,
+            "id": "hvy011",
+            "area_id": "west"
+          },
+          {
+            "time": 126.2,
+            "quantity": 64.1,
+            "id": "hvy012",
+            "area_id": "west"
+          },
+          {
+            "time": 129.8,
+            "quantity": 53.8,
+            "id": "hvy013",
+            "area_id": "north"
+          },
+          {
+            "time": 136.8,
+            "quantity": 36.3,
+            "id": "std011",
+            "area_id": "north"
+          },
+          {
+            "time": 141.4,
+            "quantity": 40.8,
+            "id": "std012",
+            "area_id": "north"
+          },
+          {
+            "time": 141.7,
+            "quantity": 34.3,
+            "id": "std013",
+            "area_id": "north"
+          },
+          {
+            "time": 144.1,
+            "quantity": 36.4,
+            "id": "std014",
+            "area_id": "north"
+          },
+          {
+            "time": 150,
+            "quantity": 40.4,
+            "id": "std015",
+            "area_id": "west"
+          },
+          {
+            "time": 153.7,
+            "quantity": 58.7,
+            "id": "hvy014",
+            "area_id": "west"
+          },
+          {
+            "time": 158.8,
+            "quantity": 29.5,
+            "id": "std016",
+            "area_id": "west"
+          },
+          {
+            "time": 159.2,
+            "quantity": 25.5,
+            "id": "lt002",
+            "area_id": "scale"
+          },
+          {
+            "time": 165.5,
+            "quantity": 44.6,
+            "id": "std017",
+            "area_id": "west"
+          },
+          {
+            "time": 171.6,
+            "quantity": 81.5,
+            "id": "hvy015",
+            "area_id": "west"
+          },
+          {
+            "time": 174,
+            "quantity": 93.7,
+            "id": "hvy016",
+            "area_id": "north"
+          },
+          {
+            "time": 179.7,
+            "quantity": 31.8,
+            "id": "std018",
+            "area_id": "north"
+          },
+          {
+            "time": 189.7,
+            "quantity": 38.2,
+            "id": "std019",
+            "area_id": "west"
+          },
+          {
+            "time": 194.1,
+            "quantity": 44.7,
+            "id": "hvy017",
+            "area_id": "west"
+          },
+          {
+            "time": 203.5,
+            "quantity": 51.1,
+            "id": "hvy018",
+            "area_id": "north"
+          },
+          {
+            "time": 227.4,
+            "quantity": 39.7,
+            "id": "std020",
+            "area_id": "north"
+          },
+          {
+            "time": 235.3,
+            "quantity": 78.2,
+            "id": "hvy019",
+            "area_id": "west"
+          },
+          {
+            "time": 235.8,
+            "quantity": 77.7,
+            "id": "hvy020",
+            "area_id": "west"
+          },
+          {
+            "time": 251.4,
+            "quantity": 35,
+            "id": "std021",
+            "area_id": "north"
+          },
+          {
+            "time": 254.3,
+            "quantity": 73.4,
+            "id": "hvy021",
+            "area_id": "north"
+          },
+          {
+            "time": 261,
+            "quantity": 41.5,
+            "id": "std022",
+            "area_id": "west"
+          },
+          {
+            "time": 269.9,
+            "quantity": 49,
+            "id": "hvy022",
+            "area_id": "north"
+          },
+          {
+            "time": 270.8,
+            "quantity": 37.6,
+            "id": "std023",
+            "area_id": "west"
+          },
+          {
+            "time": 276.4,
+            "quantity": 38.8,
+            "id": "std024",
+            "area_id": "west"
+          },
+          {
+            "time": 276.8,
+            "quantity": 67.5,
+            "id": "hvy023",
+            "area_id": "west"
+          },
+          {
+            "time": 287.1,
+            "quantity": 34.9,
+            "id": "std025",
+            "area_id": "west"
+          },
+          {
+            "time": 289.5,
+            "quantity": 38.9,
+            "id": "std026",
+            "area_id": "north"
+          },
+          {
+            "time": 290.4,
+            "quantity": 40.4,
+            "id": "hvy024",
+            "area_id": "west"
+          },
+          {
+            "time": 305.4,
+            "quantity": 41.1,
+            "id": "std027",
+            "area_id": "west"
+          },
+          {
+            "time": 317.4,
+            "quantity": 28,
+            "id": "std028",
+            "area_id": "west"
+          },
+          {
+            "time": 331.1,
+            "quantity": 38.9,
+            "id": "std029",
+            "area_id": "west"
+          },
+          {
+            "time": 336.5,
+            "quantity": 38,
+            "id": "std030",
+            "area_id": "west"
+          },
+          {
+            "time": 336.9,
+            "quantity": 54.6,
+            "id": "hvy025",
+            "area_id": "north"
+          },
+          {
+            "time": 338.7,
+            "quantity": 34.6,
+            "id": "std031",
+            "area_id": "north"
+          },
+          {
+            "time": 343.6,
+            "quantity": 36.7,
+            "id": "std032",
+            "area_id": "west"
+          },
+          {
+            "time": 346.7,
+            "quantity": 53.3,
+            "id": "hvy026",
+            "area_id": "north"
+          },
+          {
+            "time": 350.4,
+            "quantity": 42,
+            "id": "std033",
+            "area_id": "west"
+          },
+          {
+            "time": 352.9,
+            "quantity": 50.5,
+            "id": "hvy027",
+            "area_id": "west"
+          },
+          {
+            "time": 353.3,
+            "quantity": 52.8,
+            "id": "hvy028",
+            "area_id": "north"
+          },
+          {
+            "time": 359,
+            "quantity": 39.6,
+            "id": "std034",
+            "area_id": "north"
+          },
+          {
+            "time": 359.2,
+            "quantity": 39.7,
+            "id": "std035",
+            "area_id": "west"
+          },
+          {
+            "time": 361.3,
+            "quantity": 35.2,
+            "id": "std036",
+            "area_id": "north"
+          },
+          {
+            "time": 363.4,
+            "quantity": 53.2,
+            "id": "hvy029",
+            "area_id": "west"
+          },
+          {
+            "time": 364.7,
+            "quantity": 50.5,
+            "id": "hvy030",
+            "area_id": "west"
+          },
+          {
+            "time": 377.3,
+            "quantity": 39.1,
+            "id": "std037",
+            "area_id": "west"
+          },
+          {
+            "time": 383.6,
+            "quantity": 38.9,
+            "id": "std038",
+            "area_id": "west"
+          },
+          {
+            "time": 384.3,
+            "quantity": 31.9,
+            "id": "lt003",
+            "area_id": "scale"
+          },
+          {
+            "time": 385.4,
+            "quantity": 54.5,
+            "id": "hvy031",
+            "area_id": "west"
+          },
+          {
+            "time": 387.9,
+            "quantity": 27.2,
+            "id": "std039",
+            "area_id": "north"
+          },
+          {
+            "time": 396.3,
+            "quantity": 13.7,
+            "id": "hvy032",
+            "area_id": "west"
+          },
+          {
+            "time": 397.7,
+            "quantity": 47.3,
+            "id": "std040",
+            "area_id": "north"
+          },
+          {
+            "time": 403.7,
+            "quantity": 39.3,
+            "id": "std041",
+            "area_id": "west"
+          },
+          {
+            "time": 406,
+            "quantity": 64.6,
+            "id": "hvy033",
+            "area_id": "west"
+          },
+          {
+            "time": 410.7,
+            "quantity": 39.2,
+            "id": "std042",
+            "area_id": "west"
+          },
+          {
+            "time": 413.1,
+            "quantity": 67.8,
+            "id": "hvy034",
+            "area_id": "north"
+          },
+          {
+            "time": 415.2,
+            "quantity": 41.5,
+            "id": "std043",
+            "area_id": "west"
+          },
+          {
+            "time": 415.9,
+            "quantity": 57.7,
+            "id": "hvy035",
+            "area_id": "west"
+          },
+          {
+            "time": 418.6,
+            "quantity": 61.2,
+            "id": "hvy036",
+            "area_id": "west"
+          },
+          {
+            "time": 441,
+            "quantity": 36.1,
+            "id": "std044",
+            "area_id": "west"
+          },
+          {
+            "time": 453.6,
+            "quantity": 50.9,
+            "id": "hvy037",
+            "area_id": "north"
+          },
+          {
+            "time": 465.9,
+            "quantity": 41.2,
+            "id": "hvy038",
+            "area_id": "west"
+          },
+          {
+            "time": 475.2,
+            "quantity": 48.4,
+            "id": "hvy039",
+            "area_id": "north"
+          },
+          {
+            "time": 491.7,
+            "quantity": 51.4,
+            "id": "hvy040",
+            "area_id": "north"
+          },
+          {
+            "time": 495.4,
+            "quantity": 34.7,
+            "id": "std045",
+            "area_id": "west"
+          },
+          {
+            "time": 505.8,
+            "quantity": 52.2,
+            "id": "hvy041",
+            "area_id": "north"
+          },
+          {
+            "time": 520.2,
+            "quantity": 56.8,
+            "id": "hvy042",
+            "area_id": "north"
+          },
+          {
+            "time": 526.7,
+            "quantity": 36.6,
+            "id": "std046",
+            "area_id": "north"
+          },
+          {
+            "time": 530.1,
+            "quantity": 34,
+            "id": "std047",
+            "area_id": "west"
+          },
+          {
+            "time": 543.3,
+            "quantity": 88.8,
+            "id": "hvy043",
+            "area_id": "north"
+          },
+          {
+            "time": 553.4,
+            "quantity": 50.3,
+            "id": "hvy044",
+            "area_id": "west"
+          },
+          {
+            "time": 556.1,
+            "quantity": 69.4,
+            "id": "hvy045",
+            "area_id": "west"
+          },
+          {
+            "time": 556.7,
+            "quantity": 67.1,
+            "id": "hvy046",
+            "area_id": "north"
+          },
+          {
+            "time": 557.6,
+            "quantity": 35.6,
+            "id": "std048",
+            "area_id": "north"
+          },
+          {
+            "time": 562.4,
+            "quantity": 47.1,
+            "id": "hvy047",
+            "area_id": "west"
+          },
+          {
+            "time": 577,
+            "quantity": 35.7,
+            "id": "std049",
+            "area_id": "west"
+          },
+          {
+            "time": 577.5,
+            "quantity": 87.8,
+            "id": "hvy048",
+            "area_id": "west"
+          },
+          {
+            "time": 596.4,
+            "quantity": 50.8,
+            "id": "hvy049",
+            "area_id": "north"
+          },
+          {
+            "time": 598.9,
+            "quantity": 32.1,
+            "id": "lt004",
+            "area_id": "scale"
+          },
+          {
+            "time": 600.6,
+            "quantity": 30.2,
+            "id": "std050",
+            "area_id": "west"
+          },
+          {
+            "time": 601.4,
+            "quantity": 40,
+            "id": "std051",
+            "area_id": "north"
+          },
+          {
+            "time": 606.7,
+            "quantity": 34,
+            "id": "std052",
+            "area_id": "north"
+          },
+          {
+            "time": 616.5,
+            "quantity": 35.4,
+            "id": "std053",
+            "area_id": "west"
+          },
+          {
+            "time": 632.8,
+            "quantity": 47.8,
+            "id": "hvy050",
+            "area_id": "north"
+          },
+          {
+            "time": 641.1,
+            "quantity": 24.9,
+            "id": "lt005",
+            "area_id": "scale"
+          },
+          {
+            "time": 649.7,
+            "quantity": 64,
+            "id": "hvy051",
+            "area_id": "north"
+          },
+          {
+            "time": 659.4,
+            "quantity": 30.2,
+            "id": "std054",
+            "area_id": "north"
+          },
+          {
+            "time": 660.8,
+            "quantity": 35,
+            "id": "std055",
+            "area_id": "west"
+          },
+          {
+            "time": 664,
+            "quantity": 79,
+            "id": "hvy052",
+            "area_id": "west"
+          },
+          {
+            "time": 711.9,
+            "quantity": 71.8,
+            "id": "hvy053",
+            "area_id": "west"
+          },
+          {
+            "time": 716.5,
+            "quantity": 33.9,
+            "id": "std056",
+            "area_id": "west"
+          },
+          {
+            "time": 718.8,
+            "quantity": 52.4,
+            "id": "hvy054",
+            "area_id": "west"
+          },
+          {
+            "time": 720,
+            "quantity": 42.2,
+            "id": "std057",
+            "area_id": "west"
+          },
+          {
+            "time": 720.1,
+            "quantity": 88.7,
+            "id": "hvy055",
+            "area_id": "north"
+          },
+          {
+            "time": 721.3,
+            "quantity": 54.7,
+            "id": "hvy056",
+            "area_id": "west"
+          },
+          {
+            "time": 722.4,
+            "quantity": 50.2,
+            "id": "hvy057",
+            "area_id": "west"
+          },
+          {
+            "time": 738.1,
+            "quantity": 48.1,
+            "id": "hvy058",
+            "area_id": "west"
+          },
+          {
+            "time": 745.2,
+            "quantity": 63.8,
+            "id": "hvy059",
+            "area_id": "west"
+          },
+          {
+            "time": 747.2,
+            "quantity": 37.5,
+            "id": "std058",
+            "area_id": "west"
+          },
+          {
+            "time": 748.4,
+            "quantity": 27.3,
+            "id": "std059",
+            "area_id": "west"
+          },
+          {
+            "time": 755.9,
+            "quantity": 49.9,
+            "id": "hvy060",
+            "area_id": "north"
+          },
+          {
+            "time": 759.4,
+            "quantity": 50.9,
+            "id": "hvy061",
+            "area_id": "west"
+          },
+          {
+            "time": 769.7,
+            "quantity": 66.1,
+            "id": "hvy062",
+            "area_id": "west"
+          },
+          {
+            "time": 787.4,
+            "quantity": 90.9,
+            "id": "hvy063",
+            "area_id": "north"
+          },
+          {
+            "time": 797.2,
+            "quantity": 74.8,
+            "id": "hvy064",
+            "area_id": "west"
+          },
+          {
+            "time": 798.7,
+            "quantity": 34.5,
+            "id": "std060",
+            "area_id": "north"
+          },
+          {
+            "time": 803.5,
+            "quantity": 34.5,
+            "id": "lt006",
+            "area_id": "scale"
+          },
+          {
+            "time": 813.9,
+            "quantity": 54,
+            "id": "hvy065",
+            "area_id": "west"
+          },
+          {
+            "time": 817.4,
+            "quantity": 72.1,
+            "id": "hvy066",
+            "area_id": "west"
+          },
+          {
+            "time": 818.5,
+            "quantity": 54.5,
+            "id": "hvy067",
+            "area_id": "north"
+          }
+        ]
+      },
+      "peak_seed_101": {
+        "horizon": 840,
+        "trucks": 143,
+        "sources": [],
+        "arrivals": [
+          {
+            "time": 1.1,
+            "quantity": 76.7,
+            "id": "hvy001",
+            "area_id": "west"
+          },
+          {
+            "time": 10.0,
+            "quantity": 32.7,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 13.0,
+            "quantity": 39.5,
+            "id": "std001",
+            "area_id": "west"
+          },
+          {
+            "time": 13.8,
+            "quantity": 40.3,
+            "id": "std002",
+            "area_id": "west"
+          },
+          {
+            "time": 19.6,
+            "quantity": 39.0,
+            "id": "std003",
+            "area_id": "west"
+          },
+          {
+            "time": 26.0,
+            "quantity": 35.8,
+            "id": "std004",
+            "area_id": "west"
+          },
+          {
+            "time": 27.2,
+            "quantity": 56.2,
+            "id": "hvy002",
+            "area_id": "west"
+          },
+          {
+            "time": 27.4,
+            "quantity": 36.2,
+            "id": "std005",
+            "area_id": "north"
+          },
+          {
+            "time": 51.0,
+            "quantity": 36.3,
+            "id": "std006",
+            "area_id": "west"
+          },
+          {
+            "time": 51.0,
+            "quantity": 37.0,
+            "id": "std007",
+            "area_id": "west"
+          },
+          {
+            "time": 51.2,
+            "quantity": 38.3,
+            "id": "std008",
+            "area_id": "west"
+          },
+          {
+            "time": 53.3,
+            "quantity": 31.4,
+            "id": "std009",
+            "area_id": "west"
+          },
+          {
+            "time": 55.2,
+            "quantity": 33.7,
+            "id": "std010",
+            "area_id": "north"
+          },
+          {
+            "time": 55.3,
+            "quantity": 36.3,
+            "id": "std011",
+            "area_id": "west"
+          },
+          {
+            "time": 66.6,
+            "quantity": 44.5,
+            "id": "hvy003",
+            "area_id": "west"
+          },
+          {
+            "time": 73.1,
+            "quantity": 75.7,
+            "id": "hvy004",
+            "area_id": "north"
+          },
+          {
+            "time": 74.4,
+            "quantity": 38.1,
+            "id": "std012",
+            "area_id": "north"
+          },
+          {
+            "time": 91.3,
+            "quantity": 34.1,
+            "id": "std013",
+            "area_id": "west"
+          },
+          {
+            "time": 100.5,
+            "quantity": 47.5,
+            "id": "hvy005",
+            "area_id": "west"
+          },
+          {
+            "time": 101.7,
+            "quantity": 54.6,
+            "id": "hvy006",
+            "area_id": "west"
+          },
+          {
+            "time": 106.9,
+            "quantity": 24.9,
+            "id": "lt002",
+            "area_id": "scale"
+          },
+          {
+            "time": 131.4,
+            "quantity": 32.1,
+            "id": "lt003",
+            "area_id": "scale"
+          },
+          {
+            "time": 136.6,
+            "quantity": 39.5,
+            "id": "std014",
+            "area_id": "west"
+          },
+          {
+            "time": 140.4,
+            "quantity": 63.3,
+            "id": "hvy007",
+            "area_id": "west"
+          },
+          {
+            "time": 142.1,
+            "quantity": 40.9,
+            "id": "std015",
+            "area_id": "west"
+          },
+          {
+            "time": 145.7,
+            "quantity": 44.5,
+            "id": "std016",
+            "area_id": "west"
+          },
+          {
+            "time": 154.4,
+            "quantity": 77.2,
+            "id": "hvy008",
+            "area_id": "west"
+          },
+          {
+            "time": 171.7,
+            "quantity": 39.1,
+            "id": "std017",
+            "area_id": "west"
+          },
+          {
+            "time": 178.1,
+            "quantity": 70.1,
+            "id": "hvy009",
+            "area_id": "north"
+          },
+          {
+            "time": 180.5,
+            "quantity": 53.5,
+            "id": "hvy010",
+            "area_id": "west"
+          },
+          {
+            "time": 195.2,
+            "quantity": 75.6,
+            "id": "hvy011",
+            "area_id": "west"
+          },
+          {
+            "time": 195.9,
+            "quantity": 41.3,
+            "id": "std018",
+            "area_id": "north"
+          },
+          {
+            "time": 203.5,
+            "quantity": 31.9,
+            "id": "std019",
+            "area_id": "north"
+          },
+          {
+            "time": 207.5,
+            "quantity": 38.1,
+            "id": "std020",
+            "area_id": "west"
+          },
+          {
+            "time": 211.8,
+            "quantity": 24.6,
+            "id": "lt004",
+            "area_id": "scale"
+          },
+          {
+            "time": 212.4,
+            "quantity": 33.6,
+            "id": "std021",
+            "area_id": "west"
+          },
+          {
+            "time": 213.9,
+            "quantity": 37.3,
+            "id": "std022",
+            "area_id": "west"
+          },
+          {
+            "time": 218.5,
+            "quantity": 53.7,
+            "id": "hvy012",
+            "area_id": "north"
+          },
+          {
+            "time": 220.0,
+            "quantity": 48.8,
+            "id": "hvy013",
+            "area_id": "north"
+          },
+          {
+            "time": 226.1,
+            "quantity": 35.3,
+            "id": "std023",
+            "area_id": "north"
+          },
+          {
+            "time": 227.8,
+            "quantity": 39.3,
+            "id": "std024",
+            "area_id": "west"
+          },
+          {
+            "time": 228.8,
+            "quantity": 61.6,
+            "id": "hvy014",
+            "area_id": "north"
+          },
+          {
+            "time": 231.6,
+            "quantity": 51.5,
+            "id": "hvy015",
+            "area_id": "north"
+          },
+          {
+            "time": 238.3,
+            "quantity": 66.9,
+            "id": "hvy016",
+            "area_id": "west"
+          },
+          {
+            "time": 238.8,
+            "quantity": 53.8,
+            "id": "hvy017",
+            "area_id": "north"
+          },
+          {
+            "time": 241.1,
+            "quantity": 37.3,
+            "id": "std025",
+            "area_id": "west"
+          },
+          {
+            "time": 245.5,
+            "quantity": 45.8,
+            "id": "std026",
+            "area_id": "west"
+          },
+          {
+            "time": 257.0,
+            "quantity": 61.6,
+            "id": "hvy018",
+            "area_id": "west"
+          },
+          {
+            "time": 257.3,
+            "quantity": 46.8,
+            "id": "std027",
+            "area_id": "north"
+          },
+          {
+            "time": 271.8,
+            "quantity": 32.7,
+            "id": "lt005",
+            "area_id": "scale"
+          },
+          {
+            "time": 272.4,
+            "quantity": 35.5,
+            "id": "std028",
+            "area_id": "west"
+          },
+          {
+            "time": 283.1,
+            "quantity": 41.4,
+            "id": "std029",
+            "area_id": "north"
+          },
+          {
+            "time": 283.8,
+            "quantity": 39.0,
+            "id": "std030",
+            "area_id": "west"
+          },
+          {
+            "time": 299.9,
+            "quantity": 30.9,
+            "id": "std031",
+            "area_id": "north"
+          },
+          {
+            "time": 303.7,
+            "quantity": 40.6,
+            "id": "std032",
+            "area_id": "west"
+          },
+          {
+            "time": 304.2,
+            "quantity": 71.2,
+            "id": "hvy019",
+            "area_id": "west"
+          },
+          {
+            "time": 304.9,
+            "quantity": 33.8,
+            "id": "std033",
+            "area_id": "west"
+          },
+          {
+            "time": 312.0,
+            "quantity": 51.0,
+            "id": "hvy020",
+            "area_id": "west"
+          },
+          {
+            "time": 312.2,
+            "quantity": 37.9,
+            "id": "std034",
+            "area_id": "west"
+          },
+          {
+            "time": 314.7,
+            "quantity": 49.8,
+            "id": "hvy021",
+            "area_id": "north"
+          },
+          {
+            "time": 320.8,
+            "quantity": 46.4,
+            "id": "std035",
+            "area_id": "north"
+          },
+          {
+            "time": 347.2,
+            "quantity": 33.2,
+            "id": "std036",
+            "area_id": "west"
+          },
+          {
+            "time": 348.6,
+            "quantity": 37.0,
+            "id": "std037",
+            "area_id": "north"
+          },
+          {
+            "time": 361.1,
+            "quantity": 51.3,
+            "id": "hvy022",
+            "area_id": "west"
+          },
+          {
+            "time": 378.4,
+            "quantity": 76.5,
+            "id": "hvy023",
+            "area_id": "west"
+          },
+          {
+            "time": 379.7,
+            "quantity": 42.8,
+            "id": "hvy024",
+            "area_id": "north"
+          },
+          {
+            "time": 382.2,
+            "quantity": 52.0,
+            "id": "hvy025",
+            "area_id": "west"
+          },
+          {
+            "time": 385.7,
+            "quantity": 68.9,
+            "id": "hvy026",
+            "area_id": "west"
+          },
+          {
+            "time": 392.3,
+            "quantity": 70.7,
+            "id": "hvy027",
+            "area_id": "west"
+          },
+          {
+            "time": 395.0,
+            "quantity": 42.4,
+            "id": "hvy028",
+            "area_id": "north"
+          },
+          {
+            "time": 400.9,
+            "quantity": 50.3,
+            "id": "hvy029",
+            "area_id": "north"
+          },
+          {
+            "time": 406.0,
+            "quantity": 86.1,
+            "id": "hvy030",
+            "area_id": "west"
+          },
+          {
+            "time": 412.4,
+            "quantity": 24.6,
+            "id": "lt006",
+            "area_id": "scale"
+          },
+          {
+            "time": 414.1,
+            "quantity": 38.0,
+            "id": "std038",
+            "area_id": "west"
+          },
+          {
+            "time": 433.1,
+            "quantity": 60.3,
+            "id": "hvy031",
+            "area_id": "west"
+          },
+          {
+            "time": 434.6,
+            "quantity": 49.3,
+            "id": "hvy032",
+            "area_id": "west"
+          },
+          {
+            "time": 449.0,
+            "quantity": 51.3,
+            "id": "hvy033",
+            "area_id": "west"
+          },
+          {
+            "time": 459.2,
+            "quantity": 52.8,
+            "id": "hvy034",
+            "area_id": "west"
+          },
+          {
+            "time": 460.2,
+            "quantity": 52.3,
+            "id": "hvy035",
+            "area_id": "north"
+          },
+          {
+            "time": 467.7,
+            "quantity": 39.8,
+            "id": "std039",
+            "area_id": "west"
+          },
+          {
+            "time": 473.8,
+            "quantity": 41.3,
+            "id": "std040",
+            "area_id": "west"
+          },
+          {
+            "time": 474.9,
+            "quantity": 54.9,
+            "id": "hvy036",
+            "area_id": "west"
+          },
+          {
+            "time": 485.1,
+            "quantity": 60.7,
+            "id": "hvy037",
+            "area_id": "west"
+          },
+          {
+            "time": 501.9,
+            "quantity": 48.4,
+            "id": "hvy038",
+            "area_id": "west"
+          },
+          {
+            "time": 502.2,
+            "quantity": 45.0,
+            "id": "hvy039",
+            "area_id": "west"
+          },
+          {
+            "time": 502.7,
+            "quantity": 24.2,
+            "id": "lt007",
+            "area_id": "scale"
+          },
+          {
+            "time": 503.0,
+            "quantity": 25.0,
+            "id": "lt008",
+            "area_id": "scale"
+          },
+          {
+            "time": 505.8,
+            "quantity": 37.2,
+            "id": "std041",
+            "area_id": "west"
+          },
+          {
+            "time": 508.4,
+            "quantity": 38.0,
+            "id": "std042",
+            "area_id": "west"
+          },
+          {
+            "time": 508.7,
+            "quantity": 38.6,
+            "id": "std043",
+            "area_id": "west"
+          },
+          {
+            "time": 511.8,
+            "quantity": 59.8,
+            "id": "hvy040",
+            "area_id": "west"
+          },
+          {
+            "time": 515.2,
+            "quantity": 72.0,
+            "id": "hvy041",
+            "area_id": "north"
+          },
+          {
+            "time": 520.9,
+            "quantity": 46.5,
+            "id": "std044",
+            "area_id": "north"
+          },
+          {
+            "time": 541.1,
+            "quantity": 30.2,
+            "id": "std045",
+            "area_id": "north"
+          },
+          {
+            "time": 552.8,
+            "quantity": 27.6,
+            "id": "std046",
+            "area_id": "north"
+          },
+          {
+            "time": 561.2,
+            "quantity": 76.8,
+            "id": "hvy042",
+            "area_id": "west"
+          },
+          {
+            "time": 585.0,
+            "quantity": 87.6,
+            "id": "hvy043",
+            "area_id": "west"
+          },
+          {
+            "time": 587.4,
+            "quantity": 24.5,
+            "id": "std047",
+            "area_id": "west"
+          },
+          {
+            "time": 606.3,
+            "quantity": 39.4,
+            "id": "std048",
+            "area_id": "west"
+          },
+          {
+            "time": 622.1,
+            "quantity": 44.0,
+            "id": "std049",
+            "area_id": "west"
+          },
+          {
+            "time": 626.3,
+            "quantity": 35.0,
+            "id": "std050",
+            "area_id": "north"
+          },
+          {
+            "time": 626.8,
+            "quantity": 25.1,
+            "id": "std051",
+            "area_id": "north"
+          },
+          {
+            "time": 630.7,
+            "quantity": 69.2,
+            "id": "hvy044",
+            "area_id": "west"
+          },
+          {
+            "time": 639.3,
+            "quantity": 35.8,
+            "id": "std052",
+            "area_id": "north"
+          },
+          {
+            "time": 642.8,
+            "quantity": 31.4,
+            "id": "std053",
+            "area_id": "west"
+          },
+          {
+            "time": 644.0,
+            "quantity": 38.1,
+            "id": "std054",
+            "area_id": "west"
+          },
+          {
+            "time": 644.7,
+            "quantity": 67.3,
+            "id": "hvy045",
+            "area_id": "west"
+          },
+          {
+            "time": 648.1,
+            "quantity": 67.4,
+            "id": "hvy046",
+            "area_id": "north"
+          },
+          {
+            "time": 650.5,
+            "quantity": 67.9,
+            "id": "hvy047",
+            "area_id": "north"
+          },
+          {
+            "time": 651.2,
+            "quantity": 47.3,
+            "id": "hvy048",
+            "area_id": "west"
+          },
+          {
+            "time": 664.6,
+            "quantity": 85.2,
+            "id": "hvy049",
+            "area_id": "north"
+          },
+          {
+            "time": 668.0,
+            "quantity": 40.0,
+            "id": "std055",
+            "area_id": "north"
+          },
+          {
+            "time": 670.2,
+            "quantity": 41.8,
+            "id": "std056",
+            "area_id": "north"
+          },
+          {
+            "time": 690.6,
+            "quantity": 43.4,
+            "id": "std057",
+            "area_id": "west"
+          },
+          {
+            "time": 694.0,
+            "quantity": 48.2,
+            "id": "hvy050",
+            "area_id": "west"
+          },
+          {
+            "time": 694.9,
+            "quantity": 55.2,
+            "id": "hvy051",
+            "area_id": "west"
+          },
+          {
+            "time": 700.9,
+            "quantity": 59.1,
+            "id": "hvy052",
+            "area_id": "north"
+          },
+          {
+            "time": 718.2,
+            "quantity": 35.5,
+            "id": "std058",
+            "area_id": "north"
+          },
+          {
+            "time": 718.3,
+            "quantity": 35.1,
+            "id": "std059",
+            "area_id": "north"
+          },
+          {
+            "time": 719.3,
+            "quantity": 69.3,
+            "id": "hvy053",
+            "area_id": "north"
+          },
+          {
+            "time": 728.0,
+            "quantity": 41.7,
+            "id": "std060",
+            "area_id": "west"
+          },
+          {
+            "time": 728.7,
+            "quantity": 60.2,
+            "id": "hvy054",
+            "area_id": "west"
+          },
+          {
+            "time": 736.3,
+            "quantity": 74.0,
+            "id": "hvy055",
+            "area_id": "north"
+          },
+          {
+            "time": 750.1,
+            "quantity": 61.3,
+            "id": "hvy056",
+            "area_id": "west"
+          },
+          {
+            "time": 757.6,
+            "quantity": 44.6,
+            "id": "hvy057",
+            "area_id": "west"
+          },
+          {
+            "time": 765.0,
+            "quantity": 66.5,
+            "id": "hvy058",
+            "area_id": "north"
+          },
+          {
+            "time": 765.7,
+            "quantity": 67.5,
+            "id": "hvy059",
+            "area_id": "north"
+          },
+          {
+            "time": 776.3,
+            "quantity": 52.0,
+            "id": "hvy060",
+            "area_id": "west"
+          },
+          {
+            "time": 776.3,
+            "quantity": 30.2,
+            "id": "std061",
+            "area_id": "north"
+          },
+          {
+            "time": 778.1,
+            "quantity": 30.5,
+            "id": "std062",
+            "area_id": "north"
+          },
+          {
+            "time": 780.0,
+            "quantity": 33.4,
+            "id": "std063",
+            "area_id": "west"
+          },
+          {
+            "time": 781.5,
+            "quantity": 45.5,
+            "id": "hvy061",
+            "area_id": "west"
+          },
+          {
+            "time": 782.1,
+            "quantity": 31.1,
+            "id": "std064",
+            "area_id": "north"
+          },
+          {
+            "time": 793.0,
+            "quantity": 64.3,
+            "id": "hvy062",
+            "area_id": "west"
+          },
+          {
+            "time": 798.7,
+            "quantity": 34.9,
+            "id": "std065",
+            "area_id": "west"
+          },
+          {
+            "time": 798.7,
+            "quantity": 39.3,
+            "id": "std066",
+            "area_id": "west"
+          },
+          {
+            "time": 801.8,
+            "quantity": 45.1,
+            "id": "hvy063",
+            "area_id": "west"
+          },
+          {
+            "time": 822.3,
+            "quantity": 74.0,
+            "id": "hvy064",
+            "area_id": "north"
+          },
+          {
+            "time": 822.8,
+            "quantity": 45.3,
+            "id": "std067",
+            "area_id": "north"
+          },
+          {
+            "time": 832.9,
+            "quantity": 36.8,
+            "id": "std068",
+            "area_id": "north"
+          },
+          {
+            "time": 837.7,
+            "quantity": 35.6,
+            "id": "std069",
+            "area_id": "west"
+          },
+          {
+            "time": 838.9,
+            "quantity": 51.5,
+            "id": "hvy065",
+            "area_id": "west"
+          },
+          {
+            "time": 839.5,
+            "quantity": 74.4,
+            "id": "hvy066",
+            "area_id": "north"
+          }
+        ]
+      },
+      "peak_seed_102": {
+        "horizon": 840,
+        "trucks": 115,
+        "sources": [],
+        "arrivals": [
+          {
+            "time": 1.9,
+            "quantity": 39.7,
+            "id": "std001",
+            "area_id": "west"
+          },
+          {
+            "time": 5.6,
+            "quantity": 60.5,
+            "id": "hvy001",
+            "area_id": "west"
+          },
+          {
+            "time": 11.5,
+            "quantity": 64.6,
+            "id": "hvy002",
+            "area_id": "west"
+          },
+          {
+            "time": 12.5,
+            "quantity": 35.4,
+            "id": "std002",
+            "area_id": "north"
+          },
+          {
+            "time": 12.9,
+            "quantity": 35.0,
+            "id": "std003",
+            "area_id": "north"
+          },
+          {
+            "time": 36.2,
+            "quantity": 34.9,
+            "id": "std004",
+            "area_id": "west"
+          },
+          {
+            "time": 37.8,
+            "quantity": 35.7,
+            "id": "std005",
+            "area_id": "north"
+          },
+          {
+            "time": 43.9,
+            "quantity": 53.2,
+            "id": "hvy003",
+            "area_id": "west"
+          },
+          {
+            "time": 45.0,
+            "quantity": 38.0,
+            "id": "std006",
+            "area_id": "west"
+          },
+          {
+            "time": 45.8,
+            "quantity": 54.1,
+            "id": "hvy004",
+            "area_id": "west"
+          },
+          {
+            "time": 46.8,
+            "quantity": 51.8,
+            "id": "hvy005",
+            "area_id": "north"
+          },
+          {
+            "time": 46.9,
+            "quantity": 36.3,
+            "id": "std007",
+            "area_id": "north"
+          },
+          {
+            "time": 50.5,
+            "quantity": 39.4,
+            "id": "std008",
+            "area_id": "west"
+          },
+          {
+            "time": 57.5,
+            "quantity": 22.0,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 60.4,
+            "quantity": 34.4,
+            "id": "std009",
+            "area_id": "north"
+          },
+          {
+            "time": 65.5,
+            "quantity": 68.4,
+            "id": "hvy006",
+            "area_id": "west"
+          },
+          {
+            "time": 69.9,
+            "quantity": 43.9,
+            "id": "std010",
+            "area_id": "north"
+          },
+          {
+            "time": 87.9,
+            "quantity": 43.1,
+            "id": "std011",
+            "area_id": "west"
+          },
+          {
+            "time": 110.0,
+            "quantity": 40.0,
+            "id": "std012",
+            "area_id": "west"
+          },
+          {
+            "time": 114.9,
+            "quantity": 53.6,
+            "id": "hvy007",
+            "area_id": "west"
+          },
+          {
+            "time": 154.7,
+            "quantity": 42.8,
+            "id": "std013",
+            "area_id": "west"
+          },
+          {
+            "time": 162.9,
+            "quantity": 52.5,
+            "id": "hvy008",
+            "area_id": "west"
+          },
+          {
+            "time": 164.4,
+            "quantity": 51.6,
+            "id": "hvy009",
+            "area_id": "north"
+          },
+          {
+            "time": 188.7,
+            "quantity": 41.3,
+            "id": "std014",
+            "area_id": "west"
+          },
+          {
+            "time": 192.8,
+            "quantity": 47.7,
+            "id": "hvy010",
+            "area_id": "west"
+          },
+          {
+            "time": 212.3,
+            "quantity": 39.4,
+            "id": "std015",
+            "area_id": "west"
+          },
+          {
+            "time": 244.7,
+            "quantity": 68.6,
+            "id": "hvy011",
+            "area_id": "north"
+          },
+          {
+            "time": 245.3,
+            "quantity": 39.2,
+            "id": "std016",
+            "area_id": "west"
+          },
+          {
+            "time": 248.5,
+            "quantity": 37.6,
+            "id": "std017",
+            "area_id": "west"
+          },
+          {
+            "time": 251.7,
+            "quantity": 33.6,
+            "id": "std018",
+            "area_id": "west"
+          },
+          {
+            "time": 253.2,
+            "quantity": 36.0,
+            "id": "std019",
+            "area_id": "west"
+          },
+          {
+            "time": 255.3,
+            "quantity": 87.2,
+            "id": "hvy012",
+            "area_id": "north"
+          },
+          {
+            "time": 256.7,
+            "quantity": 40.0,
+            "id": "std020",
+            "area_id": "west"
+          },
+          {
+            "time": 257.8,
+            "quantity": 69.7,
+            "id": "hvy013",
+            "area_id": "west"
+          },
+          {
+            "time": 259.5,
+            "quantity": 40.0,
+            "id": "std021",
+            "area_id": "north"
+          },
+          {
+            "time": 264.4,
+            "quantity": 73.0,
+            "id": "hvy014",
+            "area_id": "north"
+          },
+          {
+            "time": 270.8,
+            "quantity": 34.0,
+            "id": "std022",
+            "area_id": "west"
+          },
+          {
+            "time": 274.0,
+            "quantity": 63.2,
+            "id": "hvy015",
+            "area_id": "west"
+          },
+          {
+            "time": 284.5,
+            "quantity": 70.5,
+            "id": "hvy016",
+            "area_id": "west"
+          },
+          {
+            "time": 286.3,
+            "quantity": 47.2,
+            "id": "std023",
+            "area_id": "north"
+          },
+          {
+            "time": 292.5,
+            "quantity": 56.9,
+            "id": "hvy017",
+            "area_id": "north"
+          },
+          {
+            "time": 294.5,
+            "quantity": 48.7,
+            "id": "hvy018",
+            "area_id": "north"
+          },
+          {
+            "time": 315.2,
+            "quantity": 35.5,
+            "id": "std024",
+            "area_id": "west"
+          },
+          {
+            "time": 318.3,
+            "quantity": 46.0,
+            "id": "std025",
+            "area_id": "north"
+          },
+          {
+            "time": 329.1,
+            "quantity": 49.5,
+            "id": "hvy019",
+            "area_id": "north"
+          },
+          {
+            "time": 331.7,
+            "quantity": 53.3,
+            "id": "hvy020",
+            "area_id": "north"
+          },
+          {
+            "time": 337.3,
+            "quantity": 37.3,
+            "id": "std026",
+            "area_id": "north"
+          },
+          {
+            "time": 337.6,
+            "quantity": 51.7,
+            "id": "hvy021",
+            "area_id": "north"
+          },
+          {
+            "time": 338.9,
+            "quantity": 76.1,
+            "id": "hvy022",
+            "area_id": "west"
+          },
+          {
+            "time": 359.2,
+            "quantity": 43.2,
+            "id": "std027",
+            "area_id": "west"
+          },
+          {
+            "time": 361.0,
+            "quantity": 34.8,
+            "id": "std028",
+            "area_id": "north"
+          },
+          {
+            "time": 366.3,
+            "quantity": 24.9,
+            "id": "lt002",
+            "area_id": "scale"
+          },
+          {
+            "time": 369.9,
+            "quantity": 38.5,
+            "id": "std029",
+            "area_id": "west"
+          },
+          {
+            "time": 374.1,
+            "quantity": 25.1,
+            "id": "lt003",
+            "area_id": "scale"
+          },
+          {
+            "time": 384.9,
+            "quantity": 68.9,
+            "id": "hvy023",
+            "area_id": "west"
+          },
+          {
+            "time": 389.8,
+            "quantity": 52.4,
+            "id": "hvy024",
+            "area_id": "north"
+          },
+          {
+            "time": 390.8,
+            "quantity": 59.3,
+            "id": "hvy025",
+            "area_id": "west"
+          },
+          {
+            "time": 393.3,
+            "quantity": 51.6,
+            "id": "hvy026",
+            "area_id": "north"
+          },
+          {
+            "time": 408.7,
+            "quantity": 58.2,
+            "id": "hvy027",
+            "area_id": "west"
+          },
+          {
+            "time": 410.6,
+            "quantity": 37.7,
+            "id": "std030",
+            "area_id": "north"
+          },
+          {
+            "time": 422.1,
+            "quantity": 51.4,
+            "id": "hvy028",
+            "area_id": "west"
+          },
+          {
+            "time": 443.6,
+            "quantity": 53.0,
+            "id": "hvy029",
+            "area_id": "west"
+          },
+          {
+            "time": 448.9,
+            "quantity": 38.2,
+            "id": "std031",
+            "area_id": "west"
+          },
+          {
+            "time": 454.7,
+            "quantity": 74.7,
+            "id": "hvy030",
+            "area_id": "north"
+          },
+          {
+            "time": 459.2,
+            "quantity": 42.1,
+            "id": "std032",
+            "area_id": "west"
+          },
+          {
+            "time": 464.8,
+            "quantity": 80.4,
+            "id": "hvy031",
+            "area_id": "north"
+          },
+          {
+            "time": 482.3,
+            "quantity": 25.3,
+            "id": "lt004",
+            "area_id": "scale"
+          },
+          {
+            "time": 483.2,
+            "quantity": 40.1,
+            "id": "std033",
+            "area_id": "west"
+          },
+          {
+            "time": 494.7,
+            "quantity": 31.5,
+            "id": "std034",
+            "area_id": "west"
+          },
+          {
+            "time": 496.4,
+            "quantity": 36.4,
+            "id": "std035",
+            "area_id": "west"
+          },
+          {
+            "time": 504.5,
+            "quantity": 66.1,
+            "id": "hvy032",
+            "area_id": "north"
+          },
+          {
+            "time": 518.7,
+            "quantity": 44.6,
+            "id": "hvy033",
+            "area_id": "west"
+          },
+          {
+            "time": 536.7,
+            "quantity": 34.5,
+            "id": "std036",
+            "area_id": "west"
+          },
+          {
+            "time": 538.0,
+            "quantity": 37.6,
+            "id": "std037",
+            "area_id": "west"
+          },
+          {
+            "time": 550.4,
+            "quantity": 39.4,
+            "id": "std038",
+            "area_id": "west"
+          },
+          {
+            "time": 557.4,
+            "quantity": 52.7,
+            "id": "hvy034",
+            "area_id": "west"
+          },
+          {
+            "time": 567.3,
+            "quantity": 72.8,
+            "id": "hvy035",
+            "area_id": "north"
+          },
+          {
+            "time": 568.4,
+            "quantity": 86.4,
+            "id": "hvy036",
+            "area_id": "north"
+          },
+          {
+            "time": 615.0,
+            "quantity": 46.1,
+            "id": "std039",
+            "area_id": "west"
+          },
+          {
+            "time": 615.6,
+            "quantity": 34.1,
+            "id": "std040",
+            "area_id": "north"
+          },
+          {
+            "time": 617.6,
+            "quantity": 54.9,
+            "id": "hvy037",
+            "area_id": "north"
+          },
+          {
+            "time": 622.8,
+            "quantity": 40.8,
+            "id": "std041",
+            "area_id": "west"
+          },
+          {
+            "time": 648.3,
+            "quantity": 74.4,
+            "id": "hvy038",
+            "area_id": "west"
+          },
+          {
+            "time": 666.9,
+            "quantity": 40.6,
+            "id": "std042",
+            "area_id": "west"
+          },
+          {
+            "time": 686.6,
+            "quantity": 32.1,
+            "id": "std043",
+            "area_id": "west"
+          },
+          {
+            "time": 699.7,
+            "quantity": 45.5,
+            "id": "hvy039",
+            "area_id": "west"
+          },
+          {
+            "time": 707.8,
+            "quantity": 23.5,
+            "id": "lt005",
+            "area_id": "scale"
+          },
+          {
+            "time": 710.7,
+            "quantity": 34.7,
+            "id": "std044",
+            "area_id": "west"
+          },
+          {
+            "time": 715.4,
+            "quantity": 81.8,
+            "id": "hvy040",
+            "area_id": "north"
+          },
+          {
+            "time": 723.1,
+            "quantity": 45.6,
+            "id": "hvy041",
+            "area_id": "west"
+          },
+          {
+            "time": 728.2,
+            "quantity": 34.5,
+            "id": "lt006",
+            "area_id": "scale"
+          },
+          {
+            "time": 741.2,
+            "quantity": 34.0,
+            "id": "std045",
+            "area_id": "west"
+          },
+          {
+            "time": 741.2,
+            "quantity": 35.6,
+            "id": "std046",
+            "area_id": "west"
+          },
+          {
+            "time": 741.9,
+            "quantity": 32.4,
+            "id": "std047",
+            "area_id": "west"
+          },
+          {
+            "time": 742.9,
+            "quantity": 37.5,
+            "id": "std048",
+            "area_id": "west"
+          },
+          {
+            "time": 745.7,
+            "quantity": 45.5,
+            "id": "hvy042",
+            "area_id": "west"
+          },
+          {
+            "time": 746.7,
+            "quantity": 52.8,
+            "id": "hvy043",
+            "area_id": "north"
+          },
+          {
+            "time": 764.5,
+            "quantity": 57.8,
+            "id": "hvy044",
+            "area_id": "west"
+          },
+          {
+            "time": 767.7,
+            "quantity": 36.0,
+            "id": "std049",
+            "area_id": "west"
+          },
+          {
+            "time": 780.1,
+            "quantity": 49.4,
+            "id": "hvy045",
+            "area_id": "north"
+          },
+          {
+            "time": 785.8,
+            "quantity": 37.2,
+            "id": "std050",
+            "area_id": "north"
+          },
+          {
+            "time": 788.2,
+            "quantity": 82.9,
+            "id": "hvy046",
+            "area_id": "north"
+          },
+          {
+            "time": 788.4,
+            "quantity": 24.2,
+            "id": "lt007",
+            "area_id": "scale"
+          },
+          {
+            "time": 789.2,
+            "quantity": 76.9,
+            "id": "hvy047",
+            "area_id": "west"
+          },
+          {
+            "time": 800.4,
+            "quantity": 51.2,
+            "id": "hvy048",
+            "area_id": "north"
+          },
+          {
+            "time": 808.5,
+            "quantity": 37.8,
+            "id": "std051",
+            "area_id": "west"
+          },
+          {
+            "time": 809.1,
+            "quantity": 71.6,
+            "id": "hvy049",
+            "area_id": "west"
+          },
+          {
+            "time": 812.7,
+            "quantity": 27.3,
+            "id": "std052",
+            "area_id": "north"
+          },
+          {
+            "time": 819.1,
+            "quantity": 80.2,
+            "id": "hvy050",
+            "area_id": "west"
+          },
+          {
+            "time": 821.0,
+            "quantity": 31.4,
+            "id": "lt008",
+            "area_id": "scale"
+          },
+          {
+            "time": 821.8,
+            "quantity": 67.9,
+            "id": "hvy051",
+            "area_id": "west"
+          },
+          {
+            "time": 822.6,
+            "quantity": 47.7,
+            "id": "hvy052",
+            "area_id": "north"
+          },
+          {
+            "time": 823.0,
+            "quantity": 59.2,
+            "id": "hvy053",
+            "area_id": "north"
+          },
+          {
+            "time": 836.3,
+            "quantity": 67.1,
+            "id": "hvy054",
+            "area_id": "north"
+          },
+          {
+            "time": 838.7,
+            "quantity": 62.4,
+            "id": "hvy055",
+            "area_id": "west"
+          }
+        ]
+      }
+    }
+  },
+  "validation": {
+    "regular": {
+      "3areas_quebec__075trucks_validation_day3_840min": {
+        "horizon": 840,
+        "trucks": 75,
+        "sources": [
+          {
+            "kind": "experiment",
+            "path": "configs/experiments/log_yard/3areas_quebec__075trucks_validation_day3_840min.yaml",
+            "sha256": "cacefbfe38fb6b5b0cd06b6f0fca2cffdd1660bd9d202888b109aa44fa7b82db"
+          },
+          {
+            "kind": "yard",
+            "path": "configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml",
+            "sha256": "44e79885ade59280a24a42c712d7e5bfb0f8afc4376616fa7673e0e74dd455ce"
+          },
+          {
+            "kind": "truck_schedule",
+            "path": "configs/truck_schedules/3areas_quebec__075trucks_validation_day3_840min.yaml",
+            "sha256": "58c0af42ad8e0626cb98a335761683c05cd8bead5caf2ba1bfd3d6d4b2c1865a"
+          },
+          {
+            "kind": "initial_conditions",
+            "path": "configs/initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml",
+            "sha256": "e4b54157fc10b3e56119756a1a7e7e4afeb09e9fded35c36413df203fd228096"
+          }
+        ],
+        "arrivals": [
+          {
+            "time": 5.6,
+            "quantity": 48.3,
+            "id": "hvy001",
+            "area_id": "west"
+          },
+          {
+            "time": 10.4,
+            "quantity": 30,
+            "id": "std001",
+            "area_id": "north"
+          },
+          {
+            "time": 11.1,
+            "quantity": 81.3,
+            "id": "hvy002",
+            "area_id": "north"
+          },
+          {
+            "time": 29.5,
+            "quantity": 37.8,
+            "id": "std002",
+            "area_id": "west"
+          },
+          {
+            "time": 30.3,
+            "quantity": 32.3,
+            "id": "std003",
+            "area_id": "west"
+          },
+          {
+            "time": 33.5,
+            "quantity": 46.7,
+            "id": "std004",
+            "area_id": "north"
+          },
+          {
+            "time": 54.4,
+            "quantity": 22,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 56.5,
+            "quantity": 64.7,
+            "id": "hvy003",
+            "area_id": "west"
+          },
+          {
+            "time": 94.4,
+            "quantity": 65,
+            "id": "hvy004",
+            "area_id": "west"
+          },
+          {
+            "time": 98.5,
+            "quantity": 33,
+            "id": "std005",
+            "area_id": "west"
+          },
+          {
+            "time": 103.7,
+            "quantity": 33.9,
+            "id": "std006",
+            "area_id": "north"
+          },
+          {
+            "time": 123.3,
+            "quantity": 34.6,
+            "id": "std007",
+            "area_id": "west"
+          },
+          {
+            "time": 133.3,
+            "quantity": 35.8,
+            "id": "std008",
+            "area_id": "west"
+          },
+          {
+            "time": 166.4,
+            "quantity": 38.4,
+            "id": "std009",
+            "area_id": "west"
+          },
+          {
+            "time": 169.3,
+            "quantity": 68.6,
+            "id": "hvy005",
+            "area_id": "north"
+          },
+          {
+            "time": 186.2,
+            "quantity": 71.1,
+            "id": "hvy006",
+            "area_id": "west"
+          },
+          {
+            "time": 194.1,
+            "quantity": 22,
+            "id": "lt002",
+            "area_id": "scale"
+          },
+          {
+            "time": 197.1,
+            "quantity": 90.4,
+            "id": "hvy007",
+            "area_id": "north"
+          },
+          {
+            "time": 198.3,
+            "quantity": 39.3,
+            "id": "std010",
+            "area_id": "west"
+          },
+          {
+            "time": 210,
+            "quantity": 81.1,
+            "id": "hvy008",
+            "area_id": "west"
+          },
+          {
+            "time": 241.5,
+            "quantity": 45.7,
+            "id": "hvy009",
+            "area_id": "west"
+          },
+          {
+            "time": 244.6,
+            "quantity": 71.5,
+            "id": "hvy010",
+            "area_id": "north"
+          },
+          {
+            "time": 246.2,
+            "quantity": 35.6,
+            "id": "std011",
+            "area_id": "north"
+          },
+          {
+            "time": 247.5,
+            "quantity": 92.6,
+            "id": "hvy011",
+            "area_id": "north"
+          },
+          {
+            "time": 267.2,
+            "quantity": 46.6,
+            "id": "std012",
+            "area_id": "north"
+          },
+          {
+            "time": 268.5,
+            "quantity": 47.8,
+            "id": "std013",
+            "area_id": "north"
+          },
+          {
+            "time": 275.1,
+            "quantity": 60.7,
+            "id": "hvy012",
+            "area_id": "west"
+          },
+          {
+            "time": 277.8,
+            "quantity": 85.2,
+            "id": "hvy013",
+            "area_id": "west"
+          },
+          {
+            "time": 304.2,
+            "quantity": 79.6,
+            "id": "hvy014",
+            "area_id": "west"
+          },
+          {
+            "time": 305.9,
+            "quantity": 39.3,
+            "id": "std014",
+            "area_id": "west"
+          },
+          {
+            "time": 306.3,
+            "quantity": 32.9,
+            "id": "std015",
+            "area_id": "west"
+          },
+          {
+            "time": 307.7,
+            "quantity": 35.1,
+            "id": "std016",
+            "area_id": "west"
+          },
+          {
+            "time": 309.6,
+            "quantity": 41.7,
+            "id": "std017",
+            "area_id": "west"
+          },
+          {
+            "time": 318.9,
+            "quantity": 72.6,
+            "id": "hvy015",
+            "area_id": "north"
+          },
+          {
+            "time": 324.4,
+            "quantity": 51.5,
+            "id": "hvy016",
+            "area_id": "west"
+          },
+          {
+            "time": 330.3,
+            "quantity": 50.5,
+            "id": "hvy017",
+            "area_id": "west"
+          },
+          {
+            "time": 344.3,
+            "quantity": 78.1,
+            "id": "hvy018",
+            "area_id": "west"
+          },
+          {
+            "time": 346.6,
+            "quantity": 37,
+            "id": "std018",
+            "area_id": "west"
+          },
+          {
+            "time": 356.3,
+            "quantity": 62.1,
+            "id": "hvy019",
+            "area_id": "west"
+          },
+          {
+            "time": 426.1,
+            "quantity": 34.9,
+            "id": "std019",
+            "area_id": "west"
+          },
+          {
+            "time": 428.5,
+            "quantity": 78.6,
+            "id": "hvy020",
+            "area_id": "west"
+          },
+          {
+            "time": 433.2,
+            "quantity": 35.3,
+            "id": "std020",
+            "area_id": "west"
+          },
+          {
+            "time": 433.2,
+            "quantity": 38.3,
+            "id": "std021",
+            "area_id": "west"
+          },
+          {
+            "time": 447.6,
+            "quantity": 59.7,
+            "id": "hvy021",
+            "area_id": "west"
+          },
+          {
+            "time": 448.2,
+            "quantity": 47.8,
+            "id": "hvy022",
+            "area_id": "west"
+          },
+          {
+            "time": 448.3,
+            "quantity": 48.8,
+            "id": "hvy023",
+            "area_id": "north"
+          },
+          {
+            "time": 465,
+            "quantity": 54.7,
+            "id": "hvy024",
+            "area_id": "north"
+          },
+          {
+            "time": 475.4,
+            "quantity": 61,
+            "id": "hvy025",
+            "area_id": "west"
+          },
+          {
+            "time": 509.7,
+            "quantity": 38.8,
+            "id": "std022",
+            "area_id": "west"
+          },
+          {
+            "time": 511.8,
+            "quantity": 61.2,
+            "id": "hvy026",
+            "area_id": "west"
+          },
+          {
+            "time": 517.8,
+            "quantity": 70.1,
+            "id": "hvy027",
+            "area_id": "west"
+          },
+          {
+            "time": 535,
+            "quantity": 29.6,
+            "id": "lt003",
+            "area_id": "scale"
+          },
+          {
+            "time": 537.2,
+            "quantity": 69.5,
+            "id": "hvy028",
+            "area_id": "west"
+          },
+          {
+            "time": 582.7,
+            "quantity": 36.8,
+            "id": "std023",
+            "area_id": "west"
+          },
+          {
+            "time": 585.3,
+            "quantity": 31.5,
+            "id": "std024",
+            "area_id": "west"
+          },
+          {
+            "time": 591.4,
+            "quantity": 30.9,
+            "id": "std025",
+            "area_id": "west"
+          },
+          {
+            "time": 591.4,
+            "quantity": 36.5,
+            "id": "std026",
+            "area_id": "west"
+          },
+          {
+            "time": 591.9,
+            "quantity": 30.9,
+            "id": "std027",
+            "area_id": "north"
+          },
+          {
+            "time": 599.6,
+            "quantity": 33.1,
+            "id": "std028",
+            "area_id": "west"
+          },
+          {
+            "time": 613.4,
+            "quantity": 63.2,
+            "id": "hvy029",
+            "area_id": "west"
+          },
+          {
+            "time": 615.7,
+            "quantity": 32.6,
+            "id": "std029",
+            "area_id": "west"
+          },
+          {
+            "time": 626.9,
+            "quantity": 31,
+            "id": "std030",
+            "area_id": "north"
+          },
+          {
+            "time": 627.3,
+            "quantity": 33.6,
+            "id": "std031",
+            "area_id": "west"
+          },
+          {
+            "time": 632.7,
+            "quantity": 66.5,
+            "id": "hvy030",
+            "area_id": "west"
+          },
+          {
+            "time": 646.7,
+            "quantity": 44.4,
+            "id": "std032",
+            "area_id": "west"
+          },
+          {
+            "time": 648.3,
+            "quantity": 57.6,
+            "id": "hvy031",
+            "area_id": "west"
+          },
+          {
+            "time": 691.8,
+            "quantity": 36.5,
+            "id": "std033",
+            "area_id": "west"
+          },
+          {
+            "time": 696.5,
+            "quantity": 40.4,
+            "id": "std034",
+            "area_id": "west"
+          },
+          {
+            "time": 707.2,
+            "quantity": 47.6,
+            "id": "std035",
+            "area_id": "north"
+          },
+          {
+            "time": 738.8,
+            "quantity": 76.6,
+            "id": "hvy032",
+            "area_id": "north"
+          },
+          {
+            "time": 750.1,
+            "quantity": 37.5,
+            "id": "std036",
+            "area_id": "north"
+          },
+          {
+            "time": 756.9,
+            "quantity": 29.5,
+            "id": "std037",
+            "area_id": "west"
+          },
+          {
+            "time": 757.4,
+            "quantity": 39.5,
+            "id": "std038",
+            "area_id": "west"
+          },
+          {
+            "time": 829.6,
+            "quantity": 61.1,
+            "id": "hvy033",
+            "area_id": "west"
+          },
+          {
+            "time": 836.2,
+            "quantity": 34.8,
+            "id": "lt004",
+            "area_id": "scale"
+          }
+        ]
+      },
+      "3areas_quebec__078trucks_validation_day2_840min": {
+        "horizon": 840,
+        "trucks": 78,
+        "sources": [
+          {
+            "kind": "experiment",
+            "path": "configs/experiments/log_yard/3areas_quebec__078trucks_validation_day2_840min.yaml",
+            "sha256": "28f259576f1a8a14b786130aff647234dce7b8819498c721baaf339090dc5315"
+          },
+          {
+            "kind": "yard",
+            "path": "configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml",
+            "sha256": "44e79885ade59280a24a42c712d7e5bfb0f8afc4376616fa7673e0e74dd455ce"
+          },
+          {
+            "kind": "truck_schedule",
+            "path": "configs/truck_schedules/3areas_quebec__078trucks_validation_day2_840min.yaml",
+            "sha256": "9f41194987f6c8ace1dbfe311e148735a457b5f90d3fb80d503950baf7e183e3"
+          },
+          {
+            "kind": "initial_conditions",
+            "path": "configs/initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml",
+            "sha256": "e4b54157fc10b3e56119756a1a7e7e4afeb09e9fded35c36413df203fd228096"
+          }
+        ],
+        "arrivals": [
+          {
+            "time": 33,
+            "quantity": 35.3,
+            "id": "std001",
+            "area_id": "west"
+          },
+          {
+            "time": 33,
+            "quantity": 40.2,
+            "id": "std002",
+            "area_id": "west"
+          },
+          {
+            "time": 38.6,
+            "quantity": 32.2,
+            "id": "std003",
+            "area_id": "north"
+          },
+          {
+            "time": 73,
+            "quantity": 33.3,
+            "id": "std004",
+            "area_id": "north"
+          },
+          {
+            "time": 75.4,
+            "quantity": 34.5,
+            "id": "std005",
+            "area_id": "north"
+          },
+          {
+            "time": 77.7,
+            "quantity": 32.6,
+            "id": "std006",
+            "area_id": "north"
+          },
+          {
+            "time": 89.8,
+            "quantity": 74.9,
+            "id": "hvy001",
+            "area_id": "west"
+          },
+          {
+            "time": 97,
+            "quantity": 53,
+            "id": "hvy002",
+            "area_id": "north"
+          },
+          {
+            "time": 153.2,
+            "quantity": 39.1,
+            "id": "std007",
+            "area_id": "west"
+          },
+          {
+            "time": 178.1,
+            "quantity": 42.6,
+            "id": "hvy003",
+            "area_id": "west"
+          },
+          {
+            "time": 210.4,
+            "quantity": 36.8,
+            "id": "std008",
+            "area_id": "north"
+          },
+          {
+            "time": 211,
+            "quantity": 32.8,
+            "id": "std009",
+            "area_id": "north"
+          },
+          {
+            "time": 219.4,
+            "quantity": 54.4,
+            "id": "hvy004",
+            "area_id": "north"
+          },
+          {
+            "time": 220.4,
+            "quantity": 53.6,
+            "id": "hvy005",
+            "area_id": "west"
+          },
+          {
+            "time": 221.8,
+            "quantity": 69.3,
+            "id": "hvy006",
+            "area_id": "north"
+          },
+          {
+            "time": 232.4,
+            "quantity": 35.1,
+            "id": "std010",
+            "area_id": "north"
+          },
+          {
+            "time": 235.4,
+            "quantity": 34.4,
+            "id": "std011",
+            "area_id": "west"
+          },
+          {
+            "time": 252.3,
+            "quantity": 41.5,
+            "id": "std012",
+            "area_id": "west"
+          },
+          {
+            "time": 278.5,
+            "quantity": 25.7,
+            "id": "std013",
+            "area_id": "north"
+          },
+          {
+            "time": 301.3,
+            "quantity": 36.7,
+            "id": "std014",
+            "area_id": "west"
+          },
+          {
+            "time": 302.5,
+            "quantity": 34.1,
+            "id": "std015",
+            "area_id": "north"
+          },
+          {
+            "time": 315.1,
+            "quantity": 51.8,
+            "id": "hvy007",
+            "area_id": "north"
+          },
+          {
+            "time": 316.9,
+            "quantity": 47,
+            "id": "hvy008",
+            "area_id": "north"
+          },
+          {
+            "time": 337.5,
+            "quantity": 58.4,
+            "id": "hvy009",
+            "area_id": "west"
+          },
+          {
+            "time": 339.3,
+            "quantity": 59.6,
+            "id": "hvy010",
+            "area_id": "west"
+          },
+          {
+            "time": 340.3,
+            "quantity": 46.6,
+            "id": "hvy011",
+            "area_id": "west"
+          },
+          {
+            "time": 347.6,
+            "quantity": 61.5,
+            "id": "hvy012",
+            "area_id": "west"
+          },
+          {
+            "time": 360.3,
+            "quantity": 49.3,
+            "id": "hvy013",
+            "area_id": "west"
+          },
+          {
+            "time": 381.4,
+            "quantity": 52.8,
+            "id": "hvy014",
+            "area_id": "north"
+          },
+          {
+            "time": 385.7,
+            "quantity": 50,
+            "id": "hvy015",
+            "area_id": "west"
+          },
+          {
+            "time": 405.5,
+            "quantity": 32.2,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 407.1,
+            "quantity": 54.9,
+            "id": "hvy016",
+            "area_id": "north"
+          },
+          {
+            "time": 412.3,
+            "quantity": 53.9,
+            "id": "hvy017",
+            "area_id": "west"
+          },
+          {
+            "time": 427.3,
+            "quantity": 97.5,
+            "id": "hvy018",
+            "area_id": "west"
+          },
+          {
+            "time": 438.9,
+            "quantity": 39.6,
+            "id": "std016",
+            "area_id": "west"
+          },
+          {
+            "time": 448.1,
+            "quantity": 67.1,
+            "id": "hvy019",
+            "area_id": "north"
+          },
+          {
+            "time": 452.7,
+            "quantity": 32.2,
+            "id": "std017",
+            "area_id": "north"
+          },
+          {
+            "time": 457.6,
+            "quantity": 38.5,
+            "id": "std018",
+            "area_id": "west"
+          },
+          {
+            "time": 469.4,
+            "quantity": 42.6,
+            "id": "std019",
+            "area_id": "west"
+          },
+          {
+            "time": 473.9,
+            "quantity": 52.2,
+            "id": "hvy020",
+            "area_id": "north"
+          },
+          {
+            "time": 477.2,
+            "quantity": 35.7,
+            "id": "std020",
+            "area_id": "north"
+          },
+          {
+            "time": 485.5,
+            "quantity": 33.5,
+            "id": "std021",
+            "area_id": "west"
+          },
+          {
+            "time": 498,
+            "quantity": 33.1,
+            "id": "std022",
+            "area_id": "north"
+          },
+          {
+            "time": 502.2,
+            "quantity": 48.6,
+            "id": "hvy021",
+            "area_id": "north"
+          },
+          {
+            "time": 526.1,
+            "quantity": 40.1,
+            "id": "hvy022",
+            "area_id": "west"
+          },
+          {
+            "time": 527.3,
+            "quantity": 47,
+            "id": "hvy023",
+            "area_id": "north"
+          },
+          {
+            "time": 557.9,
+            "quantity": 53.5,
+            "id": "hvy024",
+            "area_id": "west"
+          },
+          {
+            "time": 559,
+            "quantity": 70.9,
+            "id": "hvy025",
+            "area_id": "west"
+          },
+          {
+            "time": 560,
+            "quantity": 33.1,
+            "id": "std023",
+            "area_id": "north"
+          },
+          {
+            "time": 564.7,
+            "quantity": 78.9,
+            "id": "hvy026",
+            "area_id": "west"
+          },
+          {
+            "time": 572.4,
+            "quantity": 67.9,
+            "id": "hvy027",
+            "area_id": "west"
+          },
+          {
+            "time": 573.4,
+            "quantity": 46.4,
+            "id": "std024",
+            "area_id": "north"
+          },
+          {
+            "time": 582.5,
+            "quantity": 31.1,
+            "id": "std025",
+            "area_id": "west"
+          },
+          {
+            "time": 583.1,
+            "quantity": 39.7,
+            "id": "std026",
+            "area_id": "west"
+          },
+          {
+            "time": 623,
+            "quantity": 65.1,
+            "id": "hvy028",
+            "area_id": "west"
+          },
+          {
+            "time": 625.5,
+            "quantity": 88.3,
+            "id": "hvy029",
+            "area_id": "west"
+          },
+          {
+            "time": 626.2,
+            "quantity": 43.1,
+            "id": "std027",
+            "area_id": "west"
+          },
+          {
+            "time": 626.8,
+            "quantity": 68.6,
+            "id": "hvy030",
+            "area_id": "north"
+          },
+          {
+            "time": 648.7,
+            "quantity": 39.5,
+            "id": "std028",
+            "area_id": "north"
+          },
+          {
+            "time": 655.6,
+            "quantity": 63.1,
+            "id": "hvy031",
+            "area_id": "north"
+          },
+          {
+            "time": 663.1,
+            "quantity": 48.5,
+            "id": "hvy032",
+            "area_id": "west"
+          },
+          {
+            "time": 665.9,
+            "quantity": 36.4,
+            "id": "std029",
+            "area_id": "west"
+          },
+          {
+            "time": 669.8,
+            "quantity": 30.8,
+            "id": "std030",
+            "area_id": "north"
+          },
+          {
+            "time": 692.9,
+            "quantity": 39,
+            "id": "std031",
+            "area_id": "west"
+          },
+          {
+            "time": 696.3,
+            "quantity": 38.8,
+            "id": "std032",
+            "area_id": "west"
+          },
+          {
+            "time": 712.4,
+            "quantity": 70.4,
+            "id": "hvy033",
+            "area_id": "north"
+          },
+          {
+            "time": 718,
+            "quantity": 50.4,
+            "id": "hvy034",
+            "area_id": "west"
+          },
+          {
+            "time": 748.7,
+            "quantity": 38.7,
+            "id": "std033",
+            "area_id": "north"
+          },
+          {
+            "time": 755,
+            "quantity": 97.6,
+            "id": "hvy035",
+            "area_id": "north"
+          },
+          {
+            "time": 785.5,
+            "quantity": 69.9,
+            "id": "hvy036",
+            "area_id": "north"
+          },
+          {
+            "time": 787.6,
+            "quantity": 31.4,
+            "id": "hvy037",
+            "area_id": "west"
+          },
+          {
+            "time": 799.9,
+            "quantity": 81.4,
+            "id": "hvy038",
+            "area_id": "west"
+          },
+          {
+            "time": 800.8,
+            "quantity": 87.2,
+            "id": "hvy039",
+            "area_id": "north"
+          },
+          {
+            "time": 805.7,
+            "quantity": 34.5,
+            "id": "std034",
+            "area_id": "north"
+          },
+          {
+            "time": 814.3,
+            "quantity": 40.6,
+            "id": "std035",
+            "area_id": "west"
+          },
+          {
+            "time": 815.6,
+            "quantity": 45.1,
+            "id": "hvy040",
+            "area_id": "north"
+          },
+          {
+            "time": 818.4,
+            "quantity": 40.8,
+            "id": "hvy041",
+            "area_id": "west"
+          },
+          {
+            "time": 818.5,
+            "quantity": 46.2,
+            "id": "hvy042",
+            "area_id": "north"
+          }
+        ]
+      },
+      "3areas_quebec__081trucks_validation_day1_840min": {
+        "horizon": 840,
+        "trucks": 81,
+        "sources": [
+          {
+            "kind": "experiment",
+            "path": "configs/experiments/log_yard/3areas_quebec__081trucks_validation_day1_840min.yaml",
+            "sha256": "2035d8d02fff998a9107af0da7af183d3c9dc48f23f8b132dbf8d36aeef963a8"
+          },
+          {
+            "kind": "yard",
+            "path": "configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml",
+            "sha256": "44e79885ade59280a24a42c712d7e5bfb0f8afc4376616fa7673e0e74dd455ce"
+          },
+          {
+            "kind": "truck_schedule",
+            "path": "configs/truck_schedules/3areas_quebec__081trucks_validation_day1_840min.yaml",
+            "sha256": "70aa0fb9b0ea5860c256b099a6160d281099ca60778c31c95e3f33bec3562b47"
+          },
+          {
+            "kind": "initial_conditions",
+            "path": "configs/initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml",
+            "sha256": "e4b54157fc10b3e56119756a1a7e7e4afeb09e9fded35c36413df203fd228096"
+          }
+        ],
+        "arrivals": [
+          {
+            "time": 12.5,
+            "quantity": 63.2,
+            "id": "hvy001",
+            "area_id": "west"
+          },
+          {
+            "time": 14.6,
+            "quantity": 52.8,
+            "id": "hvy002",
+            "area_id": "west"
+          },
+          {
+            "time": 33.3,
+            "quantity": 46.1,
+            "id": "std001",
+            "area_id": "north"
+          },
+          {
+            "time": 33.8,
+            "quantity": 25.7,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 36.1,
+            "quantity": 72.1,
+            "id": "hvy003",
+            "area_id": "north"
+          },
+          {
+            "time": 50,
+            "quantity": 62.2,
+            "id": "hvy004",
+            "area_id": "north"
+          },
+          {
+            "time": 62.4,
+            "quantity": 62.5,
+            "id": "hvy005",
+            "area_id": "west"
+          },
+          {
+            "time": 83.5,
+            "quantity": 89.7,
+            "id": "hvy006",
+            "area_id": "north"
+          },
+          {
+            "time": 88.4,
+            "quantity": 35.1,
+            "id": "std002",
+            "area_id": "west"
+          },
+          {
+            "time": 88.6,
+            "quantity": 42.3,
+            "id": "std003",
+            "area_id": "west"
+          },
+          {
+            "time": 106.2,
+            "quantity": 61.4,
+            "id": "hvy007",
+            "area_id": "west"
+          },
+          {
+            "time": 106.2,
+            "quantity": 77.1,
+            "id": "hvy008",
+            "area_id": "west"
+          },
+          {
+            "time": 118,
+            "quantity": 30.8,
+            "id": "std004",
+            "area_id": "north"
+          },
+          {
+            "time": 129.3,
+            "quantity": 63.8,
+            "id": "hvy009",
+            "area_id": "west"
+          },
+          {
+            "time": 140.6,
+            "quantity": 41.5,
+            "id": "std005",
+            "area_id": "west"
+          },
+          {
+            "time": 146.8,
+            "quantity": 31.9,
+            "id": "lt002",
+            "area_id": "scale"
+          },
+          {
+            "time": 195,
+            "quantity": 55.5,
+            "id": "hvy010",
+            "area_id": "west"
+          },
+          {
+            "time": 199.3,
+            "quantity": 33.9,
+            "id": "std006",
+            "area_id": "west"
+          },
+          {
+            "time": 200.7,
+            "quantity": 85.6,
+            "id": "hvy011",
+            "area_id": "west"
+          },
+          {
+            "time": 203.3,
+            "quantity": 35.9,
+            "id": "std007",
+            "area_id": "west"
+          },
+          {
+            "time": 203.3,
+            "quantity": 38.7,
+            "id": "std008",
+            "area_id": "west"
+          },
+          {
+            "time": 213.3,
+            "quantity": 83,
+            "id": "hvy012",
+            "area_id": "north"
+          },
+          {
+            "time": 235.2,
+            "quantity": 87.7,
+            "id": "hvy013",
+            "area_id": "west"
+          },
+          {
+            "time": 240.1,
+            "quantity": 37.6,
+            "id": "std009",
+            "area_id": "west"
+          },
+          {
+            "time": 253.8,
+            "quantity": 52.2,
+            "id": "hvy014",
+            "area_id": "west"
+          },
+          {
+            "time": 266.7,
+            "quantity": 22,
+            "id": "lt003",
+            "area_id": "scale"
+          },
+          {
+            "time": 267,
+            "quantity": 38.4,
+            "id": "std010",
+            "area_id": "west"
+          },
+          {
+            "time": 267.1,
+            "quantity": 43.3,
+            "id": "std011",
+            "area_id": "west"
+          },
+          {
+            "time": 272.8,
+            "quantity": 34,
+            "id": "lt004",
+            "area_id": "scale"
+          },
+          {
+            "time": 284,
+            "quantity": 40.3,
+            "id": "std012",
+            "area_id": "west"
+          },
+          {
+            "time": 286.8,
+            "quantity": 41.5,
+            "id": "std013",
+            "area_id": "north"
+          },
+          {
+            "time": 287.6,
+            "quantity": 36.2,
+            "id": "std014",
+            "area_id": "west"
+          },
+          {
+            "time": 307,
+            "quantity": 34.1,
+            "id": "std015",
+            "area_id": "west"
+          },
+          {
+            "time": 308.9,
+            "quantity": 47.9,
+            "id": "std016",
+            "area_id": "north"
+          },
+          {
+            "time": 313.4,
+            "quantity": 25.3,
+            "id": "lt005",
+            "area_id": "scale"
+          },
+          {
+            "time": 327.1,
+            "quantity": 39.9,
+            "id": "std017",
+            "area_id": "north"
+          },
+          {
+            "time": 342.8,
+            "quantity": 42.3,
+            "id": "std018",
+            "area_id": "west"
+          },
+          {
+            "time": 343.4,
+            "quantity": 30.7,
+            "id": "std019",
+            "area_id": "north"
+          },
+          {
+            "time": 346.2,
+            "quantity": 41.2,
+            "id": "std020",
+            "area_id": "west"
+          },
+          {
+            "time": 355.5,
+            "quantity": 31.5,
+            "id": "lt006",
+            "area_id": "scale"
+          },
+          {
+            "time": 359.5,
+            "quantity": 51.3,
+            "id": "hvy015",
+            "area_id": "west"
+          },
+          {
+            "time": 376.4,
+            "quantity": 63.5,
+            "id": "hvy016",
+            "area_id": "west"
+          },
+          {
+            "time": 391.5,
+            "quantity": 70.7,
+            "id": "hvy017",
+            "area_id": "west"
+          },
+          {
+            "time": 434.7,
+            "quantity": 60.1,
+            "id": "hvy018",
+            "area_id": "west"
+          },
+          {
+            "time": 441.6,
+            "quantity": 70.1,
+            "id": "hvy019",
+            "area_id": "north"
+          },
+          {
+            "time": 447.6,
+            "quantity": 46.7,
+            "id": "hvy020",
+            "area_id": "west"
+          },
+          {
+            "time": 451.7,
+            "quantity": 39.8,
+            "id": "std021",
+            "area_id": "west"
+          },
+          {
+            "time": 468.4,
+            "quantity": 33.6,
+            "id": "std022",
+            "area_id": "west"
+          },
+          {
+            "time": 549.4,
+            "quantity": 36.2,
+            "id": "std023",
+            "area_id": "west"
+          },
+          {
+            "time": 551.6,
+            "quantity": 41.9,
+            "id": "std024",
+            "area_id": "north"
+          },
+          {
+            "time": 555.1,
+            "quantity": 63,
+            "id": "hvy021",
+            "area_id": "west"
+          },
+          {
+            "time": 571.8,
+            "quantity": 58,
+            "id": "hvy022",
+            "area_id": "north"
+          },
+          {
+            "time": 582.1,
+            "quantity": 37.8,
+            "id": "std025",
+            "area_id": "north"
+          },
+          {
+            "time": 590.9,
+            "quantity": 36.7,
+            "id": "std026",
+            "area_id": "north"
+          },
+          {
+            "time": 591.1,
+            "quantity": 39.3,
+            "id": "std027",
+            "area_id": "west"
+          },
+          {
+            "time": 602.4,
+            "quantity": 39.9,
+            "id": "std028",
+            "area_id": "north"
+          },
+          {
+            "time": 604.4,
+            "quantity": 69.6,
+            "id": "hvy023",
+            "area_id": "west"
+          },
+          {
+            "time": 612.5,
+            "quantity": 52.7,
+            "id": "hvy024",
+            "area_id": "west"
+          },
+          {
+            "time": 620.4,
+            "quantity": 57,
+            "id": "hvy025",
+            "area_id": "west"
+          },
+          {
+            "time": 632.6,
+            "quantity": 56.4,
+            "id": "hvy026",
+            "area_id": "north"
+          },
+          {
+            "time": 633.7,
+            "quantity": 56.6,
+            "id": "hvy027",
+            "area_id": "west"
+          },
+          {
+            "time": 649,
+            "quantity": 34.3,
+            "id": "lt007",
+            "area_id": "scale"
+          },
+          {
+            "time": 667.3,
+            "quantity": 41.1,
+            "id": "std029",
+            "area_id": "west"
+          },
+          {
+            "time": 712,
+            "quantity": 54.5,
+            "id": "hvy028",
+            "area_id": "north"
+          },
+          {
+            "time": 712.5,
+            "quantity": 52.9,
+            "id": "hvy029",
+            "area_id": "north"
+          },
+          {
+            "time": 733.9,
+            "quantity": 61.2,
+            "id": "hvy030",
+            "area_id": "north"
+          },
+          {
+            "time": 735.4,
+            "quantity": 37.2,
+            "id": "std030",
+            "area_id": "north"
+          },
+          {
+            "time": 751.1,
+            "quantity": 52.4,
+            "id": "hvy031",
+            "area_id": "north"
+          },
+          {
+            "time": 763.1,
+            "quantity": 35.5,
+            "id": "std031",
+            "area_id": "north"
+          },
+          {
+            "time": 763.9,
+            "quantity": 49.6,
+            "id": "hvy032",
+            "area_id": "north"
+          },
+          {
+            "time": 771.8,
+            "quantity": 45.5,
+            "id": "hvy033",
+            "area_id": "north"
+          },
+          {
+            "time": 787.9,
+            "quantity": 38.2,
+            "id": "std032",
+            "area_id": "north"
+          },
+          {
+            "time": 788.4,
+            "quantity": 39.1,
+            "id": "std033",
+            "area_id": "west"
+          },
+          {
+            "time": 794.9,
+            "quantity": 27.5,
+            "id": "std034",
+            "area_id": "north"
+          },
+          {
+            "time": 811.3,
+            "quantity": 33.3,
+            "id": "std035",
+            "area_id": "west"
+          },
+          {
+            "time": 816.5,
+            "quantity": 53,
+            "id": "hvy034",
+            "area_id": "north"
+          },
+          {
+            "time": 821.4,
+            "quantity": 30,
+            "id": "std036",
+            "area_id": "west"
+          },
+          {
+            "time": 823.9,
+            "quantity": 82.6,
+            "id": "hvy035",
+            "area_id": "north"
+          },
+          {
+            "time": 826.8,
+            "quantity": 60.7,
+            "id": "hvy036",
+            "area_id": "west"
+          },
+          {
+            "time": 837.5,
+            "quantity": 35.6,
+            "id": "std037",
+            "area_id": "north"
+          },
+          {
+            "time": 837.5,
+            "quantity": 36.9,
+            "id": "std038",
+            "area_id": "west"
+          }
+        ]
+      }
+    },
+    "peak": {
+      "peak_seed_201": {
+        "horizon": 840,
+        "trucks": 148,
+        "sources": [],
+        "arrivals": [
+          {
+            "time": 0.7,
+            "quantity": 35.6,
+            "id": "std001",
+            "area_id": "west"
+          },
+          {
+            "time": 2.6,
+            "quantity": 27.4,
+            "id": "hvy001",
+            "area_id": "west"
+          },
+          {
+            "time": 10.2,
+            "quantity": 52.9,
+            "id": "hvy002",
+            "area_id": "west"
+          },
+          {
+            "time": 10.8,
+            "quantity": 54.2,
+            "id": "hvy003",
+            "area_id": "west"
+          },
+          {
+            "time": 11.4,
+            "quantity": 37.5,
+            "id": "std002",
+            "area_id": "west"
+          },
+          {
+            "time": 17.6,
+            "quantity": 45.3,
+            "id": "hvy004",
+            "area_id": "west"
+          },
+          {
+            "time": 20.5,
+            "quantity": 31.3,
+            "id": "std003",
+            "area_id": "north"
+          },
+          {
+            "time": 25.0,
+            "quantity": 34.2,
+            "id": "std004",
+            "area_id": "west"
+          },
+          {
+            "time": 25.3,
+            "quantity": 39.0,
+            "id": "std005",
+            "area_id": "west"
+          },
+          {
+            "time": 31.8,
+            "quantity": 38.3,
+            "id": "std006",
+            "area_id": "north"
+          },
+          {
+            "time": 44.0,
+            "quantity": 38.5,
+            "id": "std007",
+            "area_id": "west"
+          },
+          {
+            "time": 51.8,
+            "quantity": 14.4,
+            "id": "hvy005",
+            "area_id": "west"
+          },
+          {
+            "time": 66.8,
+            "quantity": 53.1,
+            "id": "hvy006",
+            "area_id": "north"
+          },
+          {
+            "time": 67.5,
+            "quantity": 39.7,
+            "id": "std008",
+            "area_id": "west"
+          },
+          {
+            "time": 67.6,
+            "quantity": 46.7,
+            "id": "std009",
+            "area_id": "north"
+          },
+          {
+            "time": 76.1,
+            "quantity": 33.1,
+            "id": "std010",
+            "area_id": "north"
+          },
+          {
+            "time": 88.5,
+            "quantity": 38.5,
+            "id": "std011",
+            "area_id": "west"
+          },
+          {
+            "time": 102.8,
+            "quantity": 35.4,
+            "id": "std012",
+            "area_id": "north"
+          },
+          {
+            "time": 111.7,
+            "quantity": 41.6,
+            "id": "std013",
+            "area_id": "west"
+          },
+          {
+            "time": 117.3,
+            "quantity": 49.9,
+            "id": "hvy007",
+            "area_id": "west"
+          },
+          {
+            "time": 117.9,
+            "quantity": 66.8,
+            "id": "hvy008",
+            "area_id": "north"
+          },
+          {
+            "time": 148.6,
+            "quantity": 34.8,
+            "id": "std014",
+            "area_id": "north"
+          },
+          {
+            "time": 148.6,
+            "quantity": 37.4,
+            "id": "std015",
+            "area_id": "west"
+          },
+          {
+            "time": 156.8,
+            "quantity": 99.6,
+            "id": "hvy009",
+            "area_id": "west"
+          },
+          {
+            "time": 170.9,
+            "quantity": 34.2,
+            "id": "std016",
+            "area_id": "north"
+          },
+          {
+            "time": 173.0,
+            "quantity": 36.2,
+            "id": "std017",
+            "area_id": "west"
+          },
+          {
+            "time": 182.7,
+            "quantity": 53.1,
+            "id": "hvy010",
+            "area_id": "west"
+          },
+          {
+            "time": 185.2,
+            "quantity": 54.1,
+            "id": "hvy011",
+            "area_id": "north"
+          },
+          {
+            "time": 197.0,
+            "quantity": 25.7,
+            "id": "std018",
+            "area_id": "west"
+          },
+          {
+            "time": 207.3,
+            "quantity": 60.7,
+            "id": "hvy012",
+            "area_id": "west"
+          },
+          {
+            "time": 216.9,
+            "quantity": 26.7,
+            "id": "hvy013",
+            "area_id": "west"
+          },
+          {
+            "time": 230.6,
+            "quantity": 53.7,
+            "id": "hvy014",
+            "area_id": "north"
+          },
+          {
+            "time": 231.8,
+            "quantity": 51.8,
+            "id": "hvy015",
+            "area_id": "north"
+          },
+          {
+            "time": 237.2,
+            "quantity": 39.4,
+            "id": "std019",
+            "area_id": "west"
+          },
+          {
+            "time": 237.3,
+            "quantity": 51.9,
+            "id": "hvy016",
+            "area_id": "west"
+          },
+          {
+            "time": 237.7,
+            "quantity": 34.3,
+            "id": "std020",
+            "area_id": "west"
+          },
+          {
+            "time": 250.4,
+            "quantity": 64.9,
+            "id": "hvy017",
+            "area_id": "west"
+          },
+          {
+            "time": 251.4,
+            "quantity": 25.8,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 251.8,
+            "quantity": 38.7,
+            "id": "std021",
+            "area_id": "west"
+          },
+          {
+            "time": 261.1,
+            "quantity": 36.3,
+            "id": "std022",
+            "area_id": "west"
+          },
+          {
+            "time": 262.2,
+            "quantity": 51.0,
+            "id": "hvy018",
+            "area_id": "north"
+          },
+          {
+            "time": 272.4,
+            "quantity": 36.7,
+            "id": "std023",
+            "area_id": "north"
+          },
+          {
+            "time": 272.6,
+            "quantity": 35.1,
+            "id": "std024",
+            "area_id": "north"
+          },
+          {
+            "time": 274.3,
+            "quantity": 39.6,
+            "id": "std025",
+            "area_id": "west"
+          },
+          {
+            "time": 274.5,
+            "quantity": 33.9,
+            "id": "std026",
+            "area_id": "north"
+          },
+          {
+            "time": 275.7,
+            "quantity": 36.3,
+            "id": "std027",
+            "area_id": "north"
+          },
+          {
+            "time": 282.5,
+            "quantity": 52.2,
+            "id": "hvy019",
+            "area_id": "west"
+          },
+          {
+            "time": 284.7,
+            "quantity": 37.6,
+            "id": "std028",
+            "area_id": "west"
+          },
+          {
+            "time": 286.0,
+            "quantity": 34.8,
+            "id": "std029",
+            "area_id": "west"
+          },
+          {
+            "time": 286.1,
+            "quantity": 34.8,
+            "id": "std030",
+            "area_id": "west"
+          },
+          {
+            "time": 292.5,
+            "quantity": 71.2,
+            "id": "hvy020",
+            "area_id": "north"
+          },
+          {
+            "time": 292.6,
+            "quantity": 35.3,
+            "id": "std031",
+            "area_id": "west"
+          },
+          {
+            "time": 313.4,
+            "quantity": 37.9,
+            "id": "std032",
+            "area_id": "north"
+          },
+          {
+            "time": 318.2,
+            "quantity": 35.8,
+            "id": "std033",
+            "area_id": "west"
+          },
+          {
+            "time": 324.1,
+            "quantity": 34.1,
+            "id": "std034",
+            "area_id": "north"
+          },
+          {
+            "time": 324.7,
+            "quantity": 37.8,
+            "id": "std035",
+            "area_id": "west"
+          },
+          {
+            "time": 326.7,
+            "quantity": 31.9,
+            "id": "std036",
+            "area_id": "north"
+          },
+          {
+            "time": 334.1,
+            "quantity": 37.3,
+            "id": "std037",
+            "area_id": "west"
+          },
+          {
+            "time": 341.0,
+            "quantity": 53.1,
+            "id": "hvy021",
+            "area_id": "west"
+          },
+          {
+            "time": 358.4,
+            "quantity": 63.2,
+            "id": "hvy022",
+            "area_id": "west"
+          },
+          {
+            "time": 361.3,
+            "quantity": 37.5,
+            "id": "std038",
+            "area_id": "north"
+          },
+          {
+            "time": 366.0,
+            "quantity": 33.5,
+            "id": "std039",
+            "area_id": "north"
+          },
+          {
+            "time": 394.1,
+            "quantity": 36.8,
+            "id": "std040",
+            "area_id": "north"
+          },
+          {
+            "time": 410.7,
+            "quantity": 49.6,
+            "id": "hvy023",
+            "area_id": "north"
+          },
+          {
+            "time": 411.4,
+            "quantity": 73.9,
+            "id": "hvy024",
+            "area_id": "west"
+          },
+          {
+            "time": 416.7,
+            "quantity": 49.8,
+            "id": "hvy025",
+            "area_id": "north"
+          },
+          {
+            "time": 417.3,
+            "quantity": 41.8,
+            "id": "hvy026",
+            "area_id": "west"
+          },
+          {
+            "time": 420.0,
+            "quantity": 32.9,
+            "id": "std041",
+            "area_id": "west"
+          },
+          {
+            "time": 430.7,
+            "quantity": 37.0,
+            "id": "std042",
+            "area_id": "north"
+          },
+          {
+            "time": 430.8,
+            "quantity": 30.7,
+            "id": "std043",
+            "area_id": "north"
+          },
+          {
+            "time": 431.6,
+            "quantity": 53.1,
+            "id": "hvy027",
+            "area_id": "north"
+          },
+          {
+            "time": 433.0,
+            "quantity": 35.5,
+            "id": "std044",
+            "area_id": "north"
+          },
+          {
+            "time": 435.1,
+            "quantity": 41.0,
+            "id": "std045",
+            "area_id": "west"
+          },
+          {
+            "time": 454.5,
+            "quantity": 42.2,
+            "id": "hvy028",
+            "area_id": "north"
+          },
+          {
+            "time": 459.9,
+            "quantity": 39.0,
+            "id": "std046",
+            "area_id": "west"
+          },
+          {
+            "time": 460.8,
+            "quantity": 50.1,
+            "id": "hvy029",
+            "area_id": "west"
+          },
+          {
+            "time": 463.8,
+            "quantity": 66.6,
+            "id": "hvy030",
+            "area_id": "west"
+          },
+          {
+            "time": 480.1,
+            "quantity": 30.7,
+            "id": "std047",
+            "area_id": "west"
+          },
+          {
+            "time": 487.7,
+            "quantity": 40.0,
+            "id": "std048",
+            "area_id": "west"
+          },
+          {
+            "time": 501.8,
+            "quantity": 26.0,
+            "id": "lt002",
+            "area_id": "scale"
+          },
+          {
+            "time": 503.9,
+            "quantity": 44.9,
+            "id": "std049",
+            "area_id": "west"
+          },
+          {
+            "time": 510.8,
+            "quantity": 46.9,
+            "id": "std050",
+            "area_id": "north"
+          },
+          {
+            "time": 515.6,
+            "quantity": 61.0,
+            "id": "hvy031",
+            "area_id": "west"
+          },
+          {
+            "time": 516.5,
+            "quantity": 30.5,
+            "id": "std051",
+            "area_id": "west"
+          },
+          {
+            "time": 525.5,
+            "quantity": 57.1,
+            "id": "hvy032",
+            "area_id": "west"
+          },
+          {
+            "time": 527.9,
+            "quantity": 30.0,
+            "id": "lt003",
+            "area_id": "scale"
+          },
+          {
+            "time": 531.3,
+            "quantity": 73.7,
+            "id": "hvy033",
+            "area_id": "west"
+          },
+          {
+            "time": 532.6,
+            "quantity": 50.6,
+            "id": "hvy034",
+            "area_id": "west"
+          },
+          {
+            "time": 534.0,
+            "quantity": 30.5,
+            "id": "std052",
+            "area_id": "north"
+          },
+          {
+            "time": 537.6,
+            "quantity": 46.5,
+            "id": "std053",
+            "area_id": "west"
+          },
+          {
+            "time": 542.8,
+            "quantity": 36.7,
+            "id": "std054",
+            "area_id": "west"
+          },
+          {
+            "time": 545.6,
+            "quantity": 60.0,
+            "id": "hvy035",
+            "area_id": "west"
+          },
+          {
+            "time": 546.4,
+            "quantity": 32.8,
+            "id": "std055",
+            "area_id": "west"
+          },
+          {
+            "time": 546.5,
+            "quantity": 31.6,
+            "id": "std056",
+            "area_id": "north"
+          },
+          {
+            "time": 551.0,
+            "quantity": 37.8,
+            "id": "std057",
+            "area_id": "west"
+          },
+          {
+            "time": 551.4,
+            "quantity": 37.1,
+            "id": "std058",
+            "area_id": "west"
+          },
+          {
+            "time": 552.0,
+            "quantity": 39.6,
+            "id": "std059",
+            "area_id": "west"
+          },
+          {
+            "time": 552.3,
+            "quantity": 67.7,
+            "id": "hvy036",
+            "area_id": "west"
+          },
+          {
+            "time": 552.9,
+            "quantity": 37.5,
+            "id": "std060",
+            "area_id": "west"
+          },
+          {
+            "time": 554.2,
+            "quantity": 41.1,
+            "id": "std061",
+            "area_id": "west"
+          },
+          {
+            "time": 570.1,
+            "quantity": 54.6,
+            "id": "hvy037",
+            "area_id": "north"
+          },
+          {
+            "time": 582.0,
+            "quantity": 89.6,
+            "id": "hvy038",
+            "area_id": "west"
+          },
+          {
+            "time": 587.3,
+            "quantity": 60.3,
+            "id": "hvy039",
+            "area_id": "west"
+          },
+          {
+            "time": 597.4,
+            "quantity": 51.5,
+            "id": "hvy040",
+            "area_id": "west"
+          },
+          {
+            "time": 599.2,
+            "quantity": 39.0,
+            "id": "std062",
+            "area_id": "west"
+          },
+          {
+            "time": 607.0,
+            "quantity": 32.2,
+            "id": "std063",
+            "area_id": "north"
+          },
+          {
+            "time": 610.2,
+            "quantity": 42.7,
+            "id": "std064",
+            "area_id": "west"
+          },
+          {
+            "time": 612.2,
+            "quantity": 52.9,
+            "id": "hvy041",
+            "area_id": "north"
+          },
+          {
+            "time": 614.7,
+            "quantity": 75.7,
+            "id": "hvy042",
+            "area_id": "west"
+          },
+          {
+            "time": 626.7,
+            "quantity": 52.4,
+            "id": "hvy043",
+            "area_id": "west"
+          },
+          {
+            "time": 636.5,
+            "quantity": 22.2,
+            "id": "lt004",
+            "area_id": "scale"
+          },
+          {
+            "time": 636.7,
+            "quantity": 31.0,
+            "id": "hvy044",
+            "area_id": "west"
+          },
+          {
+            "time": 644.5,
+            "quantity": 34.9,
+            "id": "std065",
+            "area_id": "north"
+          },
+          {
+            "time": 659.0,
+            "quantity": 45.4,
+            "id": "std066",
+            "area_id": "west"
+          },
+          {
+            "time": 660.6,
+            "quantity": 44.0,
+            "id": "std067",
+            "area_id": "north"
+          },
+          {
+            "time": 668.8,
+            "quantity": 67.8,
+            "id": "hvy045",
+            "area_id": "west"
+          },
+          {
+            "time": 673.5,
+            "quantity": 53.4,
+            "id": "hvy046",
+            "area_id": "west"
+          },
+          {
+            "time": 674.0,
+            "quantity": 53.0,
+            "id": "hvy047",
+            "area_id": "west"
+          },
+          {
+            "time": 675.3,
+            "quantity": 18.8,
+            "id": "hvy048",
+            "area_id": "west"
+          },
+          {
+            "time": 679.6,
+            "quantity": 44.8,
+            "id": "hvy049",
+            "area_id": "north"
+          },
+          {
+            "time": 688.1,
+            "quantity": 36.5,
+            "id": "std068",
+            "area_id": "west"
+          },
+          {
+            "time": 698.0,
+            "quantity": 48.5,
+            "id": "hvy050",
+            "area_id": "north"
+          },
+          {
+            "time": 707.7,
+            "quantity": 45.6,
+            "id": "hvy051",
+            "area_id": "west"
+          },
+          {
+            "time": 707.7,
+            "quantity": 84.1,
+            "id": "hvy052",
+            "area_id": "west"
+          },
+          {
+            "time": 708.4,
+            "quantity": 35.0,
+            "id": "std069",
+            "area_id": "west"
+          },
+          {
+            "time": 714.9,
+            "quantity": 34.9,
+            "id": "std070",
+            "area_id": "north"
+          },
+          {
+            "time": 725.6,
+            "quantity": 38.7,
+            "id": "hvy053",
+            "area_id": "west"
+          },
+          {
+            "time": 726.8,
+            "quantity": 40.2,
+            "id": "hvy054",
+            "area_id": "north"
+          },
+          {
+            "time": 739.4,
+            "quantity": 51.4,
+            "id": "hvy055",
+            "area_id": "west"
+          },
+          {
+            "time": 747.4,
+            "quantity": 34.0,
+            "id": "std071",
+            "area_id": "west"
+          },
+          {
+            "time": 761.3,
+            "quantity": 33.7,
+            "id": "std072",
+            "area_id": "west"
+          },
+          {
+            "time": 770.1,
+            "quantity": 25.1,
+            "id": "lt005",
+            "area_id": "scale"
+          },
+          {
+            "time": 776.7,
+            "quantity": 42.8,
+            "id": "std073",
+            "area_id": "west"
+          },
+          {
+            "time": 777.1,
+            "quantity": 60.9,
+            "id": "hvy056",
+            "area_id": "west"
+          },
+          {
+            "time": 777.6,
+            "quantity": 48.3,
+            "id": "hvy057",
+            "area_id": "west"
+          },
+          {
+            "time": 784.2,
+            "quantity": 38.2,
+            "id": "std074",
+            "area_id": "west"
+          },
+          {
+            "time": 785.2,
+            "quantity": 87.2,
+            "id": "hvy058",
+            "area_id": "west"
+          },
+          {
+            "time": 790.8,
+            "quantity": 46.6,
+            "id": "std075",
+            "area_id": "north"
+          },
+          {
+            "time": 796.6,
+            "quantity": 29.5,
+            "id": "lt006",
+            "area_id": "scale"
+          },
+          {
+            "time": 803.4,
+            "quantity": 53.8,
+            "id": "hvy059",
+            "area_id": "west"
+          },
+          {
+            "time": 806.0,
+            "quantity": 55.4,
+            "id": "hvy060",
+            "area_id": "west"
+          },
+          {
+            "time": 808.2,
+            "quantity": 33.1,
+            "id": "std076",
+            "area_id": "north"
+          },
+          {
+            "time": 812.0,
+            "quantity": 71.0,
+            "id": "hvy061",
+            "area_id": "west"
+          },
+          {
+            "time": 813.9,
+            "quantity": 31.5,
+            "id": "std077",
+            "area_id": "north"
+          },
+          {
+            "time": 823.5,
+            "quantity": 31.7,
+            "id": "std078",
+            "area_id": "north"
+          },
+          {
+            "time": 827.6,
+            "quantity": 66.3,
+            "id": "hvy062",
+            "area_id": "north"
+          },
+          {
+            "time": 838.6,
+            "quantity": 70.7,
+            "id": "hvy063",
+            "area_id": "west"
+          },
+          {
+            "time": 839.3,
+            "quantity": 25.9,
+            "id": "std079",
+            "area_id": "west"
+          }
+        ]
+      },
+      "peak_seed_202": {
+        "horizon": 840,
+        "trucks": 143,
+        "sources": [],
+        "arrivals": [
+          {
+            "time": 6.6,
+            "quantity": 47.2,
+            "id": "std001",
+            "area_id": "north"
+          },
+          {
+            "time": 6.7,
+            "quantity": 62.3,
+            "id": "hvy001",
+            "area_id": "west"
+          },
+          {
+            "time": 6.9,
+            "quantity": 37.7,
+            "id": "std002",
+            "area_id": "west"
+          },
+          {
+            "time": 11.9,
+            "quantity": 39.7,
+            "id": "std003",
+            "area_id": "west"
+          },
+          {
+            "time": 13.3,
+            "quantity": 40.6,
+            "id": "hvy002",
+            "area_id": "north"
+          },
+          {
+            "time": 23.3,
+            "quantity": 50.4,
+            "id": "hvy003",
+            "area_id": "north"
+          },
+          {
+            "time": 24.6,
+            "quantity": 35.2,
+            "id": "std004",
+            "area_id": "west"
+          },
+          {
+            "time": 26.1,
+            "quantity": 48.0,
+            "id": "hvy004",
+            "area_id": "north"
+          },
+          {
+            "time": 28.6,
+            "quantity": 31.8,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 35.4,
+            "quantity": 47.3,
+            "id": "hvy005",
+            "area_id": "west"
+          },
+          {
+            "time": 40.5,
+            "quantity": 61.2,
+            "id": "hvy006",
+            "area_id": "north"
+          },
+          {
+            "time": 42.9,
+            "quantity": 34.1,
+            "id": "std005",
+            "area_id": "west"
+          },
+          {
+            "time": 43.3,
+            "quantity": 95.1,
+            "id": "hvy007",
+            "area_id": "west"
+          },
+          {
+            "time": 45.1,
+            "quantity": 47.6,
+            "id": "hvy008",
+            "area_id": "north"
+          },
+          {
+            "time": 48.1,
+            "quantity": 61.9,
+            "id": "hvy009",
+            "area_id": "west"
+          },
+          {
+            "time": 61.1,
+            "quantity": 56.5,
+            "id": "hvy010",
+            "area_id": "north"
+          },
+          {
+            "time": 71.0,
+            "quantity": 34.8,
+            "id": "std006",
+            "area_id": "west"
+          },
+          {
+            "time": 71.7,
+            "quantity": 50.7,
+            "id": "hvy011",
+            "area_id": "west"
+          },
+          {
+            "time": 73.0,
+            "quantity": 46.3,
+            "id": "hvy012",
+            "area_id": "north"
+          },
+          {
+            "time": 86.6,
+            "quantity": 24.0,
+            "id": "lt002",
+            "area_id": "scale"
+          },
+          {
+            "time": 95.2,
+            "quantity": 74.8,
+            "id": "hvy013",
+            "area_id": "west"
+          },
+          {
+            "time": 98.1,
+            "quantity": 41.4,
+            "id": "std007",
+            "area_id": "west"
+          },
+          {
+            "time": 102.3,
+            "quantity": 68.1,
+            "id": "hvy014",
+            "area_id": "north"
+          },
+          {
+            "time": 119.2,
+            "quantity": 65.7,
+            "id": "hvy015",
+            "area_id": "west"
+          },
+          {
+            "time": 119.7,
+            "quantity": 54.2,
+            "id": "hvy016",
+            "area_id": "west"
+          },
+          {
+            "time": 121.1,
+            "quantity": 51.9,
+            "id": "hvy017",
+            "area_id": "west"
+          },
+          {
+            "time": 129.0,
+            "quantity": 45.2,
+            "id": "hvy018",
+            "area_id": "west"
+          },
+          {
+            "time": 136.8,
+            "quantity": 78.2,
+            "id": "hvy019",
+            "area_id": "west"
+          },
+          {
+            "time": 175.8,
+            "quantity": 31.1,
+            "id": "std008",
+            "area_id": "west"
+          },
+          {
+            "time": 178.5,
+            "quantity": 38.4,
+            "id": "std009",
+            "area_id": "west"
+          },
+          {
+            "time": 179.2,
+            "quantity": 53.4,
+            "id": "hvy020",
+            "area_id": "west"
+          },
+          {
+            "time": 183.9,
+            "quantity": 36.3,
+            "id": "std010",
+            "area_id": "west"
+          },
+          {
+            "time": 186.8,
+            "quantity": 81.0,
+            "id": "hvy021",
+            "area_id": "west"
+          },
+          {
+            "time": 194.1,
+            "quantity": 34.5,
+            "id": "lt003",
+            "area_id": "scale"
+          },
+          {
+            "time": 198.7,
+            "quantity": 22.0,
+            "id": "lt004",
+            "area_id": "scale"
+          },
+          {
+            "time": 201.2,
+            "quantity": 31.0,
+            "id": "std011",
+            "area_id": "west"
+          },
+          {
+            "time": 201.3,
+            "quantity": 34.6,
+            "id": "std012",
+            "area_id": "north"
+          },
+          {
+            "time": 210.5,
+            "quantity": 73.4,
+            "id": "hvy022",
+            "area_id": "west"
+          },
+          {
+            "time": 211.8,
+            "quantity": 38.3,
+            "id": "std013",
+            "area_id": "west"
+          },
+          {
+            "time": 213.9,
+            "quantity": 39.1,
+            "id": "std014",
+            "area_id": "west"
+          },
+          {
+            "time": 232.0,
+            "quantity": 52.8,
+            "id": "hvy023",
+            "area_id": "north"
+          },
+          {
+            "time": 232.3,
+            "quantity": 49.2,
+            "id": "hvy024",
+            "area_id": "north"
+          },
+          {
+            "time": 247.1,
+            "quantity": 61.4,
+            "id": "hvy025",
+            "area_id": "west"
+          },
+          {
+            "time": 248.1,
+            "quantity": 49.8,
+            "id": "hvy026",
+            "area_id": "west"
+          },
+          {
+            "time": 248.8,
+            "quantity": 68.7,
+            "id": "hvy027",
+            "area_id": "north"
+          },
+          {
+            "time": 252.5,
+            "quantity": 34.4,
+            "id": "std015",
+            "area_id": "west"
+          },
+          {
+            "time": 255.4,
+            "quantity": 38.1,
+            "id": "std016",
+            "area_id": "west"
+          },
+          {
+            "time": 261.2,
+            "quantity": 54.5,
+            "id": "hvy028",
+            "area_id": "west"
+          },
+          {
+            "time": 270.6,
+            "quantity": 34.7,
+            "id": "std017",
+            "area_id": "north"
+          },
+          {
+            "time": 271.3,
+            "quantity": 66.1,
+            "id": "hvy029",
+            "area_id": "west"
+          },
+          {
+            "time": 272.4,
+            "quantity": 51.8,
+            "id": "hvy030",
+            "area_id": "west"
+          },
+          {
+            "time": 281.1,
+            "quantity": 38.8,
+            "id": "std018",
+            "area_id": "west"
+          },
+          {
+            "time": 281.6,
+            "quantity": 67.3,
+            "id": "hvy031",
+            "area_id": "west"
+          },
+          {
+            "time": 284.4,
+            "quantity": 37.0,
+            "id": "std019",
+            "area_id": "west"
+          },
+          {
+            "time": 291.8,
+            "quantity": 75.6,
+            "id": "hvy032",
+            "area_id": "west"
+          },
+          {
+            "time": 301.4,
+            "quantity": 49.2,
+            "id": "hvy033",
+            "area_id": "west"
+          },
+          {
+            "time": 316.9,
+            "quantity": 71.9,
+            "id": "hvy034",
+            "area_id": "west"
+          },
+          {
+            "time": 317.7,
+            "quantity": 41.5,
+            "id": "std020",
+            "area_id": "west"
+          },
+          {
+            "time": 327.4,
+            "quantity": 33.7,
+            "id": "std021",
+            "area_id": "west"
+          },
+          {
+            "time": 330.0,
+            "quantity": 40.3,
+            "id": "std022",
+            "area_id": "west"
+          },
+          {
+            "time": 330.4,
+            "quantity": 73.8,
+            "id": "hvy035",
+            "area_id": "north"
+          },
+          {
+            "time": 337.3,
+            "quantity": 35.2,
+            "id": "std023",
+            "area_id": "west"
+          },
+          {
+            "time": 339.7,
+            "quantity": 52.4,
+            "id": "hvy036",
+            "area_id": "north"
+          },
+          {
+            "time": 343.5,
+            "quantity": 52.5,
+            "id": "hvy037",
+            "area_id": "north"
+          },
+          {
+            "time": 358.3,
+            "quantity": 43.5,
+            "id": "hvy038",
+            "area_id": "west"
+          },
+          {
+            "time": 376.6,
+            "quantity": 37.7,
+            "id": "std024",
+            "area_id": "west"
+          },
+          {
+            "time": 380.0,
+            "quantity": 68.4,
+            "id": "hvy039",
+            "area_id": "north"
+          },
+          {
+            "time": 390.7,
+            "quantity": 58.2,
+            "id": "hvy040",
+            "area_id": "west"
+          },
+          {
+            "time": 393.2,
+            "quantity": 37.4,
+            "id": "std025",
+            "area_id": "west"
+          },
+          {
+            "time": 393.8,
+            "quantity": 40.5,
+            "id": "std026",
+            "area_id": "west"
+          },
+          {
+            "time": 396.4,
+            "quantity": 42.4,
+            "id": "std027",
+            "area_id": "west"
+          },
+          {
+            "time": 400.1,
+            "quantity": 88.5,
+            "id": "hvy041",
+            "area_id": "west"
+          },
+          {
+            "time": 400.8,
+            "quantity": 22.0,
+            "id": "lt005",
+            "area_id": "scale"
+          },
+          {
+            "time": 407.4,
+            "quantity": 63.6,
+            "id": "hvy042",
+            "area_id": "north"
+          },
+          {
+            "time": 408.5,
+            "quantity": 52.8,
+            "id": "hvy043",
+            "area_id": "north"
+          },
+          {
+            "time": 454.5,
+            "quantity": 51.2,
+            "id": "hvy044",
+            "area_id": "north"
+          },
+          {
+            "time": 465.0,
+            "quantity": 66.9,
+            "id": "hvy045",
+            "area_id": "north"
+          },
+          {
+            "time": 468.2,
+            "quantity": 48.6,
+            "id": "hvy046",
+            "area_id": "west"
+          },
+          {
+            "time": 474.0,
+            "quantity": 52.8,
+            "id": "hvy047",
+            "area_id": "north"
+          },
+          {
+            "time": 486.8,
+            "quantity": 48.4,
+            "id": "hvy048",
+            "area_id": "north"
+          },
+          {
+            "time": 493.0,
+            "quantity": 52.1,
+            "id": "hvy049",
+            "area_id": "north"
+          },
+          {
+            "time": 509.7,
+            "quantity": 92.2,
+            "id": "hvy050",
+            "area_id": "north"
+          },
+          {
+            "time": 510.7,
+            "quantity": 76.1,
+            "id": "hvy051",
+            "area_id": "west"
+          },
+          {
+            "time": 514.4,
+            "quantity": 35.8,
+            "id": "std028",
+            "area_id": "west"
+          },
+          {
+            "time": 515.9,
+            "quantity": 70.2,
+            "id": "hvy052",
+            "area_id": "west"
+          },
+          {
+            "time": 518.5,
+            "quantity": 71.5,
+            "id": "hvy053",
+            "area_id": "north"
+          },
+          {
+            "time": 528.4,
+            "quantity": 31.9,
+            "id": "std029",
+            "area_id": "west"
+          },
+          {
+            "time": 528.9,
+            "quantity": 39.3,
+            "id": "std030",
+            "area_id": "west"
+          },
+          {
+            "time": 530.5,
+            "quantity": 36.1,
+            "id": "std031",
+            "area_id": "west"
+          },
+          {
+            "time": 535.2,
+            "quantity": 51.0,
+            "id": "hvy054",
+            "area_id": "north"
+          },
+          {
+            "time": 543.0,
+            "quantity": 36.2,
+            "id": "std032",
+            "area_id": "north"
+          },
+          {
+            "time": 545.4,
+            "quantity": 50.9,
+            "id": "hvy055",
+            "area_id": "west"
+          },
+          {
+            "time": 556.4,
+            "quantity": 35.8,
+            "id": "std033",
+            "area_id": "north"
+          },
+          {
+            "time": 562.3,
+            "quantity": 84.6,
+            "id": "hvy056",
+            "area_id": "north"
+          },
+          {
+            "time": 571.6,
+            "quantity": 89.2,
+            "id": "hvy057",
+            "area_id": "north"
+          },
+          {
+            "time": 578.0,
+            "quantity": 25.3,
+            "id": "lt006",
+            "area_id": "scale"
+          },
+          {
+            "time": 581.6,
+            "quantity": 51.9,
+            "id": "hvy058",
+            "area_id": "west"
+          },
+          {
+            "time": 582.3,
+            "quantity": 98.6,
+            "id": "hvy059",
+            "area_id": "north"
+          },
+          {
+            "time": 592.2,
+            "quantity": 81.2,
+            "id": "hvy060",
+            "area_id": "north"
+          },
+          {
+            "time": 592.8,
+            "quantity": 60.4,
+            "id": "hvy061",
+            "area_id": "west"
+          },
+          {
+            "time": 603.8,
+            "quantity": 56.6,
+            "id": "hvy062",
+            "area_id": "west"
+          },
+          {
+            "time": 608.1,
+            "quantity": 35.7,
+            "id": "std034",
+            "area_id": "north"
+          },
+          {
+            "time": 609.3,
+            "quantity": 68.1,
+            "id": "hvy063",
+            "area_id": "west"
+          },
+          {
+            "time": 613.2,
+            "quantity": 31.1,
+            "id": "std035",
+            "area_id": "north"
+          },
+          {
+            "time": 619.2,
+            "quantity": 25.5,
+            "id": "lt007",
+            "area_id": "scale"
+          },
+          {
+            "time": 625.9,
+            "quantity": 65.0,
+            "id": "hvy064",
+            "area_id": "north"
+          },
+          {
+            "time": 628.4,
+            "quantity": 33.8,
+            "id": "std036",
+            "area_id": "north"
+          },
+          {
+            "time": 643.9,
+            "quantity": 50.1,
+            "id": "hvy065",
+            "area_id": "north"
+          },
+          {
+            "time": 647.0,
+            "quantity": 25.8,
+            "id": "lt008",
+            "area_id": "scale"
+          },
+          {
+            "time": 648.8,
+            "quantity": 59.3,
+            "id": "hvy066",
+            "area_id": "west"
+          },
+          {
+            "time": 649.4,
+            "quantity": 38.5,
+            "id": "std037",
+            "area_id": "west"
+          },
+          {
+            "time": 657.4,
+            "quantity": 22.0,
+            "id": "lt009",
+            "area_id": "scale"
+          },
+          {
+            "time": 667.2,
+            "quantity": 30.7,
+            "id": "hvy067",
+            "area_id": "west"
+          },
+          {
+            "time": 668.1,
+            "quantity": 59.1,
+            "id": "hvy068",
+            "area_id": "north"
+          },
+          {
+            "time": 676.6,
+            "quantity": 39.3,
+            "id": "std038",
+            "area_id": "north"
+          },
+          {
+            "time": 678.4,
+            "quantity": 48.5,
+            "id": "hvy069",
+            "area_id": "west"
+          },
+          {
+            "time": 689.1,
+            "quantity": 34.5,
+            "id": "std039",
+            "area_id": "west"
+          },
+          {
+            "time": 692.8,
+            "quantity": 55.6,
+            "id": "hvy070",
+            "area_id": "west"
+          },
+          {
+            "time": 692.9,
+            "quantity": 42.0,
+            "id": "std040",
+            "area_id": "west"
+          },
+          {
+            "time": 705.9,
+            "quantity": 37.2,
+            "id": "std041",
+            "area_id": "west"
+          },
+          {
+            "time": 708.1,
+            "quantity": 70.2,
+            "id": "hvy071",
+            "area_id": "west"
+          },
+          {
+            "time": 710.8,
+            "quantity": 70.3,
+            "id": "hvy072",
+            "area_id": "north"
+          },
+          {
+            "time": 714.7,
+            "quantity": 31.4,
+            "id": "std042",
+            "area_id": "north"
+          },
+          {
+            "time": 714.8,
+            "quantity": 38.8,
+            "id": "std043",
+            "area_id": "west"
+          },
+          {
+            "time": 726.0,
+            "quantity": 87.6,
+            "id": "hvy073",
+            "area_id": "north"
+          },
+          {
+            "time": 735.8,
+            "quantity": 35.2,
+            "id": "std044",
+            "area_id": "north"
+          },
+          {
+            "time": 740.3,
+            "quantity": 36.1,
+            "id": "std045",
+            "area_id": "west"
+          },
+          {
+            "time": 743.3,
+            "quantity": 31.3,
+            "id": "std046",
+            "area_id": "west"
+          },
+          {
+            "time": 745.5,
+            "quantity": 72.4,
+            "id": "hvy074",
+            "area_id": "west"
+          },
+          {
+            "time": 746.6,
+            "quantity": 74.2,
+            "id": "hvy075",
+            "area_id": "west"
+          },
+          {
+            "time": 752.6,
+            "quantity": 50.3,
+            "id": "hvy076",
+            "area_id": "north"
+          },
+          {
+            "time": 753.8,
+            "quantity": 76.5,
+            "id": "hvy077",
+            "area_id": "west"
+          },
+          {
+            "time": 766.1,
+            "quantity": 30.7,
+            "id": "std047",
+            "area_id": "north"
+          },
+          {
+            "time": 777.9,
+            "quantity": 54.0,
+            "id": "hvy078",
+            "area_id": "north"
+          },
+          {
+            "time": 789.5,
+            "quantity": 41.4,
+            "id": "std048",
+            "area_id": "north"
+          },
+          {
+            "time": 790.0,
+            "quantity": 31.4,
+            "id": "std049",
+            "area_id": "west"
+          },
+          {
+            "time": 794.5,
+            "quantity": 46.5,
+            "id": "hvy079",
+            "area_id": "west"
+          },
+          {
+            "time": 797.3,
+            "quantity": 59.6,
+            "id": "hvy080",
+            "area_id": "west"
+          },
+          {
+            "time": 798.0,
+            "quantity": 53.4,
+            "id": "hvy081",
+            "area_id": "west"
+          },
+          {
+            "time": 798.4,
+            "quantity": 53.3,
+            "id": "hvy082",
+            "area_id": "west"
+          },
+          {
+            "time": 817.5,
+            "quantity": 39.8,
+            "id": "std050",
+            "area_id": "west"
+          },
+          {
+            "time": 818.8,
+            "quantity": 38.1,
+            "id": "std051",
+            "area_id": "west"
+          },
+          {
+            "time": 837.8,
+            "quantity": 36.6,
+            "id": "std052",
+            "area_id": "west"
+          }
+        ]
+      },
+      "peak_seed_203": {
+        "horizon": 840,
+        "trucks": 132,
+        "sources": [],
+        "arrivals": [
+          {
+            "time": 1.1,
+            "quantity": 31.6,
+            "id": "std001",
+            "area_id": "north"
+          },
+          {
+            "time": 15.9,
+            "quantity": 35.7,
+            "id": "std002",
+            "area_id": "north"
+          },
+          {
+            "time": 21.2,
+            "quantity": 22.0,
+            "id": "lt001",
+            "area_id": "scale"
+          },
+          {
+            "time": 26.7,
+            "quantity": 34.5,
+            "id": "std003",
+            "area_id": "west"
+          },
+          {
+            "time": 37.6,
+            "quantity": 71.0,
+            "id": "hvy001",
+            "area_id": "west"
+          },
+          {
+            "time": 40.3,
+            "quantity": 38.6,
+            "id": "std004",
+            "area_id": "west"
+          },
+          {
+            "time": 43.8,
+            "quantity": 51.9,
+            "id": "hvy002",
+            "area_id": "west"
+          },
+          {
+            "time": 44.1,
+            "quantity": 41.1,
+            "id": "std005",
+            "area_id": "west"
+          },
+          {
+            "time": 50.0,
+            "quantity": 41.5,
+            "id": "std006",
+            "area_id": "west"
+          },
+          {
+            "time": 50.8,
+            "quantity": 32.5,
+            "id": "std007",
+            "area_id": "north"
+          },
+          {
+            "time": 57.8,
+            "quantity": 43.0,
+            "id": "std008",
+            "area_id": "west"
+          },
+          {
+            "time": 61.1,
+            "quantity": 40.4,
+            "id": "std009",
+            "area_id": "west"
+          },
+          {
+            "time": 62.0,
+            "quantity": 34.7,
+            "id": "std010",
+            "area_id": "west"
+          },
+          {
+            "time": 65.9,
+            "quantity": 34.9,
+            "id": "std011",
+            "area_id": "north"
+          },
+          {
+            "time": 66.4,
+            "quantity": 39.7,
+            "id": "std012",
+            "area_id": "west"
+          },
+          {
+            "time": 83.1,
+            "quantity": 34.9,
+            "id": "lt002",
+            "area_id": "scale"
+          },
+          {
+            "time": 84.2,
+            "quantity": 57.6,
+            "id": "hvy003",
+            "area_id": "north"
+          },
+          {
+            "time": 93.1,
+            "quantity": 34.0,
+            "id": "std013",
+            "area_id": "north"
+          },
+          {
+            "time": 99.5,
+            "quantity": 53.7,
+            "id": "hvy004",
+            "area_id": "north"
+          },
+          {
+            "time": 119.8,
+            "quantity": 41.2,
+            "id": "std014",
+            "area_id": "west"
+          },
+          {
+            "time": 124.4,
+            "quantity": 64.5,
+            "id": "hvy005",
+            "area_id": "north"
+          },
+          {
+            "time": 127.9,
+            "quantity": 38.8,
+            "id": "std015",
+            "area_id": "north"
+          },
+          {
+            "time": 133.9,
+            "quantity": 45.1,
+            "id": "hvy006",
+            "area_id": "north"
+          },
+          {
+            "time": 137.0,
+            "quantity": 60.2,
+            "id": "hvy007",
+            "area_id": "north"
+          },
+          {
+            "time": 142.7,
+            "quantity": 65.8,
+            "id": "hvy008",
+            "area_id": "west"
+          },
+          {
+            "time": 143.8,
+            "quantity": 64.5,
+            "id": "hvy009",
+            "area_id": "north"
+          },
+          {
+            "time": 144.5,
+            "quantity": 75.0,
+            "id": "hvy010",
+            "area_id": "west"
+          },
+          {
+            "time": 150.8,
+            "quantity": 34.7,
+            "id": "std016",
+            "area_id": "west"
+          },
+          {
+            "time": 151.9,
+            "quantity": 58.3,
+            "id": "hvy011",
+            "area_id": "north"
+          },
+          {
+            "time": 156.4,
+            "quantity": 60.7,
+            "id": "hvy012",
+            "area_id": "west"
+          },
+          {
+            "time": 160.3,
+            "quantity": 44.1,
+            "id": "std017",
+            "area_id": "west"
+          },
+          {
+            "time": 169.1,
+            "quantity": 38.2,
+            "id": "std018",
+            "area_id": "west"
+          },
+          {
+            "time": 176.4,
+            "quantity": 51.8,
+            "id": "hvy013",
+            "area_id": "north"
+          },
+          {
+            "time": 178.9,
+            "quantity": 45.3,
+            "id": "hvy014",
+            "area_id": "west"
+          },
+          {
+            "time": 191.3,
+            "quantity": 42.3,
+            "id": "std019",
+            "area_id": "west"
+          },
+          {
+            "time": 197.9,
+            "quantity": 46.6,
+            "id": "hvy015",
+            "area_id": "west"
+          },
+          {
+            "time": 202.6,
+            "quantity": 34.2,
+            "id": "std020",
+            "area_id": "north"
+          },
+          {
+            "time": 208.2,
+            "quantity": 58.5,
+            "id": "hvy016",
+            "area_id": "west"
+          },
+          {
+            "time": 211.5,
+            "quantity": 73.0,
+            "id": "hvy017",
+            "area_id": "west"
+          },
+          {
+            "time": 211.8,
+            "quantity": 42.6,
+            "id": "std021",
+            "area_id": "west"
+          },
+          {
+            "time": 217.7,
+            "quantity": 41.9,
+            "id": "std022",
+            "area_id": "west"
+          },
+          {
+            "time": 221.3,
+            "quantity": 35.8,
+            "id": "std023",
+            "area_id": "west"
+          },
+          {
+            "time": 222.4,
+            "quantity": 25.7,
+            "id": "lt003",
+            "area_id": "scale"
+          },
+          {
+            "time": 233.7,
+            "quantity": 22.0,
+            "id": "lt004",
+            "area_id": "scale"
+          },
+          {
+            "time": 237.3,
+            "quantity": 32.6,
+            "id": "std024",
+            "area_id": "north"
+          },
+          {
+            "time": 247.6,
+            "quantity": 37.1,
+            "id": "std025",
+            "area_id": "west"
+          },
+          {
+            "time": 259.8,
+            "quantity": 50.8,
+            "id": "hvy018",
+            "area_id": "west"
+          },
+          {
+            "time": 261.6,
+            "quantity": 34.3,
+            "id": "std026",
+            "area_id": "north"
+          },
+          {
+            "time": 265.3,
+            "quantity": 38.1,
+            "id": "std027",
+            "area_id": "west"
+          },
+          {
+            "time": 265.8,
+            "quantity": 42.8,
+            "id": "std028",
+            "area_id": "west"
+          },
+          {
+            "time": 268.9,
+            "quantity": 86.2,
+            "id": "hvy019",
+            "area_id": "north"
+          },
+          {
+            "time": 273.2,
+            "quantity": 37.3,
+            "id": "std029",
+            "area_id": "west"
+          },
+          {
+            "time": 282.7,
+            "quantity": 52.5,
+            "id": "hvy020",
+            "area_id": "north"
+          },
+          {
+            "time": 283.4,
+            "quantity": 52.3,
+            "id": "hvy021",
+            "area_id": "north"
+          },
+          {
+            "time": 284.8,
+            "quantity": 52.9,
+            "id": "hvy022",
+            "area_id": "west"
+          },
+          {
+            "time": 286.2,
+            "quantity": 62.1,
+            "id": "hvy023",
+            "area_id": "west"
+          },
+          {
+            "time": 291.7,
+            "quantity": 59.0,
+            "id": "hvy024",
+            "area_id": "west"
+          },
+          {
+            "time": 298.1,
+            "quantity": 62.5,
+            "id": "hvy025",
+            "area_id": "west"
+          },
+          {
+            "time": 298.5,
+            "quantity": 69.6,
+            "id": "hvy026",
+            "area_id": "north"
+          },
+          {
+            "time": 299.5,
+            "quantity": 56.2,
+            "id": "hvy027",
+            "area_id": "west"
+          },
+          {
+            "time": 309.6,
+            "quantity": 69.4,
+            "id": "hvy028",
+            "area_id": "west"
+          },
+          {
+            "time": 312.8,
+            "quantity": 22.0,
+            "id": "lt005",
+            "area_id": "scale"
+          },
+          {
+            "time": 316.7,
+            "quantity": 74.6,
+            "id": "hvy029",
+            "area_id": "north"
+          },
+          {
+            "time": 317.8,
+            "quantity": 45.4,
+            "id": "hvy030",
+            "area_id": "west"
+          },
+          {
+            "time": 319.1,
+            "quantity": 54.8,
+            "id": "hvy031",
+            "area_id": "north"
+          },
+          {
+            "time": 320.4,
+            "quantity": 59.4,
+            "id": "hvy032",
+            "area_id": "west"
+          },
+          {
+            "time": 334.0,
+            "quantity": 36.3,
+            "id": "std030",
+            "area_id": "west"
+          },
+          {
+            "time": 339.1,
+            "quantity": 50.5,
+            "id": "hvy033",
+            "area_id": "north"
+          },
+          {
+            "time": 344.9,
+            "quantity": 73.0,
+            "id": "hvy034",
+            "area_id": "west"
+          },
+          {
+            "time": 350.9,
+            "quantity": 35.5,
+            "id": "hvy035",
+            "area_id": "west"
+          },
+          {
+            "time": 358.0,
+            "quantity": 76.5,
+            "id": "hvy036",
+            "area_id": "west"
+          },
+          {
+            "time": 360.5,
+            "quantity": 56.1,
+            "id": "hvy037",
+            "area_id": "north"
+          },
+          {
+            "time": 360.6,
+            "quantity": 55.3,
+            "id": "hvy038",
+            "area_id": "west"
+          },
+          {
+            "time": 361.5,
+            "quantity": 39.0,
+            "id": "std031",
+            "area_id": "west"
+          },
+          {
+            "time": 370.0,
+            "quantity": 39.7,
+            "id": "std032",
+            "area_id": "west"
+          },
+          {
+            "time": 402.9,
+            "quantity": 35.4,
+            "id": "std033",
+            "area_id": "west"
+          },
+          {
+            "time": 402.9,
+            "quantity": 36.7,
+            "id": "std034",
+            "area_id": "west"
+          },
+          {
+            "time": 403.2,
+            "quantity": 72.1,
+            "id": "hvy039",
+            "area_id": "north"
+          },
+          {
+            "time": 410.3,
+            "quantity": 38.1,
+            "id": "std035",
+            "area_id": "west"
+          },
+          {
+            "time": 413.3,
+            "quantity": 97.7,
+            "id": "hvy040",
+            "area_id": "north"
+          },
+          {
+            "time": 415.6,
+            "quantity": 29.9,
+            "id": "std036",
+            "area_id": "north"
+          },
+          {
+            "time": 423.6,
+            "quantity": 42.7,
+            "id": "hvy041",
+            "area_id": "north"
+          },
+          {
+            "time": 424.4,
+            "quantity": 68.6,
+            "id": "hvy042",
+            "area_id": "west"
+          },
+          {
+            "time": 425.6,
+            "quantity": 71.7,
+            "id": "hvy043",
+            "area_id": "north"
+          },
+          {
+            "time": 426.6,
+            "quantity": 30.0,
+            "id": "hvy044",
+            "area_id": "west"
+          },
+          {
+            "time": 440.3,
+            "quantity": 37.1,
+            "id": "std037",
+            "area_id": "west"
+          },
+          {
+            "time": 459.5,
+            "quantity": 50.2,
+            "id": "hvy045",
+            "area_id": "north"
+          },
+          {
+            "time": 464.9,
+            "quantity": 52.1,
+            "id": "hvy046",
+            "area_id": "west"
+          },
+          {
+            "time": 479.6,
+            "quantity": 50.7,
+            "id": "hvy047",
+            "area_id": "north"
+          },
+          {
+            "time": 495.9,
+            "quantity": 40.2,
+            "id": "std038",
+            "area_id": "west"
+          },
+          {
+            "time": 504.4,
+            "quantity": 35.5,
+            "id": "std039",
+            "area_id": "north"
+          },
+          {
+            "time": 513.4,
+            "quantity": 48.3,
+            "id": "hvy048",
+            "area_id": "north"
+          },
+          {
+            "time": 516.4,
+            "quantity": 27.7,
+            "id": "std040",
+            "area_id": "north"
+          },
+          {
+            "time": 520.2,
+            "quantity": 32.9,
+            "id": "lt006",
+            "area_id": "scale"
+          },
+          {
+            "time": 523.5,
+            "quantity": 75.0,
+            "id": "hvy049",
+            "area_id": "west"
+          },
+          {
+            "time": 528.6,
+            "quantity": 53.7,
+            "id": "hvy050",
+            "area_id": "north"
+          },
+          {
+            "time": 543.8,
+            "quantity": 63.0,
+            "id": "hvy051",
+            "area_id": "north"
+          },
+          {
+            "time": 545.7,
+            "quantity": 34.5,
+            "id": "std041",
+            "area_id": "west"
+          },
+          {
+            "time": 596.9,
+            "quantity": 62.8,
+            "id": "hvy052",
+            "area_id": "west"
+          },
+          {
+            "time": 624.6,
+            "quantity": 39.2,
+            "id": "std042",
+            "area_id": "west"
+          },
+          {
+            "time": 631.4,
+            "quantity": 40.7,
+            "id": "std043",
+            "area_id": "west"
+          },
+          {
+            "time": 632.2,
+            "quantity": 46.9,
+            "id": "hvy053",
+            "area_id": "west"
+          },
+          {
+            "time": 634.5,
+            "quantity": 43.3,
+            "id": "std044",
+            "area_id": "west"
+          },
+          {
+            "time": 635.3,
+            "quantity": 47.2,
+            "id": "hvy054",
+            "area_id": "west"
+          },
+          {
+            "time": 652.8,
+            "quantity": 11.9,
+            "id": "hvy055",
+            "area_id": "west"
+          },
+          {
+            "time": 655.2,
+            "quantity": 45.0,
+            "id": "std045",
+            "area_id": "north"
+          },
+          {
+            "time": 673.8,
+            "quantity": 37.3,
+            "id": "std046",
+            "area_id": "west"
+          },
+          {
+            "time": 676.3,
+            "quantity": 46.0,
+            "id": "hvy056",
+            "area_id": "north"
+          },
+          {
+            "time": 690.7,
+            "quantity": 33.3,
+            "id": "std047",
+            "area_id": "west"
+          },
+          {
+            "time": 696.1,
+            "quantity": 38.7,
+            "id": "std048",
+            "area_id": "west"
+          },
+          {
+            "time": 710.1,
+            "quantity": 72.2,
+            "id": "hvy057",
+            "area_id": "north"
+          },
+          {
+            "time": 724.4,
+            "quantity": 74.3,
+            "id": "hvy058",
+            "area_id": "north"
+          },
+          {
+            "time": 740.1,
+            "quantity": 70.2,
+            "id": "hvy059",
+            "area_id": "west"
+          },
+          {
+            "time": 741.1,
+            "quantity": 38.7,
+            "id": "std049",
+            "area_id": "west"
+          },
+          {
+            "time": 742.8,
+            "quantity": 46.5,
+            "id": "hvy060",
+            "area_id": "north"
+          },
+          {
+            "time": 743.2,
+            "quantity": 39.5,
+            "id": "std050",
+            "area_id": "west"
+          },
+          {
+            "time": 743.8,
+            "quantity": 48.8,
+            "id": "hvy061",
+            "area_id": "west"
+          },
+          {
+            "time": 750.8,
+            "quantity": 42.8,
+            "id": "hvy062",
+            "area_id": "west"
+          },
+          {
+            "time": 757.4,
+            "quantity": 27.2,
+            "id": "std051",
+            "area_id": "west"
+          },
+          {
+            "time": 759.2,
+            "quantity": 80.8,
+            "id": "hvy063",
+            "area_id": "west"
+          },
+          {
+            "time": 767.2,
+            "quantity": 51.1,
+            "id": "hvy064",
+            "area_id": "north"
+          },
+          {
+            "time": 769.6,
+            "quantity": 47.1,
+            "id": "hvy065",
+            "area_id": "west"
+          },
+          {
+            "time": 773.0,
+            "quantity": 38.4,
+            "id": "std052",
+            "area_id": "west"
+          },
+          {
+            "time": 773.5,
+            "quantity": 47.2,
+            "id": "std053",
+            "area_id": "north"
+          },
+          {
+            "time": 776.8,
+            "quantity": 45.5,
+            "id": "std054",
+            "area_id": "west"
+          },
+          {
+            "time": 791.7,
+            "quantity": 33.4,
+            "id": "std055",
+            "area_id": "north"
+          },
+          {
+            "time": 795.4,
+            "quantity": 39.1,
+            "id": "std056",
+            "area_id": "west"
+          },
+          {
+            "time": 800.2,
+            "quantity": 28.8,
+            "id": "std057",
+            "area_id": "west"
+          },
+          {
+            "time": 816.6,
+            "quantity": 54.4,
+            "id": "hvy066",
+            "area_id": "north"
+          },
+          {
+            "time": 816.6,
+            "quantity": 81.3,
+            "id": "hvy067",
+            "area_id": "north"
+          },
+          {
+            "time": 835.3,
+            "quantity": 73.1,
+            "id": "hvy068",
+            "area_id": "west"
+          },
+          {
+            "time": 835.6,
+            "quantity": 50.1,
+            "id": "hvy069",
+            "area_id": "west"
+          }
+        ]
+      }
+    }
+  },
+  "fifo_references": {
+    "3areas_quebec__070trucks_reference_day1_840min": {
+      "truck_wait_minutes": 729.7297870732383,
+      "travel_metres": 44442.26295255149,
+      "shortfall_tonnes": 6.111322385649043e-15
+    },
+    "3areas_quebec__068trucks_reference_day2_840min": {
+      "truck_wait_minutes": 960.1821970510654,
+      "travel_metres": 48106.40854782671,
+      "shortfall_tonnes": 6.4931133386680885e-15
+    },
+    "3areas_quebec__073trucks_reference_day3_840min": {
+      "truck_wait_minutes": 1259.9147765535063,
+      "travel_metres": 47612.49968775964,
+      "shortfall_tonnes": 5.678075197523835e-15
+    },
+    "3areas_quebec__133trucks_peak_day1_840min": {
+      "truck_wait_minutes": 16828.660374926967,
+      "travel_metres": 73443.12983137625,
+      "shortfall_tonnes": 4.399020210599236e-15
+    },
+    "peak_seed_101": {
+      "truck_wait_minutes": 15609.03062649628,
+      "travel_metres": 76902.6079867418,
+      "shortfall_tonnes": 6.6333657317008124e-15
+    },
+    "peak_seed_102": {
+      "truck_wait_minutes": 7952.361424170733,
+      "travel_metres": 70700.84627949324,
+      "shortfall_tonnes": 4.5193015996147775e-15
+    },
+    "3areas_quebec__075trucks_validation_day3_840min": {
+      "truck_wait_minutes": 1611.3192163631602,
+      "travel_metres": 57444.727316936885,
+      "shortfall_tonnes": 6.6782801619487405e-15
+    },
+    "3areas_quebec__078trucks_validation_day2_840min": {
+      "truck_wait_minutes": 1538.6346444108997,
+      "travel_metres": 49687.67154058561,
+      "shortfall_tonnes": 6.5147106459439995e-15
+    },
+    "3areas_quebec__081trucks_validation_day1_840min": {
+      "truck_wait_minutes": 1659.9456277025238,
+      "travel_metres": 57400.357683988725,
+      "shortfall_tonnes": 5.322890565817584e-15
+    },
+    "peak_seed_201": {
+      "truck_wait_minutes": 13626.855389547807,
+      "travel_metres": 76249.09592684278,
+      "shortfall_tonnes": 3.440412017774452e-15
+    },
+    "peak_seed_202": {
+      "truck_wait_minutes": 20048.83537010941,
+      "travel_metres": 73045.74044366754,
+      "shortfall_tonnes": 4.9018081260676635e-15
+    },
+    "peak_seed_203": {
+      "truck_wait_minutes": 19707.721277102843,
+      "travel_metres": 70954.0865552789,
+      "shortfall_tonnes": 4.258214874458543e-15
+    }
+  }
+}
