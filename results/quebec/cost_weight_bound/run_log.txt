@@ -1,0 +1,30 @@
+baseline                               f=0.8036 (wait 0.522, travel 0.985, shortfall 1.00); held out 0.7187
+baseline layout, u=(0.4,1,0)           f=0.6231 (wait 0.373, travel 0.873, shortfall 0.00); held out 0.6174
+baseline layout, u=(0.3,1,0)           f=0.6712 (wait 0.390, travel 0.952, shortfall 0.00); held out 0.6291
+joint optimum                          f=0.6686 (wait 0.395, travel 0.942, shortfall 0.00); held out 0.6636
+joint optimum layout, u_M=1            f=0.6570 (wait 0.366, travel 0.923, shortfall 0.25); held out 0.6289
+joint optimum layout, u=(0.4,1,0)      f=0.7626 (wait 0.366, travel 0.935, shortfall 2.25); held out 0.6165
+deck_1 y=184 (layout sweep min)        f=0.7484 (wait 0.508, travel 0.988, shortfall 0.00); held out 0.7260
+[joint] Baseline: objective=0.623052, violation=0
+[joint] Refined steps after 17 evaluations; largest step 0.125 of range; objective=0.623052
+[joint] Refined steps after 33 evaluations; largest step 0.0625 of range; objective=0.623052
+[joint] Refined steps after 77 evaluations; largest step 0.0312 of range; objective=0.621233
+[joint] Refined steps after 93 evaluations; largest step 0.0156 of range; objective=0.621233
+[joint] Refined steps after 137 evaluations; largest step 0.00781 of range; objective=0.620461
+[joint] Stopped: evaluation_budget after 137 evaluations
+[joint] 0.6231 -> 0.6205 in 137 designs (evaluation_budget); held out 0.6296
+[policy] Baseline: objective=0.623052, violation=0
+[policy] Refined steps after 5 evaluations; largest step 0.125 of range; objective=0.623052
+[policy] Refined steps after 9 evaluations; largest step 0.0625 of range; objective=0.623052
+[policy] Refined steps after 13 evaluations; largest step 0.0312 of range; objective=0.623052
+[policy] Refined steps after 17 evaluations; largest step 0.0156 of range; objective=0.623052
+[policy] Refined steps after 21 evaluations; largest step 0.00781 of range; objective=0.623052
+[policy] Refined steps after 25 evaluations; largest step 0.00391 of range; objective=0.623052
+[policy] Refined steps after 29 evaluations; largest step 0.00195 of range; objective=0.623052
+[policy] Refined steps after 33 evaluations; largest step 0.000977 of range; objective=0.623052
+[policy] Refined steps after 37 evaluations; largest step 0.000488 of range; objective=0.623052
+[policy] Refined steps after 41 evaluations; largest step 0.000244 of range; objective=0.623052
+[policy] Refined steps after 45 evaluations; largest step 0.000122 of range; objective=0.623052
+[policy] Refined steps after 49 evaluations; largest step 6.1e-05 of range; objective=0.623052
+[policy] Stopped: mesh_tolerance after 49 evaluations
+[policy] 0.6231 -> 0.6231 in 49 designs (mesh_tolerance); held out 0.6174

@@ -22,7 +22,8 @@ Contents:
 4. [Fleet Pareto sweeps](#fleet-pareto-sweeps)
 5. [Epsilon-constraint check of the weighted-sum front](#epsilon-constraint-check-of-the-weighted-sum-front)
 6. [Which fleet is preferable, and under what assumptions](#which-fleet-is-preferable-and-under-what-assumptions)
-7. [Other studies](#other-studies)
+7. [Landscape, solvers and the cost-weight bound](#landscape-solvers-and-the-cost-weight-bound)
+8. [Other studies](#other-studies)
 
 ## Fleet screening at the baseline design
 
@@ -416,6 +417,34 @@ paper). A larger light loader would make fewer trips, so the mixed fleets would
 break even at a higher `r`. To rank fleets under real costs, give the relative objective a
 per-loader-type cost per km and price loader ownership.
 
+## Landscape, solvers and the cost-weight bound
+
+Raw results: [landscape/](landscape/README.md), [solver_comparison/](solver_comparison/README.md),
+[cost_weight_bound/](cost_weight_bound/README.md). All on the current fleet's joint
+problem (four training days, `alpha = 0.5`, shortfall price 0.05).
+
+- **The objective is piecewise constant in the weights and piecewise continuous in the
+  decks.** Fine slices through the sweep optimum give 25–29 distinct values in 161 samples
+  along a weight coordinate, and a new value at every sample along a deck coordinate,
+  with jumps of up to 0.06–0.25 in both. Coarse dispatch slices span 0.62 to 65; layout
+  slices stay within 0.75–1.13, and only 4.4% of `deck_1`'s positions beat the paper's.
+- **OMADS is seed-dependent; coordinate search is competitive.** At 150 designs from the
+  baseline, three OMADS poll seeds ended at 0.661, 0.715 and 0.729, OMADS with a search
+  step at 0.716, coordinate search at 0.673 (in a third of the wall-clock time, with
+  parallel polls), and SLSQP declared convergence at 0.750.
+- **The best design found is on a bound the optimizers approach but never reach.** The
+  paper's layout with weights (0.40, 0.60, 0, 0), zero cost weight, scores 0.623 on
+  training and 0.617 held out, against 0.669 and 0.664 for the fleet sweep's `alpha = 0.5`
+  optimum, and dominates it on wait and travel on both sets of days. Coordinate search on
+  the weights from it does not improve it (a local minimum with the cost-weight bound
+  active); moving the decks from it gains 0.003 on training and loses 0.013 held out.
+  Compass and mesh steps from the baseline weights cannot land exactly on the bound, and
+  the objective jumps down *at* the bound (0.623 at zero cost weight, 0.712 at 0.025).
+- **What this means for the studies above.** Their optima are best-found designs at a fixed
+  budget, so absolute levels are upper bounds; the comparisons between fleets, `alpha`
+  values and training sets were made at equal budgets but have not been re-run from the
+  bound.
+
 ## Other studies
 
 These have their own write-ups in their folders:
@@ -428,6 +457,8 @@ These have their own write-ups in their folders:
 - [peak_transfer_and_paper_checks/](peak_transfer_and_paper_checks/README.md): the
   fleet-sweep optima re-scored on held-out peak days, the paper's queue rules against
   FIFO and the optimized policy, and truck time valued at the paper's rate.
+- [timing/](timing/README.md): 0.84–0.88 s per regular day and 1.4 s per peak day on a
+  6-core laptop; process parallelism saturates at about 5× at the physical cores.
 - [slsqp_polish/](slsqp_polish/README.md): the gradient-based `slsqp` method from
   the current fleet's joint optimum and from the baseline. From the optimum it gains
   0.4% at most on training; from the baseline it stops early at about 0.75, against

@@ -21,6 +21,10 @@ hand; re-run the study instead.
 | [quebec/layout_multistart/](quebec/layout_multistart/README.md) | Does joint optimization find the same deck positions from different starting layouts? | `layout_multistart.py`, `plot_layout_multistart.py` |
 | [quebec/peak_transfer_and_paper_checks/](quebec/peak_transfer_and_paper_checks/README.md) | Do the fleet-sweep optima hold on held-out peak days, and how do the paper's queue rules compare? | `peak_transfer_and_paper_checks.py` |
 | [quebec/slsqp_polish/](quebec/slsqp_polish/README.md) | Does SLSQP improve the current fleet's joint optimum, and how does it do from the baseline? | `slsqp_polish.py` |
+| [quebec/landscape/](quebec/landscape/README.md) | What does the joint objective look like: coarse slices through the baseline, fine slices through the optimum? | `landscape.py` |
+| [quebec/solver_comparison/](quebec/solver_comparison/README.md) | How do coordinate search, OMADS (three seeds, with and without search) and SLSQP compare on the joint problem at the same budget? | `solver_comparison.py` |
+| [quebec/cost_weight_bound/](quebec/cost_weight_bound/README.md) | Is the design on the zero-cost-weight bound, found by the landscape sweep, better than the optimizers' results, and a local minimum? | `cost_weight_bound.py` |
+| [quebec/timing/](quebec/timing/README.md) | How long does one simulated day take, and how does a batch scale with worker processes? | `timing.py` |
 | [archive/quebec_policy_slsqp/](archive/quebec_policy_slsqp/README.md) | (Archived, earlier objective) Tuned FIFO, MADS, and SLSQP dispatch policies. | Run on `feature-mdo-smoothness`; the current runner is `policy_slsqp.py` |
 
 ## Adding a study

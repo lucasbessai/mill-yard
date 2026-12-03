@@ -1,0 +1,53 @@
+[cs] Baseline: objective=0.803619, violation=0
+[cs] Refined steps after 47 evaluations; largest step 0.125 of range; objective=0.696852
+[cs] Refined steps after 63 evaluations; largest step 0.0625 of range; objective=0.696852
+[cs] Refined steps after 137 evaluations; largest step 0.0312 of range; objective=0.673104
+[cs] Stopped: evaluation_budget after 137 evaluations
+[cs] joint: 0.8036 -> 0.6731 in 137 designs (evaluation_budget), validation 0.6604, 92 s
+[policy] Baseline: objective=0.803619, violation=0
+[policy] Refined steps after 9 evaluations; largest step 0.125 of range; objective=0.715025
+[policy] Refined steps after 13 evaluations; largest step 0.0625 of range; objective=0.715025
+[policy] Refined steps after 21 evaluations; largest step 0.0312 of range; objective=0.67644
+[policy] Refined steps after 26 evaluations; largest step 0.0156 of range; objective=0.67644
+[policy] Refined steps after 31 evaluations; largest step 0.00781 of range; objective=0.67644
+[policy] Refined steps after 36 evaluations; largest step 0.00391 of range; objective=0.67644
+[policy] Refined steps after 41 evaluations; largest step 0.00195 of range; objective=0.67644
+[policy] Refined steps after 46 evaluations; largest step 0.000977 of range; objective=0.67644
+[policy] Refined steps after 51 evaluations; largest step 0.000488 of range; objective=0.67644
+[policy] Refined steps after 56 evaluations; largest step 0.000244 of range; objective=0.67644
+[policy] Refined steps after 61 evaluations; largest step 0.000122 of range; objective=0.67644
+[policy] Refined steps after 66 evaluations; largest step 6.1e-05 of range; objective=0.67644
+[policy] Stopped: mesh_tolerance after 66 evaluations
+[policy] policy only: 0.8036 -> 0.6764 in 66 designs (mesh_tolerance), validation 0.6594, 58 s
+[layout] Baseline: objective=0.803619, violation=0
+[layout] Refined steps after 23 evaluations; largest step 0.125 of range; objective=0.778096
+[layout] Refined steps after 45 evaluations; largest step 0.0625 of range; objective=0.773356
+[layout] Refined steps after 57 evaluations; largest step 0.0312 of range; objective=0.773356
+[layout] Refined steps after 79 evaluations; largest step 0.0156 of range; objective=0.771806
+[layout] Refined steps after 101 evaluations; largest step 0.00781 of range; objective=0.76984
+[layout] Refined steps after 113 evaluations; largest step 0.00391 of range; objective=0.76984
+[layout] Refined steps after 125 evaluations; largest step 0.00195 of range; objective=0.76984
+[layout] Refined steps after 137 evaluations; largest step 0.000977 of range; objective=0.76984
+[layout] Stopped: evaluation_budget after 149 evaluations
+[layout] layout only: 0.8036 -> 0.7698 in 149 designs (evaluation_budget), validation 0.7265, 116 s
+[slsqp] Baseline: objective=0.803619, violation=0
+[slsqp] Iteration 1: best=0.765625 after 11 evaluations
+[slsqp] Iteration 2: best=0.750031 after 28 evaluations
+[slsqp] Stopped: converged after 38 evaluations
+[slsqp] joint: 0.8036 -> 0.7500 in 38 designs (converged), validation 0.7106, 56 s
+[omads42] Baseline: objective=0.803619, violation=0
+[omads42] Running OMADS (poll)
+[omads42] Stopped: evaluation_budget after 150 evaluations
+[omads42] joint: 0.8036 -> 0.7294 in 150 designs (evaluation_budget), validation 0.7526, 312 s
+[omads1] Baseline: objective=0.803619, violation=0
+[omads1] Running OMADS (poll)
+[omads1] Stopped: evaluation_budget after 150 evaluations
+[omads1] joint: 0.8036 -> 0.6606 in 150 designs (evaluation_budget), validation 0.6591, 288 s
+[omads2] Baseline: objective=0.803619, violation=0
+[omads2] Running OMADS (poll)
+[omads2] Stopped: evaluation_budget after 150 evaluations
+[omads2] joint: 0.8036 -> 0.7145 in 150 designs (evaluation_budget), validation 0.7047, 336 s
+[mads42] Baseline: objective=0.803619, violation=0
+[mads42] Running OMADS (search + poll)
+[mads42] Stopped: evaluation_budget after 150 evaluations
+[mads42] joint: 0.8036 -> 0.7156 in 150 designs (evaluation_budget), validation 0.7068, 319 s

@@ -1,0 +1,12 @@
+3areas_quebec__070trucks_reference_day1_840min: 0.88 s (70 trucks)
+3areas_quebec__068trucks_reference_day2_840min: 0.84 s (68 trucks)
+3areas_quebec__073trucks_reference_day3_840min: 0.86 s (73 trucks)
+3areas_quebec__133trucks_peak_day1_840min: 1.40 s (133 trucks)
+workers 1: 59.2 s for 24 runs
+workers 2: 29.9 s for 24 runs
+workers 4: 15.4 s for 24 runs
+workers 6: 11.9 s for 24 runs
+workers 8: 11.7 s for 24 runs
+workers 10: 11.9 s for 24 runs
+workers 12: 11.9 s for 24 runs
+wrote runs/timing/timing.json

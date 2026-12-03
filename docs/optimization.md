@@ -287,6 +287,12 @@ minute.
     if the budget can't cover a whole poll. `opportunistic` takes the first move
     that improves.
   - Designs are ranked by violation, then objective.
+  - Moves that would leave the bounds are skipped, not projected. A search therefore
+    approaches a bound in shrinking steps but lands on it only if the distance is a
+    multiple of a step. On the joint Quebec problem the best design found lies exactly on
+    the zero-cost-weight bound, which no solver reached
+    ([cost_weight_bound](../results/quebec/cost_weight_bound/README.md)); check bounds
+    explicitly when a solve ends close to one.
 - **`de`** (`DifferentialEvolutionSettings`): SciPy differential evolution, seeded
   with the baseline plus a Latin hypercube population. It evaluates each generation
   as one batch (`updating: deferred`). It accepts unconstrained problems only and is
