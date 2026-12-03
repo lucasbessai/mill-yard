@@ -65,6 +65,8 @@ bounds: {x: [-50, 250], y: [-50, 100]}
         (LAYOUT + "typo: 1\n", "unknown fields: typo"),
         (LAYOUT + "solver: {method: omads, omads: {psize: 1}}\n", "psize"),
         (LAYOUT + "solver: {method: lbfgs}\n", "method"),
+        (LAYOUT + "solver: {method: slsqp, slsqp: {eps: 2}}\n", "eps"),
+        (LAYOUT + "solver: {method: slsqp, slsqp: {step: 0.1}}\n", "step"),
         (LAYOUT.replace("layout_optimization", "yard"), "kind must be"),
         (LAYOUT + "policy: random\npolicy_config: x.yaml\n", "does not take"),
         (LAYOUT.replace("id: pile-1}", "id: pile-1, z: [0, 1]}"), "optional x/y"),
@@ -73,6 +75,13 @@ bounds: {x: [-50, 250], y: [-50, 100]}
 def test_invalid_problem_files_are_rejected(tmp_path, text, message):
     with pytest.raises(ValueError, match=message):
         load_optimization_config(write(tmp_path, text))
+
+
+def test_slsqp_solver_block_is_read(tmp_path):
+    text = LAYOUT + "solver: {method: slsqp, budget: null, slsqp: {maxiter: 5, eps: 0.05}}\n"
+    solver = load_optimization_config(write(tmp_path, text)).solver
+    assert (solver.method, solver.budget) == ("slsqp", None)
+    assert (solver.slsqp.maxiter, solver.slsqp.eps, solver.slsqp.ftol) == (5, 0.05, 1e-6)
 
 
 def test_per_asset_bounds_override_the_default(tmp_path):

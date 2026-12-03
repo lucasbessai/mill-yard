@@ -58,6 +58,6 @@ still show the old paths.
 | `scripts/run_regime_sweeps.py`, `plot_regime_sweeps.py` | `scripts/studies/regime_sweeps.py`, `plot_regime_sweeps.py` |
 | `scripts/run_layout_multistart.py`, `plot_layout_multistart.py` | `scripts/studies/layout_multistart.py`, `plot_layout_multistart.py` |
 | `scripts/quebec_quick_additions.py` | `scripts/studies/peak_transfer_and_paper_checks.py` |
-| `scripts/run_policy_slsqp.py` and `mill_yard/optimization/slsqp.py` | `scripts/studies/policy_slsqp.py` |
+| `scripts/run_policy_slsqp.py` | `scripts/studies/policy_slsqp.py`, which now uses the general `slsqp` solver (`mill_yard/optimization/slsqp.py`) |
 | `scripts/record_presentation_gifs.py` | `scripts/presentation/record_gifs.py` |
 | `docs/images/quebec_fleet_fronts.png` | `results/quebec/fleet_pareto/fleet_fronts.png` |

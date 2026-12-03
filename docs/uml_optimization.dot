@@ -21,7 +21,7 @@ digraph MillYardOptimization {
 
   subgraph cluster_optimization {
     label="mill_yard.optimization"; color="#b0a2cb"; style="rounded,filled"; fillcolor="#f8f5fc";
-    Solvers [label="{solve(problem, settings) → SolverResult|omads · coordinate_search\ldifferential_evolution\l}", fillcolor="#ede9fe"];
+    Solvers [label="{solve(problem, settings) → SolverResult|omads · coordinate_search\ldifferential_evolution · slsqp\l}", fillcolor="#ede9fe"];
     SolverSettings [label="{SolverSettings|method, budget, seed, workers\lOmadsSettings / CoordinateSettings\lDifferentialEvolutionSettings\l}"];
     SolverResult [label="{SolverResult|baseline / best design\lhistory, termination reason\l}"];
     CachedProblem [label="{CachedProblem|cache, budget, incumbent, history\levaluate_many(xs)\lblackbox(x) → [f, [g]]\l}", fillcolor="#ede9fe"];

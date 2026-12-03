@@ -241,12 +241,15 @@ def test_moving_a_stop_still_runs_yard_validation(components):
     assert problem.yard_design((5, 5)).stops[0] == replace(yard.stops[0], location=Point(5, 5))
 
 
-def test_solver_results_do_not_depend_on_worker_count(components):
+@pytest.mark.parametrize("method", ["coordinate", "slsqp"])
+def test_solver_results_do_not_depend_on_worker_count(components, method):
     from mill_yard.optimization.solve import SolverSettings, solve
 
+    if method == "slsqp":
+        pytest.importorskip("scipy")
     problem = make_layout(components, assets=(MovableAsset("pile", "p1", (0, 150), (-50, 50)),))
     results = [
-        solve(problem, SolverSettings(method="coordinate", budget=9, workers=workers))
+        solve(problem, SolverSettings(method=method, budget=9, workers=workers))
         for workers in (1, 2)
     ]
     assert results[0].best_x == results[1].best_x

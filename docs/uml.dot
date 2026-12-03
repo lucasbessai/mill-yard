@@ -148,7 +148,7 @@ digraph MillYard {
     FleetStudy [label="{FleetStudy|inner problem, fleets\lscreen / optimize\l}", fillcolor="#ede9fe"];
     FleetCatalogue [label="{FleetCatalogue|LoaderType specs, parking\lfleet(counts) / grid(ranges)\l}"];
     SolverSettings [label="{SolverSettings|method, budget, seed, workers\lomads / coordinate / de options\l}"];
-    Solvers [label="{solve() → SolverResult|omads · coordinate_search\ldifferential_evolution\l}", fillcolor="#ede9fe"];
+    Solvers [label="{solve() → SolverResult|omads · coordinate_search\ldifferential_evolution · slsqp\l}", fillcolor="#ede9fe"];
     {PolicyParameterProblem LayoutProblem} -> Problem [arrowhead=empty, style=dashed];
     Problem -> {DesignVariable Evaluation} [style=dashed];
     PolicyParameterProblem -> ParameterSpace;

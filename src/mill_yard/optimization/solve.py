@@ -16,12 +16,13 @@ from mill_yard.optimization.problem import (
     Problem,
 )
 
-METHODS = ("omads", "coordinate", "de")
+METHODS = ("omads", "coordinate", "de", "slsqp")
 # Solver module and the optional package it needs (from the optimization extra).
 _SOLVERS = {
     "omads": ("omads", "OMADS"),
     "coordinate": ("coordinate_search", None),
     "de": ("differential_evolution", "scipy"),
+    "slsqp": ("slsqp", "scipy"),
 }
 
 
@@ -97,6 +98,23 @@ class DifferentialEvolutionSettings:
 
 
 @dataclass(frozen=True)
+class SlsqpSettings:
+    """SciPy SLSQP; ``eps`` is the finite-difference step as a fraction of each range."""
+
+    maxiter: int = 100
+    ftol: float = 1e-6
+    eps: float = 0.01
+
+    def __post_init__(self):
+        if type(self.maxiter) is not int or self.maxiter < 1:
+            raise ValueError("maxiter must be a positive integer")
+        if not isfinite(self.ftol) or self.ftol <= 0:
+            raise ValueError("ftol must be finite and positive")
+        if not isfinite(self.eps) or not 0 < self.eps <= 0.5:
+            raise ValueError("eps must lie in (0, 0.5]")
+
+
+@dataclass(frozen=True)
 class SolverSettings:
     """Method choice, shared limits, and each method's own options.
 
@@ -111,6 +129,7 @@ class SolverSettings:
     omads: OmadsSettings = field(default_factory=OmadsSettings)
     coordinate: CoordinateSettings = field(default_factory=CoordinateSettings)
     de: DifferentialEvolutionSettings = field(default_factory=DifferentialEvolutionSettings)
+    slsqp: SlsqpSettings = field(default_factory=SlsqpSettings)
 
     def __post_init__(self):
         if self.method not in METHODS:

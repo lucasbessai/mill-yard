@@ -45,8 +45,8 @@ policies by objective), `compare_optimizers.py` (same problem, several solvers),
 `generate_log_yard_schedules.py` (see Configuration). `scripts/studies/` holds the script
 behind each `results/` folder, named after it, and `scripts/presentation/` the GIF recorder.
 Scripts resolve paths from the repo root (`ROOT = Path(__file__).resolve().parents[N]`) or
-expect to be run from it. Study code that works on only one problem stays in its script
-(for example SLSQP in `studies/policy_slsqp.py`), not in `mill_yard`.
+expect to be run from it. Study code that works on only one problem stays in its script, not in
+`mill_yard`.
 
 `results/` holds finished studies (`quebec/`, plus superseded ones in `archive/`), indexed
 by [results/README.md](results/README.md); `results/quebec/README.md` summarizes the
@@ -110,7 +110,7 @@ the affected focused diagram and the combined one, then re-render with
 - `optimization/`: see [docs/optimization.md](docs/optimization.md). Problems
   (`policy.py`, `layout.py`) implement the `Problem` protocol in `problem.py`. Each maps a
   bounded design vector to an `Evaluation` (objective, constraints `g <= 0`). Solvers (`omads.py`,
-  `coordinate_search.py`, `differential_evolution.py`) are selected by `solve.py` and must work
+  `coordinate_search.py`, `differential_evolution.py`, `slsqp.py`) are selected by `solve.py` and must work
   on any problem. Simulation-backed problems expose `jobs(x)` (PolicyRuns) and `reduce(x,
   outcomes)`, so `CachedProblem` can batch and parallelize them (`SolverSettings.workers`).
   `policy.py` optimizes any parameterized policy through a `ParameterSpace`. The two spaces are

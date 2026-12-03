@@ -1,9 +1,10 @@
 """Run baseline or multi-start SLSQP experiments for the feature-scored policy.
 
-SLSQP here is a study, not a registered solver: it only handles the four-weight
-feature-scored problem (it starts from named weights), so it lives with this
-script instead of in ``mill_yard.optimization``. SciPy differences the bounded
-stick-breaking coordinates of the existing weight space.
+Each start and finite-difference step is one solve with the general ``slsqp``
+method (``mill_yard.optimization.slsqp``) through ``solve``. Starts other than
+the baseline are given as named weights and become the solve's baseline through
+``RestrictedProblem``. The weight space's stick-breaking coordinates already span
+[0, 1], so ``--steps`` are absolute steps in those coordinates.
 
     uv run --extra optimization python scripts/studies/policy_slsqp.py --baseline-only
     uv run --extra optimization python scripts/studies/policy_slsqp.py
@@ -14,14 +15,13 @@ import csv
 import json
 import sys
 from dataclasses import asdict
-from math import isclose, isfinite
 from pathlib import Path
-from time import perf_counter
 
 from mill_yard.config.optimization import load_optimization_config
-from mill_yard.evaluations.runs import RunPool
+from mill_yard.evaluations.runs import resolve_workers
+from mill_yard.optimization.joint import RestrictedProblem
 from mill_yard.optimization.policy import PolicyParameterProblem
-from mill_yard.optimization.problem import CachedProblem
+from mill_yard.optimization.solve import SlsqpSettings, SolverSettings, solve
 from mill_yard.optimization.weight_space import FeatureWeightSpace
 
 WEIGHT_NAMES = ("truck", "mill", "inventory", "cost")
@@ -43,93 +43,43 @@ def start_coordinates(problem, initial_weights):
     return problem.space.to_unit_coordinates(problem.space.build_weights(values))
 
 
-def run_slsqp(problem, initial_weights, *, eps, maxiter, ftol, pool=None):
-    """Return one summary row and the raw SciPy objective-call trace.
-
-    SciPy differences the bounded stick-breaking coordinates. The existing
-    parameter space enforces the simplex even at trial points in the line search.
-    """
-    from scipy.optimize import minimize
-
-    if type(maxiter) is not int or maxiter < 1:
-        raise ValueError("Maximum iterations must be a positive integer")
-    if not isfinite(eps) or not 0 < eps <= 1 or not isfinite(ftol) or ftol <= 0:
-        raise ValueError("Require 0 < eps <= 1 and a finite positive ftol")
-
-    x0 = start_coordinates(problem, initial_weights)
-    bounds = [(v.lower, v.upper) for v in problem.variables]
-    initial = problem.describe(x0)["weights"]
-    cached = CachedProblem(problem, pool=pool)
-    history = []
-
-    def objective(x):
-        score = cached(x).objective
-        history.append(score)
-        return score
-
-    started = perf_counter()
-    solution = minimize(
-        objective,
-        x0,
-        method="SLSQP",
-        bounds=bounds,
-        options={"eps": eps, "maxiter": maxiter, "ftol": ftol},
+def run_start(problem, initial_weights, slsqp: SlsqpSettings, workers=1):
+    """Solve from one named start; return a summary row and the evaluation history."""
+    start = start_coordinates(problem, initial_weights)
+    baseline = tuple(v.baseline for v in problem.variables)
+    wrapped = (
+        problem
+        if start == baseline
+        else RestrictedProblem(problem, tuple(range(len(start))), start)
     )
-    solver_seconds = perf_counter() - started
-    x = tuple(float(value) for value in solution.x)
-    bound_violation = (
-        max(
-            max(0.0, lower - value, value - upper)
-            for value, (lower, upper) in zip(x, bounds, strict=True)
-        )
-        if all(isfinite(value) for value in x)
-        else float("inf")
+    result = solve(
+        wrapped, SolverSettings(method="slsqp", budget=None, workers=workers, slsqp=slsqp)
     )
-
-    final, verified, verification_error = {}, None, ""
-    if bound_violation == 0:
-        final = problem.describe(x)["weights"]
-        # Always run again, including when SciPy returns a previously evaluated point.
-        if pool is None:
-            verified = problem.evaluate(x)
-        else:
-            verified = problem.reduce(x, pool.map(problem.jobs(x)))
-    else:
-        verification_error = "Returned coordinates are outside the policy parameter domain"
-
-    final_objective = None if verified is None else verified.objective
-    return {
-        "eps": eps,
-        "maxiter": maxiter,
-        "ftol": ftol,
+    best = wrapped.full_design(result.best_x) if wrapped is not problem else result.best_x
+    initial = problem.describe(start)["weights"]
+    final = problem.describe(best)["weights"]
+    before, after = result.baseline.objective, result.best.objective
+    row = {
+        **asdict(slsqp),
         **{f"initial_{name}": initial[name] for name in WEIGHT_NAMES},
-        **{f"final_{name}": final.get(name) for name in WEIGHT_NAMES},
-        **{f"final_{v.name}": value for v, value in zip(problem.variables, x, strict=True)},
-        "initial_objective": history[0],
-        "solver_final_objective": float(solution.fun),
-        "final_objective": final_objective,
-        "objective_decrease": None if verified is None else history[0] - final_objective,
-        "objective_improved": None if verified is None else final_objective < history[0],
-        "returned_initial_weights": (
-            None
-            if verified is None
-            else all(isclose(initial[k], final[k], rel_tol=0, abs_tol=1e-9) for k in WEIGHT_NAMES)
-        ),
-        "iterations": int(solution.nit),
-        "objective_evaluations": int(solution.nfev),
-        "unique_objective_evaluations": cached.evaluations,
-        "solver_simulations": cached.simulations,
-        "verification_simulations": 0 if verified is None else verified.simulations,
-        "solver_seconds": solver_seconds,
-        "total_seconds": perf_counter() - started,
-        "solver_success": bool(solution.success),
-        "solver_status": int(solution.status),
-        "solver_message": str(solution.message),
-        "coordinate_bound_violation": bound_violation,
-        "nonnegativity_violation": max(0.0, -min(final.values())) if final else None,
-        "sum_to_one_violation": abs(sum(final.values()) - 1.0) if final else None,
-        "verification_error": verification_error,
-    }, history
+        **{f"final_{name}": final[name] for name in WEIGHT_NAMES},
+        **{f"final_{v.name}": value for v, value in zip(problem.variables, best, strict=True)},
+        "initial_objective": before,
+        "final_objective": after,
+        "objective_decrease": before - after,
+        "objective_improved": after < before,
+        "iterations": result.iterations,
+        "evaluations": result.evaluations,
+        "simulations": result.simulations,
+        "seconds": result.runtime_seconds,
+        "termination_reason": result.termination_reason,
+        "message": result.message,
+    }
+    history = [
+        {"evaluation": p.evaluation, "objective": p.objective, "best_objective": p.best_objective}
+        for p in result.history
+    ]
+    return row, history
 
 
 POLICY_CONFIG = (
@@ -169,14 +119,14 @@ def save_plots(output, rows, history_rows):
             trace = traces.get((eps, name), ())
             if trace:
                 ax.plot(
-                    [row["objective_evaluation"] for row in trace],
+                    [row["evaluation"] for row in trace],
                     [row["objective"] for row in trace],
                     marker=".",
                     label=name,
                 )
         ax.set(
             title=f"SLSQP step {eps:g}",
-            xlabel="Solver objective evaluation",
+            xlabel="Unique evaluation",
             ylabel="Mean normalized objective",
         )
         ax.grid(alpha=0.25)
@@ -281,13 +231,11 @@ def main():
         coordinates = [start_coordinates(problem, weights) for weights in starts.values()]
         if len(set(coordinates)) != len(coordinates):
             raise ValueError("Starting weight vectors must be distinct")
-        if len(set(args.steps)) != len(args.steps) or any(
-            not isfinite(step) or not 0 < step <= 1 for step in args.steps
-        ):
-            raise ValueError("Provide distinct steps between zero (exclusive) and one")
-        if args.maxiter < 1 or not isfinite(args.ftol) or args.ftol <= 0:
-            raise ValueError("Maximum iterations and ftol must be positive and finite")
-        pool = RunPool(args.workers)
+        if len(set(args.steps)) != len(args.steps):
+            raise ValueError("Provide distinct steps")
+        # Each step's settings validate eps, maxiter, and ftol.
+        settings = [SlsqpSettings(args.maxiter, args.ftol, step) for step in args.steps]
+        workers = resolve_workers(args.workers)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 
@@ -308,7 +256,7 @@ def main():
                 "steps": args.steps,
                 "maxiter": args.maxiter,
                 "ftol": args.ftol,
-                "workers": pool.workers,
+                "workers": workers,
             },
             indent=2,
         )
@@ -317,26 +265,19 @@ def main():
     )
 
     rows, history_rows = [], []
-    with pool:
-        for name, weights in starts.items():
-            for eps in args.steps:
-                print(f"Running {name} with step {eps:g}", flush=True)
-                row, history = run_slsqp(
-                    problem, weights, eps=eps, maxiter=args.maxiter, ftol=args.ftol, pool=pool
-                )
-                rows.append({"start": name, **row})
-                history_rows.extend(
-                    {"start": name, "eps": eps, "objective_evaluation": i, "objective": objective}
-                    for i, objective in enumerate(history, start=1)
-                )
-                write_csv(output / "results.csv", rows)
-                write_csv(output / "history.csv", history_rows)
-                print(
-                    f"{row['solver_message']} (success={row['solver_success']}, "
-                    f"improved={row['objective_improved']}, "
-                    f"evaluations={row['objective_evaluations']})",
-                    flush=True,
-                )
+    for name, weights in starts.items():
+        for slsqp in settings:
+            print(f"Running {name} with step {slsqp.eps:g}", flush=True)
+            row, history = run_start(problem, weights, slsqp, args.workers)
+            rows.append({"start": name, **row})
+            history_rows.extend({"start": name, "eps": slsqp.eps, **h} for h in history)
+            write_csv(output / "results.csv", rows)
+            write_csv(output / "history.csv", history_rows)
+            print(
+                f"{row['termination_reason']}: {row['message']} "
+                f"(improved={row['objective_improved']}, evaluations={row['evaluations']})",
+                flush=True,
+            )
     save_plots(output, rows, history_rows)
     print(f"Saved results and plots in {output}", flush=True)
 

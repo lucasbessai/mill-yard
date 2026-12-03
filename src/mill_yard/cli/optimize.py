@@ -2,12 +2,12 @@
 
 from dataclasses import replace
 
+from mill_yard.optimization.solve import METHODS
+
 
 def add_arguments(optimize):
     optimize.add_argument("config", help="Policy or layout optimization problem YAML")
-    optimize.add_argument(
-        "--method", choices=("omads", "coordinate", "de"), help="Override the solver method"
-    )
+    optimize.add_argument("--method", choices=METHODS, help="Override the solver method")
     optimize.add_argument("--budget", type=int, help="Override the unique-evaluation budget")
     optimize.add_argument("--seed", type=int, help="Override the solver seed")
     optimize.add_argument(

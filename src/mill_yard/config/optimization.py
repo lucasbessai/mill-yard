@@ -27,6 +27,7 @@ from mill_yard.optimization.solve import (
     CoordinateSettings,
     DifferentialEvolutionSettings,
     OmadsSettings,
+    SlsqpSettings,
     SolverSettings,
 )
 
@@ -61,6 +62,7 @@ def _solver(data) -> SolverSettings:
         "omads": OmadsSettings,
         "coordinate": CoordinateSettings,
         "de": DifferentialEvolutionSettings,
+        "slsqp": SlsqpSettings,
     }
     options = {name: cls(**_mapping(data, name)) for name, cls in methods.items()}
     return SolverSettings(**data, **options)

@@ -3,6 +3,8 @@
 from dataclasses import replace
 from pathlib import Path
 
+from mill_yard.optimization.solve import METHODS
+
 
 def add_arguments(pareto):
     pareto.add_argument("config", help="Problem YAML with objective mode: relative")
@@ -20,9 +22,7 @@ def add_arguments(pareto):
         type=float,
         help="Shortfall prices per tonne to sweep (default: the file's)",
     )
-    pareto.add_argument(
-        "--method", choices=("omads", "coordinate", "de"), help="Override the solver method"
-    )
+    pareto.add_argument("--method", choices=METHODS, help="Override the solver method")
     pareto.add_argument("--budget", type=int, help="Override the per-alpha evaluation budget")
     pareto.add_argument(
         "--workers", type=int, help="Simulation processes (0 = one per CPU); overrides the file"

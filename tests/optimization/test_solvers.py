@@ -16,10 +16,10 @@ from mill_yard.optimization.problem import (
     from_unit,
     to_unit,
 )
-from mill_yard.optimization.solve import SolverSettings, require_method, solve
+from mill_yard.optimization.solve import SlsqpSettings, SolverSettings, require_method, solve
 
 # OMADS and SciPy come from the optional "optimization" extra.
-PACKAGES = {"omads": "OMADS", "de": "scipy", "coordinate": None}
+PACKAGES = {"omads": "OMADS", "de": "scipy", "slsqp": "scipy", "coordinate": None}
 
 
 def needs(method):
@@ -88,11 +88,15 @@ def test_unit_mapping_round_trips_and_clips():
         ("omads", False, (3, 40)),
         ("omads", True, (2, 40)),
         ("de", False, (3, 40)),
+        ("slsqp", False, (3, 40)),
+        ("slsqp", True, (2, 40)),
     ],
 )
 def test_each_method_finds_the_analytic_optimum(method, constrained, expected):
     needs(method)
-    result = solve(Bowl(constrained), SolverSettings(method=method, budget=400, seed=1))
+    # A finer SLSQP step: forward differences are biased by about eps * f'' / 2.
+    settings = SolverSettings(method=method, budget=400, seed=1, slsqp=SlsqpSettings(eps=1e-3))
+    result = solve(Bowl(constrained), settings)
     assert result.best.feasible
     assert result.best_x == pytest.approx(expected, abs=0.3)
     assert result.evaluations <= 400
@@ -114,13 +118,44 @@ def test_opportunistic_and_full_mads_variants_run():
         assert result.termination_reason == "mesh_tolerance"
 
 
-@pytest.mark.parametrize("method", ["coordinate", "omads", "de"])
+@pytest.mark.parametrize("method", ["coordinate", "omads", "de", "slsqp"])
 def test_budget_is_never_exceeded(method):
     needs(method)
     problem = Bowl()
     result = solve(problem, SolverSettings(method=method, budget=7))
     assert result.evaluations == len(problem.evaluated) <= 7
     assert result.termination_reason == "evaluation_budget"
+
+
+class Walled(Bowl):
+    """Past a = 2 a design is not simulated: infinite objective, violated constraint."""
+
+    def __init__(self):
+        super().__init__(constrained=True)
+
+    def evaluate(self, x):
+        evaluation = super().evaluate(x)
+        if x[0] > 2:
+            return replace(evaluation, objective=float("inf"), simulations=0)
+        return evaluation
+
+
+def test_slsqp_steers_back_from_designs_that_are_not_simulated():
+    needs("slsqp")
+    result = solve(Walled(), SolverSettings(method="slsqp", budget=400))
+    assert result.best.feasible
+    assert result.best_x == pytest.approx((2, 40), abs=0.3)
+    assert result.termination_reason in ("converged", "iteration_limit")
+
+
+def test_slsqp_settings_are_validated():
+    for kwargs, message in (
+        ({"maxiter": 0}, "maxiter"),
+        ({"ftol": 0}, "ftol"),
+        ({"eps": 0.9}, "eps"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            SlsqpSettings(**kwargs)
 
 
 def test_de_rejects_constraints_before_simulating():
@@ -155,7 +190,7 @@ def test_invalid_solver_settings_are_rejected(kwargs, message):
         SolverSettings(**kwargs)
 
 
-@pytest.mark.parametrize("method", ["omads", "de"])
+@pytest.mark.parametrize("method", ["omads", "de", "slsqp"])
 def test_missing_optional_solver_has_an_actionable_error(method, monkeypatch):
     monkeypatch.setattr(
         "mill_yard.optimization.solve.find_spec",

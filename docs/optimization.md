@@ -31,7 +31,7 @@ contract, so every solver works on every problem.
 | `optimization/layout.py` | `LayoutProblem`: asset coordinates on a `YardDesign`, with spacing constraints. |
 | `optimization/weight_space.py` | `FeatureWeightSpace`: trainable and fixed weights, and the stick-breaking unit-cube encoding. |
 | `optimization/solve.py` | `SolverSettings`, the per-method settings, `SolverResult`, and `solve(problem, settings)`. |
-| `optimization/omads.py`, `coordinate_search.py`, `differential_evolution.py` | One solver each. |
+| `optimization/omads.py`, `coordinate_search.py`, `differential_evolution.py`, `slsqp.py` | One solver each. |
 | `optimization/fleet.py` | `LoaderType`, `FleetCatalogue`, `Fleet`, `problem_with_fleet`, and `FleetStudy` (screen or optimize each fleet). |
 | `optimization/joint.py` | `JointProblem` (layout and policy together), `RestrictedProblem`, `alternate` (block coordinate descent), and `NestedProblem` (bilevel). |
 | `optimization/pareto.py` | `pareto_sweep` (alpha sweep sharing one outcome store), `non_dominated`, `DesignPoint`, and `validate_designs` (re-score designs on held-out days). |
@@ -197,7 +197,7 @@ objective: {distance_weight: 0}
 solver:
   method: coordinate
   budget: 100
-  coordinate: {poll: exhaustive}      # also omads: {...}, de: {...}
+  coordinate: {poll: exhaustive}      # also omads: {...}, de: {...}, slsqp: {...}
 ```
 
 A relative objective replaces the `objective` block:
@@ -240,7 +240,7 @@ The Quebec problems use `shortfall_price: 0.05` as a placeholder (about
 
 ## Solvers
 
-`SolverSettings(method, budget, seed, workers, omads=..., coordinate=..., de=...)`. OMADS
+`SolverSettings(method, budget, seed, workers, omads=..., coordinate=..., de=..., slsqp=...)`. OMADS
 and SciPy come from the optional `optimization` extra (`uv sync --extra
 optimization`). `solve` imports only the selected solver and fails before any
 simulation if its package is missing; coordinate search has no extra
@@ -250,7 +250,7 @@ cache hits are free.
 **Parallel evaluation.** `workers` (CLI `--workers`, `0` = one per CPU) runs the
 independent simulations of each batch in worker processes. A batch is everything
 a solver evaluates at once: every scenario and seed of one design, plus every
-design in an exhaustive coordinate poll or a DE generation. Jobs are recorded in
+design in an exhaustive coordinate poll, a DE generation, or an SLSQP gradient. Jobs are recorded in
 submission order, so results don't depend on the worker count (the tests check
 this). OMADS polls one design at a time, so it parallelizes only across scenarios
 and seeds. For example, on the six-case traffic batch, 6 workers sped up
@@ -291,6 +291,24 @@ minute.
   with the baseline plus a Latin hypercube population. It evaluates each generation
   as one batch (`updating: deferred`). It accepts unconstrained problems only and is
   useful as a global comparison for the policy problem.
+- **`slsqp`** (`SlsqpSettings`): SciPy sequential quadratic programming from the
+  baseline, with the problem's constraints `g <= 0` as inequality constraints.
+  - It works in the unit cube, so `eps` (default 0.01) is the finite-difference
+    step as a fraction of each range. Gradients are forward differences (backward
+    at the upper bound); each one evaluates the design and its `n` neighbours as
+    one batch. `maxiter` (100) and `ftol` (1e-6) are SciPy's options. `budget`
+    may be `null`; SciPy's iteration limit then ends the run.
+  - A design that is not simulated (infinite objective, for example a layout that
+    breaks spacing) is reported to SciPy as worse than any seen so far, with a
+    zero objective gradient. Gradients never difference across into such a
+    design, so its constraint values steer the search back.
+  - It assumes a smooth objective. Simulation objectives are often piecewise
+    constant in the parameters (small changes flip dispatch choices or do
+    nothing), so gradients can be zero or dominated by one jump. Forward
+    differences are also biased by about `eps * f'' / 2`. Use it as a local
+    comparison, try several `eps`, and check the result against the start.
+  - Stop reasons: `converged`, `iteration_limit`, `evaluation_budget`, or
+    `solver_stopped` (any other SciPy exit; the message says which).
 
 ## Outputs and Python API
 
@@ -379,11 +397,10 @@ they cannot establish a mathematical discontinuity on their own.
 
 ## SLSQP policy experiments
 
-Run SciPy's SLSQP as a standalone comparison for the four-weight feature-scored
-policy. It defaults to the Quebec training preset, which uses the three reference
-days and the peak day with the FIFO-relative objective. SLSQP is a study, not a
-registered solver: it handles only this problem (it starts from named weights), so
-its code lives in the script rather than in `mill_yard.optimization`.
+`--method slsqp` works on any problem. This study script runs it on the
+four-weight feature-scored policy from several named starting weights and step
+sizes. It defaults to the Quebec training preset (the three reference days and the
+peak day with the FIFO-relative objective).
 
 ```sh
 uv run --extra optimization python scripts/studies/policy_slsqp.py --baseline-only
@@ -391,20 +408,25 @@ uv run --extra optimization python scripts/studies/policy_slsqp.py
 ```
 
 The second command adds truck-led and mill-led starting weights. Each start uses
-finite-difference steps of `1e-4` and `1e-2` in the bounded stick-breaking
-coordinates. Those coordinates keep the weights nonnegative and summing to one
-while the solver evaluates the original simulation objective. Changes in dispatch
-can produce flat stretches or abrupt jumps in the score, so compare the verified
-objective with the starting score as well as checking SciPy's termination status.
+finite-difference steps of `1e-4` and `1e-2` in the stick-breaking coordinates,
+which span [0, 1], so the steps are absolute. Those coordinates keep the weights
+nonnegative and summing to one while the solver evaluates the original simulation
+objective. A start other than the baseline becomes the solve's baseline through
+`RestrictedProblem`. Changes in dispatch can produce flat stretches or abrupt jumps
+in the score, so compare the final objective with the start as well as the stop
+reason.
 
 Use `--config` to select another four-weight policy problem and `--scenarios` to
 select experiment stems from that config. All configured scenarios are used by
 default. Use `--start NAME=TRUCK,MILL,INVENTORY,COST` to replace the two additional
 starts, and `--steps`, `--maxiter`, `--ftol`, or `--workers` to adjust the experiment.
 
-The script saves `results.csv`, `history.csv`, `experiment.json`, and two plots
-under `runs/optimization/slsqp/` or the path passed to `--output-dir`. It scores
-each feasible returned point again outside the solver cache.
+The script saves `results.csv` (one row per start and step: the start and final
+weights and objectives, iterations, evaluations, simulations, and stop reason),
+`history.csv` (every unique evaluation), `experiment.json`, and two plots under
+`runs/optimization/slsqp/` or the path passed to `--output-dir`. The final design is
+the best one evaluated, as for every solver; simulations are deterministic, so it
+is not re-run.
 
 ## Loader fleets
 

@@ -3,7 +3,7 @@
 A Python discrete-event simulation and decision-support toolkit for forestry mill-yard
 operations. The current model compares dispatch policies under deterministic truck
 arrivals and fixed mill demand. Feature-scored dispatch weights and yard layouts can be
-optimized separately with OMADS, coordinate search, or differential evolution.
+optimized separately with OMADS, coordinate search, differential evolution, or SLSQP.
 
 ## Setup
 
@@ -592,10 +592,10 @@ Policy weights and yard layout are separate subsystems, optimized alone or toget
 (`configs/optimization/joint/`, see [joint optimization](docs/optimization.md#joint-optimization-mdo)).
 Each is a problem over
 bounded variables that returns an objective and constraints `g <= 0`; OMADS,
-coordinate search, and differential evolution (unconstrained problems only) work
-on either. A problem YAML under `configs/optimization/policy/` or
+coordinate search, differential evolution (unconstrained problems only), and SLSQP
+(a gradient-based local comparison) work on either. A problem YAML under `configs/optimization/policy/` or
 `configs/optimization/layout/` references existing experiments and policy files.
-OMADS and differential evolution need the `optimization` extra
+OMADS, differential evolution, and SLSQP need the `optimization` extra
 (`uv sync --extra optimization`); coordinate search does not.
 
 ```powershell

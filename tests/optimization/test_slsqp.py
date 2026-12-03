@@ -12,6 +12,7 @@ import pytest
 from mill_yard.evaluations.objective import BaselineTotals
 from mill_yard.optimization.policy import PolicyParameterProblem
 from mill_yard.optimization.problem import with_relative_objective
+from mill_yard.optimization.solve import SlsqpSettings
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/studies/policy_slsqp.py"
@@ -26,9 +27,9 @@ def _load_study():
 
 
 _study = _load_study()
-WEIGHT_NAMES, run_slsqp, start_coordinates = (
+WEIGHT_NAMES, run_start, start_coordinates = (
     _study.WEIGHT_NAMES,
-    _study.run_slsqp,
+    _study.run_start,
     _study.start_coordinates,
 )
 
@@ -49,7 +50,9 @@ def test_slsqp_rejects_infeasible_starts(tiny_yard, weights):
 
 
 @pytest.mark.parametrize("relative", [False, True], ids=["weighted", "fifo-relative"])
-def test_scipy_slsqp_uses_the_original_policy_objective(tiny_yard, multi_area_yard, relative):
+def test_study_solves_from_named_weights_with_the_general_method(
+    tiny_yard, multi_area_yard, relative
+):
     pytest.importorskip("scipy.optimize")
     problem = PolicyParameterProblem({"tiny": tiny_yard, "areas": multi_area_yard}, seeds=(3, 5))
     if relative:
@@ -57,63 +60,18 @@ def test_scipy_slsqp_uses_the_original_policy_objective(tiny_yard, multi_area_ya
             problem,
             baselines={"tiny": BaselineTotals(5, 20), "areas": BaselineTotals(30, 150)},
         )
-    evaluations = []
-
-    class RecordingPool:
-        def map(self, jobs):
-            evaluations.append(tuple(jobs))
-            return [job() for job in jobs]
-
-    row, history = run_slsqp(
-        problem, BASELINE, eps=1e-2, maxiter=2, ftol=1e-6, pool=RecordingPool()
-    )
-    start = start_coordinates(problem, BASELINE)
-    returned = tuple(row[f"final_{var.name}"] for var in problem.variables)
+    start_weights = (0.2, 0.5, 0.1, 0.2)  # Not the baseline: solved through RestrictedProblem.
+    row, history = run_start(problem, start_weights, SlsqpSettings(maxiter=2, eps=1e-2))
+    start = start_coordinates(problem, start_weights)
+    final = tuple(row[f"final_{v.name}"] for v in problem.variables)
     assert row["initial_objective"] == problem.evaluate(start).objective
-    assert row["final_objective"] == problem.evaluate(returned).objective
-    assert row["objective_evaluations"] == len(history)
-    assert row["solver_simulations"] == sum(map(len, evaluations[:-1]))
-    assert row["verification_simulations"] == len(evaluations[-1]) == 4
-    assert evaluations[-1] == tuple(problem.jobs(returned))
-    assert all(
-        sum(getattr(job.parameters.weights, name) for name in WEIGHT_NAMES) == pytest.approx(1)
-        and all(getattr(job.parameters.weights, name) >= 0 for name in WEIGHT_NAMES)
-        for jobs in evaluations
-        for job in jobs
-    )
-    assert row["nonnegativity_violation"] == 0
-    assert row["sum_to_one_violation"] == pytest.approx(0)
-
-
-def test_solver_failure_and_return_at_start_are_preserved(tiny_yard, monkeypatch):
-    scipy = pytest.importorskip("scipy.optimize")
-    problem = PolicyParameterProblem({"tiny": tiny_yard})
-
-    def minimize(fun, x0, *, method, bounds, options):
-        assert method == "SLSQP"
-        assert bounds == [(0, 1)] * 3
-        assert options == {"eps": 1e-4, "maxiter": 1, "ftol": 1e-7}
-        fun(x0)
-        return scipy.OptimizeResult(
-            x=x0,
-            fun=999.0,
-            nit=1,
-            nfev=1,
-            success=False,
-            status=9,
-            message="Iteration limit reached",
-        )
-
-    monkeypatch.setattr(scipy, "minimize", minimize)
-    row, _ = run_slsqp(problem, BASELINE, eps=1e-4, maxiter=1, ftol=1e-7)
-    assert row["solver_message"] == "Iteration limit reached"
-    assert row["solver_status"] == 9
-    assert row["solver_success"] is False
-    assert row["returned_initial_weights"] is True
-    assert row["objective_improved"] is False
-    assert row["solver_final_objective"] == 999.0
-    assert row["final_objective"] == row["initial_objective"]
-    assert row["verification_simulations"] == 1
+    assert row["final_objective"] == problem.evaluate(final).objective
+    assert row["final_objective"] <= row["initial_objective"]
+    assert [row[f"initial_{name}"] for name in WEIGHT_NAMES] == pytest.approx(start_weights)
+    assert sum(row[f"final_{name}"] for name in WEIGHT_NAMES) == pytest.approx(1)
+    assert min(row[f"final_{name}"] for name in WEIGHT_NAMES) >= 0
+    assert len(history) == row["evaluations"]
+    assert history[0]["objective"] == row["initial_objective"]
 
 
 def test_slsqp_cli_records_runs_and_plots(tmp_path):
@@ -150,8 +108,8 @@ def test_slsqp_cli_records_runs_and_plots(tmp_path):
         ("custom", 1e-4),
         ("custom", 1e-2),
     ]
-    assert len(history) == sum(int(row["objective_evaluations"]) for row in rows)
-    assert all(row["solver_message"] and row["verification_simulations"] == "1" for row in rows)
+    assert len(history) == sum(int(row["evaluations"]) for row in rows)
+    assert all(row["termination_reason"] and row["message"] for row in rows)
     meta = json.loads((output / "experiment.json").read_text(encoding="utf-8"))
     assert meta["problem"]["seeds"] == [0]
     assert meta["starts"]["custom"]["truck"] == 0.2
