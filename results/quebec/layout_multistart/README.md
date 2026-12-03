@@ -57,7 +57,7 @@ From the repository root, run the computation with `--budget 150` or
 `--budget 600` and a distinct output file for each budget:
 
 ```sh
-uv run --locked python -u scripts/run_layout_multistart.py \
+uv run --locked python -u scripts/studies/layout_multistart.py \
   --starts 6 --min-shift 60 --seed 7 --method coordinate --budget 600 --workers 8 \
   --output runs/layout-starts/b600.json
 ```
@@ -65,8 +65,8 @@ uv run --locked python -u scripts/run_layout_multistart.py \
 Regenerate the figure directly from saved data:
 
 ```sh
-uv run --locked python scripts/plot_layout_multistart.py \
-  docs/results/quebec_layout_multistart/b600.json \
+uv run --locked python scripts/studies/plot_layout_multistart.py \
+  results/quebec/layout_multistart/b600.json \
   configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml \
   --output runs/layout-starts/b600_pile_paths
 ```

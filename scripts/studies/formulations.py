@@ -17,7 +17,7 @@ feasible designs). Cost is counted as designs evaluated, including designs an
 earlier run already simulated (all runs share one outcome store, so reuse saves
 time but not counted cost). Final designs are re-scored on the held-out days.
 
-    uv run python -u scripts/compare_formulations.py --workers 8 --save
+    uv run python -u scripts/studies/formulations.py --workers 8 --save
 """
 
 import argparse
@@ -34,7 +34,7 @@ from mill_yard.optimization.pareto import relative_point, validate_designs
 from mill_yard.optimization.problem import OutcomeStore
 from mill_yard.optimization.solve import SolverSettings, solve
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PROBLEM = ROOT / "configs/optimization/joint/3areas_quebec__training4days__3piles_4weights.yaml"
 VALIDATION = [
     ROOT / f"configs/experiments/log_yard/3areas_quebec__{name}_840min.yaml"
@@ -134,7 +134,7 @@ def main():
         help="Nested budgets: outer layout designs, inner weight designs per outer design",
     )
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--save", action="store_true", help="Write docs/results/formulations/")
+    parser.add_argument("--save", action="store_true", help="Write results/quebec/formulations/")
     args = parser.parse_args()
 
     config = load_optimization_config(args.problem)
@@ -204,7 +204,7 @@ def main():
             f"{sum(r['designs'] for r in rows) / len(rows):8.0f} {sum(val) / len(val):9.4f}"
         )
     if args.save:
-        out = ROOT / "docs/results/formulations"
+        out = ROOT / "results/quebec/formulations"
         out.mkdir(parents=True, exist_ok=True)
         payload = {
             "problem": str(Path(args.problem).resolve().relative_to(ROOT)).replace("\\", "/"),

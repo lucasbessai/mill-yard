@@ -1,12 +1,12 @@
 # Quebec log yard: joint against single-subsystem formulations
 
 Raw results behind the formulation comparison in
-[docs/optimization.md](../../optimization.md#joint-optimization-mdo).
+[the Quebec findings](../README.md#joint-against-decomposed-formulations).
 
 ## How they were produced
 
 ```powershell
-uv run python -u scripts/compare_formulations.py --budget 150 --starts 3 --workers 8 --save
+uv run python -u scripts/studies/formulations.py --budget 150 --starts 3 --workers 8 --save
 ```
 
 - **Problem:** `joint/3areas_quebec__training4days__3piles_4weights.yaml`. This is the

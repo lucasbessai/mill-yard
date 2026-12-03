@@ -2,7 +2,7 @@
 
 Three quick checks on the existing Quebec results. None of them runs an optimizer.
 
-- **(a)** The 30 optima from the [fleet sweeps](../quebec_fleet_sweeps/README.md) are re-scored on the [regime study](../quebec_regime_sweeps/README.md)'s held-out peak days.
+- **(a)** The 30 optima from the [fleet sweeps](../fleet_pareto/README.md) are re-scored on the [regime study](../regime_sweeps/README.md)'s held-out peak days.
 - **(b)** The paper's queue rules are compared with FIFO and the optimized policy.
 - **(c)** Truck time is valued at the paper's rate.
 
@@ -11,7 +11,7 @@ The source is Beaudoin, LeBel and Soussi (2012), *INFOR* 50(4):175–185.
 Run from the repository root. It takes about 70 s with 10 workers, and the run is deterministic:
 
 ```sh
-uv run --locked python -u scripts/quebec_quick_additions.py --out docs/results/quebec_quick_additions --workers 10
+uv run --locked python -u scripts/studies/peak_transfer_and_paper_checks.py --out results/quebec/peak_transfer_and_paper_checks --workers 10
 ```
 
 The results were recorded on 2026-12-02 on branch `results/quebec-quick-additions` (base `8d197dc`).
@@ -106,7 +106,7 @@ The value is computed from saved **wait** minutes, which is the avoidable part o
 
 ## Files
 
-- [`scripts/quebec_quick_additions.py`](../../../scripts/quebec_quick_additions.py) is the script.
+- [`scripts/studies/peak_transfer_and_paper_checks.py`](../../../scripts/studies/peak_transfer_and_paper_checks.py) is the script.
 - `run_log.txt` is the printed log.
 - `checks.json` holds the two reproduction checks.
 - `a_experiment1_optima_on_peak_validation.csv` has the 6 fleets × (baseline + 5 α) × 2 test cohorts.

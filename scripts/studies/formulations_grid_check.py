@@ -11,7 +11,7 @@ The grid is a reference, not the true optimum: a coarse grid can be beaten.
 Differences between formulations are findings, not errors: the objective is
 piecewise constant in the weights, so local searches can stop at different points.
 
-    uv run python scripts/verify_joint_formulations.py --points 6 --workers 8
+    uv run python scripts/studies/formulations_grid_check.py --points 6 --workers 8
 """
 
 import argparse
@@ -34,7 +34,7 @@ from mill_yard.optimization.problem import CachedProblem, OutcomeStore, with_rel
 from mill_yard.optimization.solve import SolverSettings, require_method, solve
 from mill_yard.optimization.weight_space import FeatureWeightSpace
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 EXPERIMENT = (
     ROOT / "configs/experiments/log_yard/3areas_quebec__022trucks_reference_morning_240min.yaml"
 )

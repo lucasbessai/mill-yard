@@ -8,9 +8,9 @@
   positions.
 
 The optimum comes from a saved ``pareto.json`` (default: the current fleet's sweep in
-docs/results/quebec_fleet_sweeps), decoded through the joint problem that produced it.
+results/quebec/fleet_pareto), decoded through the joint problem that produced it.
 
-    uv run python scripts/record_presentation_gifs.py --output-dir runs/gifs
+    uv run python scripts/presentation/record_gifs.py --output-dir runs/gifs
 """
 
 import argparse
@@ -28,7 +28,7 @@ from mill_yard.optimization.fleet import decompose
 from mill_yard.policies.factory import create_policy
 
 PROBLEM = Path("configs/optimization/joint/3areas_quebec__training4days__3piles_4weights.yaml")
-PARETO = Path("docs/results/quebec_fleet_sweeps/heavy2+light1/pareto.json")
+PARETO = Path("results/quebec/fleet_pareto/heavy2+light1/pareto.json")
 DAY = Path("configs/experiments/log_yard/3areas_quebec__081trucks_validation_day1_840min.yaml")
 FIFO = Path("configs/policies/fifo.yaml")
 

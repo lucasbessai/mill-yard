@@ -141,8 +141,8 @@ Run from the repository root. Sweeps were recorded at `9006336` and
 simulation, optimizer, and experiment settings.
 
 ```sh
-uv run --locked python -u scripts/run_regime_sweeps.py --workers 8 --output-dir runs/regime-full
-uv run --locked python scripts/plot_regime_sweeps.py runs/regime-full --output-dir runs/regime-full/figures
+uv run --locked python -u scripts/studies/regime_sweeps.py --workers 8 --output-dir runs/regime-full
+uv run --locked python scripts/studies/plot_regime_sweeps.py runs/regime-full --output-dir runs/regime-full/figures
 ```
 
 The Matplotlib style comes from the MECH 559 L12 Pareto Dominance and Front and L12 DMulti-MADS OMADS Running Example notebooks.

@@ -5,7 +5,7 @@ the wait-travel front (L12 notebooks). For each fleet of a fleet study, this
 script re-runs the alpha sweep, then minimizes relative wait (plus priced
 shortfall) subject to relative travel <= epsilon for a grid of epsilons:
 
-1. the alpha sweep, exactly as in docs/results/quebec_fleet_sweeps (it is
+1. the alpha sweep, exactly as in results/quebec/fleet_pareto (it is
    deterministic, so its optima must match the saved ones);
 2. an epsilon sweep with the same solver (coordinate search, which ranks
    designs by constraint violation first), from a copy of the alpha sweep's store;
@@ -20,12 +20,12 @@ Fleets travel at different scales, so by default the caps are multiples of each
 fleet's knee: the least travel of the alpha sweep's designs without shortfall
 whose wait is within 1.5 times the least wait.
 ``--epsilons`` gives absolute caps instead (the first check, on heavy2+light1,
-used 0.90-1.30). Results go to docs/results/epsilon_constraint/<fleet>/;
+used 0.90-1.30). Results go to results/quebec/epsilon_constraint/<fleet>/;
 ``--summary`` redraws every saved fleet's figure, the comparison figure, and
 summary.csv without simulating.
 
-    uv run python -u scripts/epsilon_constraint.py --fleets heavy3 heavy4 --workers 8 --save
-    uv run python scripts/epsilon_constraint.py --summary
+    uv run python -u scripts/studies/epsilon_constraint.py --fleets heavy3 heavy4 --workers 8 --save
+    uv run python scripts/studies/epsilon_constraint.py --summary
 """
 
 import argparse
@@ -38,10 +38,10 @@ from time import perf_counter
 
 from mill_yard.optimization.pareto import DesignPoint, non_dominated
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 STUDY = ROOT / "configs/optimization/fleet/3areas_quebec__training4days__mixed_fleets.yaml"
-SAVED = ROOT / "docs/results/quebec_fleet_sweeps"
-OUT = ROOT / "docs/results/epsilon_constraint"
+SAVED = ROOT / "results/quebec/fleet_pareto"
+OUT = ROOT / "results/quebec/epsilon_constraint"
 VALIDATION = [
     ROOT / f"configs/experiments/log_yard/3areas_quebec__{name}_840min.yaml"
     for name in (

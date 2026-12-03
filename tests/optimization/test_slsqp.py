@@ -105,7 +105,7 @@ def test_slsqp_cli_records_runs_and_plots(tmp_path):
     subprocess.run(
         [
             sys.executable,
-            "scripts/run_policy_slsqp.py",
+            "scripts/studies/policy_slsqp.py",
             "--config",
             str(config),
             "--start",

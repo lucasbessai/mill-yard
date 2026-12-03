@@ -251,7 +251,7 @@ uv run mill-yard gui configs/experiments/log_yard/3areas_quebec__081trucks_valid
 The Python API (`mill_yard.gui.animation.record_gif`) also takes several `Pane`s, one
 simulation each on a shared clock, for side-by-side comparisons; a pane's `reference`
 scenario draws its original pile positions with arrows to the moved ones.
-`scripts/record_presentation_gifs.py` uses it to compare FIFO on the original layout
+`scripts/presentation/record_gifs.py` uses it to compare FIFO on the original layout
 with a saved joint optimum.
 
 ### Operate through the terminal
@@ -335,13 +335,26 @@ mill-yard/
 │   ├── experiments/           Reusable input combinations
 │   ├── policies/              Dispatch rules and feature settings
 │   └── optimization/          Weight spaces; policy/, layout/, joint/, and fleet/ definitions
-├── docs/                      Project and simulation documentation
-├── scripts/
-│   ├── compare_traffic.py     Compare five policies on traffic examples
-│   ├── compare_queues.py      Compare three operator policies across unloading areas
-│   ├── compare_objectives.py  Rank automated policies by the optimization objective
-│   ├── compare_optimizers.py  Solve one problem with several methods
-│   └── sweep_policy_weights.py  One-at-a-time weight sensitivity
+├── docs/
+│   ├── model_assumptions.md   The model contract
+│   ├── discrete_event_simulation.md  How the SimPy engine schedules events
+│   ├── configuration.md       Input files, defaults, and the Python configuration API
+│   ├── *_policy.md, queue_policies.md  Dispatch policies
+│   ├── optimization.md        Problems, objective, solvers, fleets, joint and Pareto methods
+│   ├── log_yard_2010.md       The Quebec yard family and its schedule generator
+│   ├── tree_search.md         Design study for a decision-sequence benchmark (not built)
+│   ├── history.md             Where earlier branches' code went
+│   ├── uml*.dot, images/      Class diagrams (DOT source) and figures
+│   └── mill_yard_repository_setup.md, *.pdf  Course setup notes and project proposals
+├── results/                   Finished studies, one folder each (see results/README.md)
+│   ├── quebec/                Quebec log yard studies; README.md summarizes the findings
+│   └── archive/               Superseded studies
+├── scripts/                   Standalone tools over the Python API (most print CSV)
+│   ├── compare_*.py           Compare policies, objectives, or optimizers on examples
+│   ├── sweep_policy_weights.py  One-at-a-time weight sensitivity
+│   ├── generate_log_yard_schedules.py  Regenerate the Quebec truck schedules
+│   ├── studies/               The scripts behind each results/ folder, named after it
+│   └── presentation/          GIF recorder for the presentation
 ├── src/mill_yard/
 │   ├── cli/                   Command-line entry point: run/gui, optimize, pareto, and fleet commands
 │   ├── config/                Strict YAML adapters and file selections
@@ -352,12 +365,14 @@ mill-yard/
 │   │   ├── loaders.py         Loader travel and handling phases
 │   │   ├── trucks.py          Area-specific arrival routing and bay admission
 │   │   └── result.py          Run result data
-│   ├── policies/              Threshold, queue heuristics, random, scored, and human dispatch
+│   ├── policies/              Threshold, queue heuristics, FIFO, random, scored, feature-scored, and human dispatch
 │   ├── records/               Event recording, summaries, persistence
 │   ├── evaluations/           Pure metrics, the normalized objective, parallel policy runs
-│   ├── optimization/          Policy-parameter and layout problems, fleets, solvers, results
-│   └── gui/                   Tkinter/Arcade frontends, shared session, map controls
-├── tests/                     Simulation and policy behavior tests
+│   ├── optimization/          Policy, layout, joint, and fleet problems; solvers; Pareto sweeps; results
+│   ├── scenarios/             Scenario generators (the Quebec log yard days)
+│   └── gui/                   Tkinter/Arcade frontends, shared session, map controls, GIF recorder
+├── tests/                     Mirrors src/mill_yard/ (config, evaluations, gui, optimization, ...)
+├── runs/                      Your saved runs and optimization outputs (gitignored)
 ├── pyproject.toml             Package, dependencies, and tool settings
 └── uv.lock                    Resolved dependencies
 ```
@@ -588,7 +603,6 @@ uv run mill-yard optimize configs/optimization/policy/1area_shared__traffic6__4w
 uv run mill-yard optimize configs/optimization/layout/1area_multi_mill__004trucks__2piles.yaml --layout-plot runs/optimization/layout.png
 uv run mill-yard optimize configs/optimization/layout/3areas_central__042trucks__4piles.yaml --method omads --save
 uv run mill-yard optimize configs/optimization/joint/3areas_quebec__training4days__3piles_4weights.yaml --save
-uv run python scripts/verify_joint_formulations.py --points 5 --workers 8
 uv run mill-yard pareto configs/optimization/joint/3areas_quebec__training4days__3piles_4weights.yaml --method coordinate --budget 40 --workers 8 --plot runs/pareto/front.png --save
 ```
 
@@ -627,6 +641,13 @@ uv run python scripts/compare_optimizers.py configs/optimization/policy/1area_sh
 uv run python scripts/sweep_policy_weights.py configs/optimization/policy/1area_shared__015trucks_2loaders__4weights.yaml --plot runs/optimization/sweep.png
 ```
 
-The objective normalizes total truck waiting, loader travel, and mill shortfall
-by illustrative references (60 minutes, 5 km, 10 tonnes) and averages them with
-preference weights. See [optimization problems, solvers, and outputs](docs/optimization.md).
+Without an `objective` block, a problem uses the fixed-reference objective: total
+truck waiting, loader travel, and mill shortfall normalized by illustrative references
+(60 minutes, 5 km, 10 tonnes) and averaged with preference weights. The small example
+problems use it; every Quebec problem sets `mode: relative`. See
+[optimization problems, solvers, and outputs](docs/optimization.md).
+
+Finished studies, with their commands and raw outputs, are in [results/](results/README.md).
+The Quebec log yard findings (which fleet, how much joint optimization gains, the
+shape of the wait-travel front) are summarized in
+[results/quebec/README.md](results/quebec/README.md).

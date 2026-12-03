@@ -9,9 +9,9 @@
     the starting feature-scored design, and the current fleet's alpha = 0.5 optimum.
 (c) Truck-time value at Beaudoin et al.'s $150 per truck-hour.
 
-Run from the repository root; results are in docs/results/quebec_quick_additions/:
-    uv run --locked python -u scripts/quebec_quick_additions.py \
-        --out docs/results/quebec_quick_additions --workers 8
+Run from the repository root; results are in results/quebec/peak_transfer_and_paper_checks/:
+    uv run --locked python -u scripts/studies/peak_transfer_and_paper_checks.py \
+        --out results/quebec/peak_transfer_and_paper_checks --workers 8
 """
 
 import argparse
@@ -31,15 +31,15 @@ from mill_yard.scenarios.log_yard_2010 import sample_arrivals
 
 STUDY = Path("configs/optimization/fleet/3areas_quebec__training4days__mixed_fleets.yaml")
 EXPERIMENTS = Path("configs/experiments/log_yard")
-SWEEPS = Path("docs/results/quebec_fleet_sweeps")
-REGIME = Path("docs/results/quebec_regime_sweeps")
+SWEEPS = Path("results/quebec/fleet_pareto")
+REGIME = Path("results/quebec/regime_sweeps")
 FLEETS = ("heavy2+light1", "heavy3", "heavy4", "heavy2+light2", "heavy3+light1", "heavy3+light2")
 DOLLARS_PER_TRUCK_HOUR = 150.0
 PRICE = 0.05
 
 
 def peak_days(template, seeds):
-    """Same construction as scripts/run_regime_sweeps.py."""
+    """Same construction as scripts/studies/regime_sweeps.py."""
     yard, _, initial = decompose(template)
     return {
         f"peak_seed_{seed}": compose_scenario(

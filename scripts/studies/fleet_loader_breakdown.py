@@ -11,7 +11,7 @@ the training and validation days and records, per loader:
 Partial legs at the horizon are counted in the total but not the split.
 Results are means per day over each day set.
 
-    uv run python scripts/loader_breakdown.py --workers 8
+    uv run python scripts/studies/fleet_loader_breakdown.py --workers 8
 """
 
 import argparse
@@ -28,8 +28,8 @@ from mill_yard.optimization.fleet import scenario_with_fleet
 from mill_yard.policies.factory import create_policy
 from mill_yard.simulation.engine import run_yard
 
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "docs/results/quebec_fleet_sweeps"
+ROOT = Path(__file__).resolve().parents[2]
+RESULTS = ROOT / "results/quebec/fleet_pareto"
 STUDY = ROOT / "configs/optimization/fleet/3areas_quebec__training4days__mixed_fleets.yaml"
 VALIDATION = [
     ROOT / f"configs/experiments/log_yard/3areas_quebec__{name}_840min.yaml"

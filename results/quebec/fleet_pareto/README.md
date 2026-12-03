@@ -1,7 +1,7 @@
 # Quebec log yard: Pareto sweeps for six loader fleets
 
 Raw results behind the fleet comparison in
-[docs/optimization.md](../../optimization.md#pareto-sweep). Each fleet's deck layout
+[the Quebec findings](../README.md#fleet-pareto-sweeps). Each fleet's deck layout
 and feature-scored weights were optimized jointly on the four training days, at
 several Pareto weights `alpha`. Each optimum was then re-scored on the three held-out
 validation days.
@@ -9,7 +9,7 @@ validation days.
 ## How they were produced
 
 ```powershell
-uv run python -u scripts/pareto_fleets.py configs/optimization/fleet/3areas_quebec__training4days__mixed_fleets.yaml `
+uv run python -u scripts/studies/fleet_pareto.py configs/optimization/fleet/3areas_quebec__training4days__mixed_fleets.yaml `
   --fleets heavy2+light1 heavy3 heavy4 heavy2+light2 heavy3+light1 heavy3+light2 `
   --method coordinate --budget 120 --workers 8 `
   --validate configs/experiments/log_yard/3areas_quebec__081trucks_validation_day1_840min.yaml `
@@ -39,7 +39,7 @@ The run is deterministic, so the same command on `c328fcd` reproduces these file
 | `<fleet>/pareto.json` | The problem definition and variables, simulation counts, the baseline design, and each `alpha` optimum with its validation-day point. Also the non-dominated front and the baseline design on the validation days. |
 | `<fleet>/designs.csv` | Every feasible simulated design: its variables, relative wait, relative travel, shortfall (t/day), unfinished trucks per day, and whether it is non-dominated (`front`). |
 | `run_log.txt` | The printed summary table for each fleet. |
-| `loader_breakdown.csv` | Per loader, for each fleet's baseline design and every `alpha` optimum, on the training and validation days: travel (km/day) split into truck-to-pile carries, mill retrievals, and empty driving to the next job; tonnes delivered and jobs by job type; km per tonne. Produced by `scripts/loader_breakdown.py`, which re-runs the saved designs (they are deterministic). Partial legs at the horizon count in `km_total` only. |
+| `loader_breakdown.csv` | Per loader, for each fleet's baseline design and every `alpha` optimum, on the training and validation days: travel (km/day) split into truck-to-pile carries, mill retrievals, and empty driving to the next job; tonnes delivered and jobs by job type; km per tonne. Produced by `scripts/studies/fleet_loader_breakdown.py`, which re-runs the saved designs (they are deterministic). Partial legs at the horizon count in `km_total` only. |
 | `fleet_fronts.png` | The comparison figure (also in `docs/images/quebec_fleet_fronts.png`). |
 
 ## Travel by loader type
@@ -74,7 +74,7 @@ Mean per loader per day on the training days, at each fleet's `alpha = 0.5` opti
   every km weighted equally, heavy loaders win. A mixed fleet matches the travel
   cost of the all-heavy fleet it competes with when a light loader's km costs about
   **0.4–0.6** of a heavy loader's. See
-  [which fleet is preferable](../../optimization.md#which-fleet-is-preferable-and-under-what-assumptions).
+  [which fleet is preferable](../README.md#which-fleet-is-preferable-and-under-what-assumptions).
 
 Fleet labels count loaders per type. `heavy` is the 35 t, 25 km/h class (Tanguay,
 Liebherr). `light` is the 40 km/h class (Volvo), whose 15 t capacity is assumed.

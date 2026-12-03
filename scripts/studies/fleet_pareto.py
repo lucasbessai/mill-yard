@@ -6,7 +6,7 @@ all fronts are relative to the reference fleet's FIFO and share one scale.
 Held-out validation baselines are likewise computed once with the reference
 fleet.
 
-    uv run python scripts/pareto_fleets.py configs/optimization/fleet/3areas_quebec__training4days__mixed_fleets.yaml \\
+    uv run python scripts/studies/fleet_pareto.py configs/optimization/fleet/3areas_quebec__training4days__mixed_fleets.yaml \\
         --fleets heavy2+light1 heavy3 --budget 40 --workers 8 --plot runs/pareto/fleets.png --save
 """
 

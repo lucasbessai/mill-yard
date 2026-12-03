@@ -13,7 +13,7 @@ from mill_yard.evaluations.runs import RunPool
 from mill_yard.optimization.slsqp import WEIGHT_NAMES, run_slsqp, start_coordinates
 
 POLICY_CONFIG = (
-    Path(__file__).resolve().parents[1]
+    Path(__file__).resolve().parents[2]
     / "configs/optimization/policy/3areas_quebec__training4days__4weights.yaml"
 )
 DEFAULT_STARTS = {

@@ -38,11 +38,20 @@ uv run mill-yard pareto configs/optimization/joint/3areas_quebec__training4days_
 uv run python scripts/compare_traffic.py  # policy comparison batches; these scripts print CSV
 ```
 
-`scripts/` holds standalone studies over the Python API: `compare_traffic.py`,
+`scripts/` holds standalone tools over the Python API: `compare_traffic.py`,
 `compare_queues.py`, `compare_feature_profiles.py`, `compare_objectives.py` (rank automated
 policies by objective), `compare_optimizers.py` (same problem, several solvers),
 `sweep_policy_weights.py` (one-at-a-time weight sensitivity), and
-`generate_log_yard_schedules.py` (see Configuration).
+`generate_log_yard_schedules.py` (see Configuration). `scripts/studies/` holds the script
+behind each `results/` folder, named after it, and `scripts/presentation/` the GIF recorder.
+Scripts resolve paths from the repo root (`ROOT = Path(__file__).resolve().parents[N]`) or
+expect to be run from it.
+
+`results/` holds finished studies (`quebec/`, plus superseded ones in `archive/`), indexed
+by [results/README.md](results/README.md); `results/quebec/README.md` summarizes the
+findings. Studies write to `runs/` and are copied to `results/` once finished, with a
+README giving the command and commit. Some saved results are inputs to later studies
+(`pareto.json`), so don't edit them by hand.
 
 - The full test suite is slow (~7 min, ~510 tests). Run the relevant test file first. A
   "tk wasn't installed properly" message and one skipped test are expected when Tk is unavailable.
@@ -50,8 +59,8 @@ policies by objective), `compare_optimizers.py` (same problem, several solvers),
   (E501 ignored). `mill_yard` is first-party for isort.
 - `--validate` turns on `model.invariants.check_invariants` at every transition. Use it when you
   change engine or feasibility code.
-- `runs/` (saved outputs) and `docs/dev_materials/` are gitignored. `docs/course_materials/` is
-  untracked course material; don't commit it unless asked.
+- `runs/` (saved outputs) and `docs/dev_materials/` (team notes, course material, and the
+  presentation build) are gitignored; don't commit them unless asked.
 
 ## Architecture
 
@@ -121,7 +130,7 @@ the affected focused diagram and the combined one, then re-render with
   `configuration.py` (`ConfigurationDraft`) is the frontend-neutral input-file picker, and
   `tk_configuration.py` is its Tk dialog. `animation.py` is a headless third frontend: Pillow
   renders one or more sessions on a shared clock to an animated GIF (`mill-yard gui --gif`,
-  `scripts/record_presentation_gifs.py`); it needs no display or `gui` extra.
+  `scripts/presentation/record_gifs.py`); it needs no display or `gui` extra.
 - `cli/`: argparse entry point. `__init__.py` has `main`. `simulate.py` has `run`/`gui`, and
   `optimize.py` has `optimize`. It is a thin adapter over the Python API.
 
@@ -189,9 +198,9 @@ the affected focused diagram and the combined one, then re-render with
   global side effects (it replaces root logging handlers, leaves its log file open on Windows,
   resets warning filters, and seeds NumPy's global RNG) and reads the stop reason from the
   log's final code. Re-check these if you upgrade.
-- A decision-sequence (tree search) benchmark is planned but needs a redesign. Read the lessons
-  in docs/optimization.md and the design study in
-  [docs/tree_search.md](docs/tree_search.md) before starting.
+- A decision-sequence (tree search) benchmark is planned but needs a redesign. Read the design
+  study and the first attempt's lessons in [docs/tree_search.md](docs/tree_search.md) before
+  starting.
 
 ## Configuration
 
@@ -238,10 +247,12 @@ When behaviour changes, update the README and the relevant file in `docs/`:
 - `model_assumptions.md`: the model contract.
 - `discrete_event_simulation.md`
 - the policy docs (`feature_scored_policy.md`, `fifo_policy.md`, `queue_policies.md`).
-- `optimization.md`: problems, solvers, outputs, and lessons learned.
+- `optimization.md`: problems, objective, solvers, and outputs (methods only; findings go in
+  `results/`).
 - `configuration.md`: input ownership, defaults, and the Python configuration API.
 - `log_yard_2010.md`: if the `3areas_quebec` family or its generator changes.
 - `configs/README.md`.
+- `results/README.md` (the index) and the family's findings README when a study is added.
 - the UML diagrams (see Architecture).
 
 If you change saved output fields, bump `SCHEMA_VERSION` in `records/events.py`.

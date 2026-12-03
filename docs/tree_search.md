@@ -2,8 +2,8 @@
 
 This note covers how to search over dispatch decisions for one fixed layout and
 one fixed truck schedule. It is a design study: none of it is implemented yet.
-It extends the lessons from the first attempt in
-[optimization.md](optimization.md#decision-sequence-benchmark-lessons-from-the-first-attempt)
+It builds on the lessons from the first attempt
+([section 8.11](#811-not-recommended-optimizing-a-fixed-vector-of-decision-codes))
 and should be read before starting the implementation.
 
 Contents:
@@ -680,12 +680,35 @@ the first decision, and move to the next decision point.
 
 ### 8.11 Not recommended: optimizing a fixed vector of decision codes
 
-The first attempt (on `ben-dev`) gave OMADS a fixed-length vector of action
-codes. See [optimization.md](optimization.md) for the full lessons. In short,
-codes are categorical, so mesh search over them is effectively random. Most codes
-are infeasible when used, and short vectors leave loaders idle for the rest of the
-run. Every method above avoids this by branching over the current feasible
-options.
+The first attempt (on the `ben-dev` branch, where its code still is) gave OMADS a
+fixed-length vector of action codes, which a `DecisionSequencePolicy` replayed.
+Every method above avoids its problems by branching over the current feasible
+options. Lessons for a redesign:
+
+- **Action codes are categorical.** Rounding continuous OMADS variables to codes
+  means neighbouring codes are unrelated actions, so mesh search behaves like
+  random search.
+- **Fixed-index codes are mostly infeasible.** Codes indexed into a fixed table of
+  every loader/truck/pile route rarely match a feasible action at the time they are
+  used, so many decisions became idles. Branching over the engine's **current
+  feasible candidates** avoids that.
+- **A short sequence ends the run idle.** Once the vector ran out, loaders idled
+  for the rest of the horizon. A benchmark has to make decisions until the horizon,
+  or fall back to a base policy after a prefix.
+- **One assignment per decision ignores multi-loader joint choices.**
+- **Searching a decision tree needs to branch from intermediate states.** Today a
+  `YardSimulation` can be stepped but not copied or restored, because SimPy
+  processes can't be checkpointed. Options are:
+  - deterministic replay of a decision prefix from time zero (simple, quadratic
+    cost);
+  - a policy-driven rollout from each branch point (for example, beam search or
+    Monte Carlo tree search over the next `k` decisions, with feature-scored
+    completing the rollout);
+  - engine support for cloning state at decision points.
+- **Normalize with fixed references, not random paths.** The first attempt
+  normalized each objective component by statistics from random sequences, so its
+  scores were not comparable with policy scores. Use the shared
+  `evaluate_objective` instead.
 
 ## 9. Comparison
 

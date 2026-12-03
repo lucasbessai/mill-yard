@@ -1,5 +1,12 @@
 # Quebec dispatch policy experiments
 
+> **Archived.** This study scored policies with an earlier fixed-reference objective
+> (wait, travel, and shortfall divided by 600 truck-minutes, 40 km, and 10 t), not
+> the FIFO-relative objective of the current studies in
+> [results/quebec/](../../quebec/README.md), so its objective values don't compare
+> with theirs. It was run on the `feature-mdo-smoothness` branch and is kept for the
+> record.
+
 All comparisons use the same Quebec yard, winter starting inventory, and simulation
 seed 0. The objective averages truck wait, loader travel, and mill shortfall with
 equal weights after dividing by 600 truck-minutes, 40,000 metres, and 10 tonnes,
@@ -13,7 +20,7 @@ The comparison uses the feasible returned SLSQP weights with the lowest
 independently verified objective. Both studies selected the truck-led start
 with step `1e-2`. The study's runner and configuration are preserved on
 `feature-mdo-smoothness` at `71f0846`. There, add `--scenarios all` for the
-five-scenario fit. The [MDO optimization guide](../../optimization.md#slsqp-policy-experiments)
+five-scenario fit. The [MDO optimization guide](../../../docs/optimization.md#slsqp-policy-experiments)
 describes the current runner, which defaults to a FIFO-relative objective.
 
 ## Three reference days

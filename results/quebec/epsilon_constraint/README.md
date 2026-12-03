@@ -1,20 +1,20 @@
 # Quebec log yard: epsilon-constraint check of the weighted-sum front
 
 Raw results behind
-[the epsilon-constraint check](../../optimization.md#epsilon-constraint-check-of-the-weighted-sum-front)
-in docs/optimization.md. The problem is the joint Quebec problem (three decks plus
+[the epsilon-constraint check](../README.md#epsilon-constraint-check-of-the-weighted-sum-front)
+in the Quebec findings. The problem is the joint Quebec problem (three decks plus
 the feature-scored weights), trained on reference days 1–3 and the peak day. It
 is checked one fleet at a time, for all six fleets of
-[quebec_fleet_sweeps](../quebec_fleet_sweeps/README.md); the cross-fleet findings
-are under [All six fleets](../../optimization.md#all-six-fleets).
+[fleet_pareto](../fleet_pareto/README.md); the cross-fleet findings
+are under [All six fleets](../README.md#all-six-fleets).
 
 ## Method
 
-`scripts/epsilon_constraint.py` runs three stages for each fleet.
+`scripts/studies/epsilon_constraint.py` runs three stages for each fleet.
 
 1. **Alpha sweep.** The script re-runs the alpha sweep with alpha = 1, 0.75, 0.5,
    0.25 and 0.1, using coordinate search with 120 designs per alpha, exactly as
-   in [quebec_fleet_sweeps](../quebec_fleet_sweeps/README.md). The run is
+   in [fleet_pareto](../fleet_pareto/README.md). The run is
    deterministic, so it must reproduce the saved optima, and the log reports
    whether it does.
 2. **Two epsilon sweeps.** Each minimizes relative wait plus 0.05 per tonne of
@@ -44,11 +44,11 @@ the number of physical cores. With 8 workers, each fleet takes 35–60 minutes.
 ```powershell
 uv sync --all-extras --group dev
 # Re-run some fleets (all five non-current fleets took about 4 hours with 8 workers):
-uv run python -u scripts/epsilon_constraint.py `
+uv run python -u scripts/studies/epsilon_constraint.py `
   --fleets heavy3 heavy4 heavy2+light2 heavy3+light1 heavy3+light2 --workers 8 --save `
   | Tee-Object runs/epsilon_fleets_log.txt
 # Redraw every saved fleet's figure, fleet_knees.png and summary.csv (no simulation):
-uv run python scripts/epsilon_constraint.py --summary
+uv run python scripts/studies/epsilon_constraint.py --summary
 ```
 
 `--save` writes each fleet's folder as soon as that fleet finishes, then runs
