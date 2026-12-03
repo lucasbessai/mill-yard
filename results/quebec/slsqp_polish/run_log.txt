@@ -1,0 +1,11 @@
+Saved alpha=0.5 optimum: saved 0.668597, re-evaluated 0.668597
+optimum start, eps=0.01: 0.6686 -> 0.6660 (wait 0.385, travel 0.947, shortfall 0.00 t); 150 designs, 596 simulations, 7 iterations, stop evaluation_budget; largest move 0.045 of range
+optimum start, eps=0.05: 0.6686 -> 0.6683 (wait 0.395, travel 0.941, shortfall 0.00 t); 150 designs, 540 simulations, 7 iterations, stop evaluation_budget; largest move 0.002 of range
+baseline start, eps=0.01: 0.8036 -> 0.7500 (wait 0.520, travel 0.980, shortfall 0.00 t); 38 designs, 152 simulations, 2 iterations, stop converged; largest move 0.010 of range
+baseline start, eps=0.05: 0.8036 -> 0.7491 (wait 0.522, travel 0.976, shortfall 0.00 t); 32 designs, 128 simulations, 2 iterations, stop converged; largest move 0.050 of range
+Held out, optimum: wait 0.357, travel 0.970, shortfall 0.00 t, objective 0.6636
+Held out, baseline: wait 0.468, travel 0.970, shortfall 0.00 t, objective 0.7187
+Held out, optimum-0.01: wait 0.336, travel 0.958, shortfall 0.00 t, objective 0.6475
+Held out, optimum-0.05: wait 0.357, travel 0.970, shortfall 0.00 t, objective 0.6634
+Held out, baseline-0.01: wait 0.461, travel 0.960, shortfall 0.00 t, objective 0.7106
+Held out, baseline-0.05: wait 0.469, travel 0.969, shortfall 0.00 t, objective 0.7191

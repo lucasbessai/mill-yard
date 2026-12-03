@@ -306,7 +306,9 @@ minute.
     constant in the parameters (small changes flip dispatch choices or do
     nothing), so gradients can be zero or dominated by one jump. Forward
     differences are also biased by about `eps * f'' / 2`. Use it as a local
-    comparison, try several `eps`, and check the result against the start.
+    comparison, try several `eps`, and check the result against the start. On the
+    joint Quebec problem it barely improves the coordinate-search optimum and stops
+    early from the baseline ([slsqp_polish](../results/quebec/slsqp_polish/README.md)).
   - Stop reasons: `converged`, `iteration_limit`, `evaluation_budget`, or
     `solver_stopped` (any other SciPy exit; the message says which).
 

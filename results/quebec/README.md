@@ -428,6 +428,10 @@ These have their own write-ups in their folders:
 - [peak_transfer_and_paper_checks/](peak_transfer_and_paper_checks/README.md): the
   fleet-sweep optima re-scored on held-out peak days, the paper's queue rules against
   FIFO and the optimized policy, and truck time valued at the paper's rate.
+- [slsqp_polish/](slsqp_polish/README.md): the gradient-based `slsqp` method from
+  the current fleet's joint optimum and from the baseline. From the optimum it gains
+  0.4% at most on training; from the baseline it stops early at about 0.75, against
+  0.669 for coordinate search.
 
 An earlier dispatch-policy comparison (tuned FIFO, MADS, and SLSQP) used a
 fixed-reference objective that is no longer the default; it is kept in

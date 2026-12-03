@@ -20,6 +20,7 @@ hand; re-run the study instead.
 | [quebec/regime_sweeps/](quebec/regime_sweeps/README.md) | How do designs tuned on regular-only or peak-only days hold up on held-out days of both kinds? | `regime_sweeps.py`, `plot_regime_sweeps.py`, `package_regime_sweeps.py` |
 | [quebec/layout_multistart/](quebec/layout_multistart/README.md) | Does joint optimization find the same deck positions from different starting layouts? | `layout_multistart.py`, `plot_layout_multistart.py` |
 | [quebec/peak_transfer_and_paper_checks/](quebec/peak_transfer_and_paper_checks/README.md) | Do the fleet-sweep optima hold on held-out peak days, and how do the paper's queue rules compare? | `peak_transfer_and_paper_checks.py` |
+| [quebec/slsqp_polish/](quebec/slsqp_polish/README.md) | Does SLSQP improve the current fleet's joint optimum, and how does it do from the baseline? | `slsqp_polish.py` |
 | [archive/quebec_policy_slsqp/](archive/quebec_policy_slsqp/README.md) | (Archived, earlier objective) Tuned FIFO, MADS, and SLSQP dispatch policies. | Run on `feature-mdo-smoothness`; the current runner is `policy_slsqp.py` |
 
 ## Adding a study
