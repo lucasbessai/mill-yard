@@ -43,13 +43,14 @@ archived below.
 ## `feature-mdo-smoothness` (archived)
 
 This branch compared tuned FIFO, MADS, and SLSQP dispatch policies with the earlier
-fixed-reference objective. Four of its commits were never merged. They are kept by the
+fixed-reference objective. Four of its commits were not merged directly; their work
+was later brought over or rebuilt, as below. The originals are kept by the
 tag `archive/feature-mdo-smoothness` (at `71f0846`), so they stay reachable if the
 branch is deleted. To look at them: `git log feature/mdo..archive/feature-mdo-smoothness`.
 
 | Commit | What it holds | Status on `feature/mdo` |
 | --- | --- | --- |
-| `3ee84ff` Set up multi-scenario Quebec optimization cases | Standalone layout problems over several experiments (`experiments:` list, `LayoutProblem.scenarios(x)`), and a policy problem over the three reference days, the reference morning, and the peak day | Not merged. `JointProblem` evaluates a layout over several days, and the Quebec problems now use the `training4days` set and the relative objective. |
-| `5d2adc7` Add policy and layout objective landscape sweeps | `optimization/sweeps.py` and `scripts/sweep_landscape.py`: one- and two-dimensional slices of the policy or layout objective | Not merged. `scripts/sweep_policy_weights.py` covers one-at-a-time weight slices only. |
+| `3ee84ff` Set up multi-scenario Quebec optimization cases | Standalone layout problems over several experiments (`experiments:` list, `LayoutProblem.scenarios(x)`), and a policy problem over the three reference days, the reference morning, and the peak day | Rebuilt in `419ee7b` on the current code: layout files take `experiments`, with per-day IDs and relative baselines. The policy problem is superseded by `training4days`. |
+| `5d2adc7` Add policy and layout objective landscape sweeps | `optimization/sweeps.py` and `scripts/sweep_landscape.py`: one- and two-dimensional slices of the policy or layout objective | Cherry-picked as `5268eda`, adapted to the `training4days` problems. |
 | `ee9247e` Add SLSQP policy optimization experiments | The SLSQP runner and its helper module | Brought over in `9d53ce8`; now `scripts/studies/policy_slsqp.py`. |
 | `71f0846` Record Quebec dispatch policy comparison results | The study's results | Brought over in `979054f`; now [results/archive/quebec_policy_slsqp/](../results/archive/quebec_policy_slsqp/README.md). |
