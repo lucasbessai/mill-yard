@@ -8,7 +8,9 @@ from the baseline design with:
 - omads42, omads1, omads2: the OMADS 2612.1 poll step with three seeds;
 - mads42: OMADS with a Latin hypercube search step;
 - slsqp: SLSQP with forward differences (eps = 1% of each range);
-- policy, layout: coordinate search on one subsystem, the other held at the baseline.
+- policy, layout: coordinate search on one subsystem, the other held at the baseline;
+- policy_omads42, policy_omads1, policy_omads2: the OMADS poll step on the dispatch
+  subsystem alone (the weights, at the baseline layout) with three seeds.
 
 Every run has 150 unique designs. Each result is re-scored on the three validation
 days, relative to FIFO on those days. Results are deterministic apart from the timings,
@@ -45,7 +47,19 @@ VALIDATION = [
         "075trucks_validation_day3",
     )
 ]
-RUNS = ("cs", "omads42", "omads1", "omads2", "mads42", "slsqp", "policy", "layout")
+RUNS = (
+    "cs",
+    "omads42",
+    "omads1",
+    "omads2",
+    "mads42",
+    "slsqp",
+    "policy",
+    "layout",
+    "policy_omads42",
+    "policy_omads1",
+    "policy_omads2",
+)
 
 
 def git_revision():
@@ -69,6 +83,14 @@ def settings_for(key, budget):
         "omads42": ("joint", "all", SolverSettings(method="omads", budget=budget, seed=42)),
         "omads1": ("joint", "all", SolverSettings(method="omads", budget=budget, seed=1)),
         "omads2": ("joint", "all", SolverSettings(method="omads", budget=budget, seed=2)),
+        **{
+            f"policy_omads{seed}": (
+                "policy only",
+                "policy",
+                SolverSettings(method="omads", budget=budget, seed=seed),
+            )
+            for seed in (42, 1, 2)
+        },
         "mads42": (
             "joint",
             "all",
