@@ -305,7 +305,9 @@ example, `PolicyParameterProblem({"case": scenario})`,
 
 Run SciPy's SLSQP as a standalone comparison for the four-weight feature-scored
 policy. It defaults to the Quebec training preset, which uses the three reference
-days and the peak day with the FIFO-relative objective.
+days and the peak day with the FIFO-relative objective. SLSQP is a study, not a
+registered solver: it handles only this problem (it starts from named weights), so
+its code lives in the script rather than in `mill_yard.optimization`.
 
 ```sh
 uv run --extra optimization python scripts/studies/policy_slsqp.py --baseline-only

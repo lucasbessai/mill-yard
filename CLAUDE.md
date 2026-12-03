@@ -45,7 +45,8 @@ policies by objective), `compare_optimizers.py` (same problem, several solvers),
 `generate_log_yard_schedules.py` (see Configuration). `scripts/studies/` holds the script
 behind each `results/` folder, named after it, and `scripts/presentation/` the GIF recorder.
 Scripts resolve paths from the repo root (`ROOT = Path(__file__).resolve().parents[N]`) or
-expect to be run from it.
+expect to be run from it. Study code that works on only one problem stays in its script
+(for example SLSQP in `studies/policy_slsqp.py`), not in `mill_yard`.
 
 `results/` holds finished studies (`quebec/`, plus superseded ones in `archive/`), indexed
 by [results/README.md](results/README.md); `results/quebec/README.md` summarizes the

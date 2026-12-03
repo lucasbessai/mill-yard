@@ -1,4 +1,7 @@
+"""The SLSQP policy study (scripts/studies/policy_slsqp.py), loaded from its file."""
+
 import csv
+import importlib.util
 import json
 import subprocess
 import sys
@@ -9,10 +12,25 @@ import pytest
 from mill_yard.evaluations.objective import BaselineTotals
 from mill_yard.optimization.policy import PolicyParameterProblem
 from mill_yard.optimization.problem import with_relative_objective
-from mill_yard.optimization.slsqp import WEIGHT_NAMES, run_slsqp, start_coordinates
 
 ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "scripts/studies/policy_slsqp.py"
 BASELINE = (0.30, 0.45, 0.0, 0.25)
+
+
+def _load_study():
+    spec = importlib.util.spec_from_file_location("policy_slsqp", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_study = _load_study()
+WEIGHT_NAMES, run_slsqp, start_coordinates = (
+    _study.WEIGHT_NAMES,
+    _study.run_slsqp,
+    _study.start_coordinates,
+)
 
 
 @pytest.mark.parametrize(
