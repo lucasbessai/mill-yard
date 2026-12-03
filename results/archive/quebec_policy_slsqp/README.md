@@ -18,8 +18,9 @@ SLSQP tries the baseline, truck-led, and mill-led starts with both `1e-4` and
 `1e-2` stick-coordinate steps. Each run allows 20 iterations with `ftol=1e-6`.
 The comparison uses the feasible returned SLSQP weights with the lowest
 independently verified objective. Both studies selected the truck-led start
-with step `1e-2`. The study's runner and configuration are preserved on
-`feature-mdo-smoothness` at `71f0846`. There, add `--scenarios all` for the
+with step `1e-2`. The study's runner and configuration are preserved at
+`71f0846` (tag `archive/feature-mdo-smoothness`; see
+[docs/history.md](../../../docs/history.md)). There, add `--scenarios all` for the
 five-scenario fit. The [MDO optimization guide](../../../docs/optimization.md#slsqp-policy-experiments)
 describes the current runner, which defaults to a FIFO-relative objective.
 
