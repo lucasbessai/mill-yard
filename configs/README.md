@@ -30,7 +30,7 @@ Family prefixes begin with area count so related configurations sort together.
 | Feature-policy profile | `feature_scored__v<version>_<N>weights[_<family_tuning>].yaml` | `feature_scored__v4_4weights_log_yard.yaml` |
 | Optimization weight space | `feature_scored__<N>trainable_weights.yaml` | `feature_scored__4trainable_weights.yaml` |
 | Policy optimization problem | `policy/<family>__<workload>__<variables>.yaml` | `policy/1area_shared__traffic6__4weights.yaml` |
-| Layout optimization problem | `layout/<family>__<NNN>trucks__<moved_assets>.yaml` | `layout/3areas_central__042trucks__4piles.yaml` |
+| Layout optimization problem | `layout/<family>__<workload>__<moved_assets>.yaml` (`<NNN>trucks` for one day, a day-set name for several) | `layout/3areas_central__042trucks__4piles.yaml`, `layout/3areas_quebec__training4days__3piles.yaml` |
 | Joint optimization problem | `joint/<family>__<workload>__<moved_assets>_<parameters>.yaml` | `joint/3areas_quebec__training4days__3piles_4weights.yaml` |
 | Fleet study | `fleet/<family>__<workload>__<fleet_set>.yaml` | `fleet/3areas_quebec__training4days__heavy_fleets.yaml` |
 

@@ -19,10 +19,10 @@ from mill_yard.model.configuration import (
 )
 from mill_yard.model.scenario import StopSpec
 from mill_yard.model.types import Point
-from mill_yard.optimization.layout import LayoutProblem, MovableAsset
+from mill_yard.optimization.layout import LayoutProblem, LayoutScenario, MovableAsset
 from mill_yard.optimization.parameter_space import FieldSpace
 from mill_yard.optimization.policy import PolicyParameterProblem
-from mill_yard.optimization.problem import CachedProblem
+from mill_yard.optimization.problem import CachedProblem, with_relative_objective
 from mill_yard.optimization.weight_space import FeatureWeightSpace
 from mill_yard.policies.feature_scored import FeatureScoredParameters, FeatureScoredPolicy
 from mill_yard.policies.features import FeatureWeights
@@ -172,6 +172,48 @@ def test_layout_evaluation_matches_a_direct_run(components):
     direct = evaluate_objective(result)
     assert evaluation.feasible
     assert evaluation.objective == pytest.approx(direct.total)
+
+
+def busy_day():
+    """A second day on the same yard: more trucks over a longer horizon."""
+    return LayoutScenario(
+        "busy", TruckSchedule(90, tuple(ScheduledArrival(t, 20, f"b{t}") for t in range(0, 60, 8)))
+    )
+
+
+def test_multi_day_layout_averages_every_day_and_seed(components):
+    single = make_layout(components, policy="threshold", seeds=(0, 1))
+    both = make_layout(
+        components, policy="threshold", seeds=(0, 1), additional_scenarios=(busy_day(),)
+    )
+    assert list(both.baseline_scenarios()) == ["scenario", "busy"]
+    assert len(both.jobs((80, 10))) == 4  # Two days, two seeds each.
+    busy = single.with_layout_scenarios((busy_day(),))
+    assert busy.scenario_id == "busy"
+    assert not busy.additional_scenarios
+
+    evaluation = both.evaluate((80, 10))
+    days = [single.evaluate((80, 10)), busy.evaluate((80, 10))]
+    assert evaluation.objective == pytest.approx(sum(d.objective for d in days) / 2)
+    assert evaluation.details["scenarios"]["busy"]["objective"] == pytest.approx(days[1].objective)
+    assert evaluation.details["travel_metres"] == pytest.approx(
+        sum(d.details["travel_metres"] for d in days) / 2
+    )
+    # A one-day problem reports exactly what it did before days existed.
+    assert "scenarios" not in days[0].details
+
+
+def test_multi_day_layout_needs_a_relative_baseline_per_day(components):
+    problem = with_relative_objective(
+        make_layout(components, additional_scenarios=(busy_day(),)), shortfall_price=0.05
+    )
+    assert set(problem.objective.baselines) == {"scenario", "busy"}
+    evaluation = problem.evaluate(problem.baseline)
+    # FIFO at the baseline design is the reference, so each day scores 1 at alpha 0.5.
+    for day in evaluation.details["scenarios"].values():
+        assert day["objective"] == pytest.approx(1 + 0.05 * day["shortfall_tonnes"])
+    with pytest.raises(ValueError, match="unique"):
+        make_layout(components, additional_scenarios=(replace(busy_day(), id="scenario"),))
 
 
 @pytest.mark.parametrize(

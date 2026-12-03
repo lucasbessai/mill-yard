@@ -21,7 +21,7 @@ from mill_yard.model.scenario import StopSpec
 from mill_yard.model.types import Point
 from mill_yard.optimization.fleet import FleetCatalogue, LoaderType
 from mill_yard.optimization.joint import JointProblem, NestedProblem, RestrictedProblem, alternate
-from mill_yard.optimization.layout import LayoutProblem, MovableAsset
+from mill_yard.optimization.layout import LayoutProblem, LayoutScenario, MovableAsset
 from mill_yard.optimization.parameter_space import FieldSpace
 from mill_yard.optimization.policy import PolicyParameterProblem
 from mill_yard.optimization.problem import (
@@ -96,6 +96,19 @@ def test_days_must_share_the_layout_yard():
     other = replace(YARD, infeeds=(replace(YARD.infeeds[0], capacity=60),))
     with pytest.raises(ValueError, match="must use the layout problem's yard"):
         make_joint(other)
+
+
+def test_joint_problem_rejects_a_multi_day_layout_problem():
+    layout = LayoutProblem(
+        YARD,
+        DAYS["early"],
+        INITIAL,
+        ASSETS,
+        additional_scenarios=(LayoutScenario("late", DAYS["late"]),),
+    )
+    policy = make_joint().policy
+    with pytest.raises(ValueError, match="single day"):
+        JointProblem(layout, policy)
 
 
 def test_relative_objective_and_fleets_apply_to_the_joint_problem():

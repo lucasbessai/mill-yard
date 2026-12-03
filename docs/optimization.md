@@ -139,6 +139,15 @@ dominate. The details hold each scenario's averaged outcomes.
 - **Each candidate** is built by moving the selected assets in the `YardDesign` and
   calling `compose_scenario` with the unchanged schedule and initial conditions. It
   therefore passes the same validation as a YAML yard.
+- **Days:** the problem's own `schedule`, horizon, and wake settings are its first
+  day (ID `scenario_id`). `additional_scenarios`, a tuple of
+  `LayoutScenario(id, schedule, horizon, wake_mode, wake_interval)`, adds more days
+  on the same yard and initial conditions. Every candidate runs on every day and
+  seed, and the objective is the mean. With more than one day, the evaluation's
+  details also give each day's results under `scenarios`, as in a policy problem.
+  `layout_scenarios` lists every day, and `with_layout_scenarios(days)` returns the
+  problem on other days. A `JointProblem` takes its days from its policy problem,
+  so it rejects a layout problem with more than one.
 - **Constraints:** one per pair of located assets that includes a moved asset,
   `min_spacing - distance <= 0`. This covers stops, piles, and infeeds, not just
   pile pairs. A layout that violates spacing is **not simulated**; its objective
@@ -176,6 +185,7 @@ solver: {method: omads, budget: 200, seed: 42, workers: 1}
 kind: layout_optimization
 schema_version: 1
 experiment: ../../experiments/queues/3areas_central__042trucks_waves_480min.yaml
+# or several days on one yard:  experiments: [day1.yaml, day2.yaml, ...]
 policy: fifo                          # any automated policy name
 policy_config: ../../policies/fifo.yaml
 assets:
@@ -201,9 +211,14 @@ objective:
   # baselines: {<scenario id>: {truck_wait_minutes: ..., travel_metres: ...}}
 ```
 
+A layout file takes either `experiment` (one day) or `experiments` (a list). Listed
+experiments must use the same yard and initial conditions files; each keeps its own
+truck schedule, horizon, and wake settings.
+
 Without explicit `baselines`, loading the file runs the baseline policy (with the
-solver's `workers`). Scenario IDs are experiment file stems for policy problems
-and `scenario` for layout problems.
+solver's `workers`). Scenario IDs are experiment file stems for policy problems and
+for layout problems with `experiments`, and `scenario` for a layout problem with a
+single `experiment`.
 
 The file names follow `<family>__<workload>__<variables>.yaml`.
 
@@ -216,7 +231,8 @@ The file names follow `<family>__<workload>__<variables>.yaml`.
 | `layout/3areas_central__042trucks__4piles.yaml` | 8 | Eight-hour, three-area yard. |
 | `policy/3areas_quebec__training4days__4weights.yaml` | 3 | Real log yard: three sampled 14-hour reference days and the peak day (about 1 s each). Relative objective. |
 | `policy/3areas_quebec__training4days__fifo_thresholds.yaml` | 3 | FIFO (the yard's current practice) on the same days. Relative objective. |
-| `layout/3areas_quebec__070trucks__3piles.yaml` | 6 | Stocking decks, each bounded to its real zone. Relative objective. |
+| `layout/3areas_quebec__070trucks__3piles.yaml` | 6 | Stocking decks, each bounded to its real zone, on reference day 1. Relative objective. |
+| `layout/3areas_quebec__training4days__3piles.yaml` | 6 | The same decks on the four training days. Relative objective. |
 
 The Quebec problems use `shortfall_price: 0.05` as a placeholder (about
 35 truck-minutes of FIFO's roughly 700 per day, per tonne) until costs are sourced.

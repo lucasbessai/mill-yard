@@ -61,6 +61,11 @@ class JointProblem:
             self.policy, PolicyParameterProblem
         ):
             raise ValueError("A joint problem needs a LayoutProblem and a PolicyParameterProblem")
+        if self.layout.additional_scenarios:
+            raise ValueError(
+                "A joint problem takes its days from the policy problem; "
+                "give the layout problem a single day"
+            )
         object.__setattr__(self, "seeds", check_seeds(self.seeds))
         days = {}
         for day_id, scenario in self.policy.scenarios.items():

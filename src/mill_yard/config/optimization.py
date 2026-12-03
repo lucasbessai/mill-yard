@@ -19,7 +19,7 @@ from mill_yard.config.policy import load_feature_weight_space, load_policy_param
 from mill_yard.evaluations.objective import BaselineTotals, ObjectiveParameters
 from mill_yard.model.types import ConfigurationSource
 from mill_yard.optimization.joint import JointProblem
-from mill_yard.optimization.layout import LayoutProblem, MovableAsset
+from mill_yard.optimization.layout import LayoutProblem, LayoutScenario, MovableAsset
 from mill_yard.optimization.parameter_space import FieldSpace
 from mill_yard.optimization.policy import PolicyParameterProblem
 from mill_yard.optimization.problem import with_relative_objective
@@ -127,16 +127,24 @@ def _policy_settings(path, data):
     return policy, load_policy_parameters(policy, config)
 
 
-def _policy_problem(path, data):
-    paths = data.pop("experiments")
+def _experiment_files(path, paths):
+    """Each listed experiment's file selection, by file stem (the scenario ID)."""
     if not isinstance(paths, list) or not paths:
         raise ValueError("experiments must be a nonempty list")
-    scenarios = {}
+    files = {}
     for value in paths:
         experiment = _relative(path.parent, value, "experiment")
-        if experiment.stem in scenarios:
+        if experiment.stem in files:
             raise ValueError(f"Experiment names must be unique: {experiment.stem}")
-        scenarios[experiment.stem] = load_scenario_files(experiment).load()
+        files[experiment.stem] = load_scenario_files(experiment)
+    return files
+
+
+def _policy_problem(path, data):
+    scenarios = {
+        name: files.load()
+        for name, files in _experiment_files(path, data.pop("experiments", None)).items()
+    }
     data.setdefault("policy", "feature-scored")
     policy, parameters = _policy_settings(path, data)
     weight_space = data.pop("weight_space", None)
@@ -157,11 +165,45 @@ def _policy_problem(path, data):
     return problem, relative
 
 
+def _layout_days(path, data):
+    """The layout problem's days: one ``experiment`` or a list of ``experiments``.
+
+    A single experiment keeps the scenario ID ``scenario``; listed experiments are
+    identified by their file stems, as in a policy problem. Every day must use the
+    same yard and initial conditions files.
+    """
+    if ("experiment" in data) == ("experiments" in data):
+        raise ValueError("Give exactly one of experiment or experiments")
+    if "experiment" in data:
+        experiment = _relative(path.parent, data.pop("experiment"), "experiment")
+        selections = {"scenario": load_scenario_files(experiment)}
+    else:
+        selections = _experiment_files(path, data.pop("experiments"))
+    first = next(iter(selections.values()))
+    days = []
+    for day_id, files in selections.items():
+        if files.legacy is not None:
+            raise ValueError("Layout optimization needs experiments with separate yard files")
+        if (files.yard, files.initial_conditions) != (first.yard, first.initial_conditions):
+            raise ValueError(
+                f"Layout experiments must share yard and initial conditions files: {day_id}"
+            )
+        base = files.load()
+        days.append(
+            LayoutScenario(
+                day_id,
+                load_truck_schedule(files.truck_schedule),
+                base.horizon,
+                base.wake_mode,
+                base.wake_interval,
+                base.configuration_sources,
+            )
+        )
+    return first, days
+
+
 def _layout_problem(path, data):
-    files = load_scenario_files(_relative(path.parent, data.pop("experiment"), "experiment"))
-    if files.legacy is not None:
-        raise ValueError("Layout optimization needs an experiment with separate yard files")
-    base = files.load()
+    files, days = _layout_days(path, data)
     bounds = _mapping(data, "bounds")
     if set(bounds) - {"x", "y"}:
         raise ValueError("bounds permits x and y")
@@ -183,9 +225,10 @@ def _layout_problem(path, data):
     data.setdefault("policy", "fifo")
     policy, parameters = _policy_settings(path, data)
     objective, relative = _objective(data)
+    first, *additional = days
     problem = LayoutProblem(
         yard=load_yard_design(files.yard),
-        schedule=load_truck_schedule(files.truck_schedule),
+        schedule=first.schedule,
         initial=load_initial_conditions(files.initial_conditions),
         assets=tuple(movable),
         policy=policy,
@@ -193,10 +236,12 @@ def _layout_problem(path, data):
         seeds=_seeds(data),
         min_spacing=float(data.pop("min_spacing", 0.0)),
         objective=objective,
-        horizon=base.horizon,
-        wake_mode=base.wake_mode,
-        wake_interval=base.wake_interval,
-        configuration_sources=base.configuration_sources,
+        horizon=first.horizon,
+        wake_mode=first.wake_mode,
+        wake_interval=first.wake_interval,
+        configuration_sources=first.configuration_sources,
+        scenario_id=first.id,
+        additional_scenarios=tuple(additional),
     )
     return problem, relative
 

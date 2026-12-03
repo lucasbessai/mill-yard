@@ -112,3 +112,53 @@ def test_relative_objective_uses_explicit_or_computed_baselines(tmp_path):
 def test_invalid_relative_objectives_are_rejected(tmp_path, objective, message):
     with pytest.raises(ValueError, match=message):
         load_optimization_config(write(tmp_path, LAYOUT + f"objective: {objective}\n"))
+
+
+TRAFFIC = ROOT / "configs/experiments/traffic"
+MULTI_DAY = """kind: layout_optimization
+schema_version: 1
+experiments:
+  - TRAFFIC/1area_shared__003trucks_1loader_180min.yaml
+  - TRAFFIC/1area_shared__015trucks_1loader_180min.yaml
+assets: [{kind: pile, id: pile, x: [60, 140], y: [-20, 40]}]
+"""
+
+
+def write_days(tmp_path, text):
+    path = tmp_path / "problem.yaml"
+    path.write_text(text.replace("TRAFFIC", TRAFFIC.as_posix()), encoding="utf-8")
+    return path
+
+
+def test_layout_experiments_become_days_named_by_file_stem(tmp_path):
+    text = MULTI_DAY + "objective: {mode: relative, alpha: 0.5}\n"
+    problem = load_optimization_config(write_days(tmp_path, text)).problem
+    ids = ["1area_shared__003trucks_1loader_180min", "1area_shared__015trucks_1loader_180min"]
+    assert [day.id for day in problem.layout_scenarios] == ids
+    assert [len(day.schedule.arrivals) for day in problem.layout_scenarios] == [3, 15]
+    assert set(problem.objective.baselines) == set(ids)
+    assert len(problem.jobs(problem.baseline)) == 2
+    assert [s["kind"] for s in problem.metadata()["configuration_sources"]].count("experiment") == 2
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (
+            MULTI_DAY + "experiment: TRAFFIC/1area_shared__003trucks_1loader_180min.yaml\n",
+            "exactly one",
+        ),
+        (MULTI_DAY.replace("experiments:", "unused:"), "exactly one"),
+        (
+            MULTI_DAY.replace("015trucks_1loader_180min.yaml", "003trucks_2loaders_180min.yaml"),
+            "share yard and initial conditions",
+        ),
+        (
+            MULTI_DAY.replace("015trucks_1loader", "003trucks_1loader"),
+            "must be unique",
+        ),
+    ],
+)
+def test_invalid_layout_days_are_rejected(tmp_path, text, message):
+    with pytest.raises(ValueError, match=message):
+        load_optimization_config(write_days(tmp_path, text))

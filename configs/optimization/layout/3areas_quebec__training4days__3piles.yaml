@@ -1,0 +1,38 @@
+# Place the three stocking decks of the Quebec log yard under FIFO dispatch on the
+# four training days (three reference days and the peak day), the same days as the
+# Quebec policy and joint problems. Each candidate runs all four days; the objective
+# is their mean. Decks stay within their real zones in the paper's Figure 1. Validate
+# on validation_day1-3; never train on them. About 1.5 s per design with 4 workers.
+kind: layout_optimization
+schema_version: 1
+experiments:
+  - ../../experiments/log_yard/3areas_quebec__070trucks_reference_day1_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__068trucks_reference_day2_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__073trucks_reference_day3_840min.yaml
+  - ../../experiments/log_yard/3areas_quebec__133trucks_peak_day1_840min.yaml
+policy: fifo
+policy_config: ../../policies/fifo.yaml
+assets:
+  # Tree-length stocking zone (5), west of the mill.
+  - {kind: pile, id: deck_1, x: [-540, -20], y: [40, 280]}
+  - {kind: pile, id: deck_2, x: [-540, -20], y: [40, 280]}
+  # Shortwood stocking zone (6), north of the mill.
+  - {kind: pile, id: deck_3, x: [-150, 10], y: [160, 280]}
+bounds:
+  x: [-540, 10]
+  y: [40, 280]
+min_spacing: 30
+objective:
+  # Wait and travel relative to FIFO on the baseline design, per day: the baseline
+  # scores 1 on every day. shortfall_price is a placeholder until costs are sourced.
+  mode: relative
+  alpha: 0.5
+  shortfall_price: 0.05
+  baseline_policy: fifo
+  baseline_policy_config: ../../policies/fifo.yaml
+solver:
+  method: coordinate
+  budget: 100
+  workers: 4
+  coordinate:
+    poll: exhaustive
