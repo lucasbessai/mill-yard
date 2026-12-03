@@ -31,13 +31,20 @@ uv run pytest tests/simulation/test_engine.py -k horizon -n 0   # one test, no x
 uv run ruff check --fix . ; uv run ruff format .                # what the pre-commit hooks run
 uv run mill-yard run configs/experiments/traffic/1area_shared__003trucks_1loader_180min.yaml --policy fifo --validate
 uv run --extra gui mill-yard gui <experiment.yaml> [--backend tkinter] [--human]
+uv run mill-yard gui <experiment.yaml> --policy fifo --gif runs/fifo.gif   # headless GIF, no window
 uv run mill-yard optimize configs/optimization/layout/1area_multi_mill__004trucks__2piles.yaml --budget 20
 uv run mill-yard fleet configs/optimization/fleet/3areas_quebec__training4days__heavy_fleets.yaml --workers 8
 uv run mill-yard pareto configs/optimization/joint/3areas_quebec__training4days__3piles_4weights.yaml --method coordinate --budget 40 --workers 8
-uv run python scripts/compare_traffic.py  # also compare_queues.py, compare_feature_profiles.py (print CSV)
+uv run python scripts/compare_traffic.py  # policy comparison batches; these scripts print CSV
 ```
 
-- The full test suite is slow (~7 min, ~300 tests). Run the relevant test file first. A
+`scripts/` holds standalone studies over the Python API: `compare_traffic.py`,
+`compare_queues.py`, `compare_feature_profiles.py`, `compare_objectives.py` (rank automated
+policies by objective), `compare_optimizers.py` (same problem, several solvers),
+`sweep_policy_weights.py` (one-at-a-time weight sensitivity), and
+`generate_log_yard_schedules.py` (see Configuration).
+
+- The full test suite is slow (~7 min, ~510 tests). Run the relevant test file first. A
   "tk wasn't installed properly" message and one skipped test are expected when Tk is unavailable.
 - Ruff uses line length 100, targets py312, and enables rules `E,F,I,B,UP,SIM,C4,NPY,PT,RUF`
   (E501 ignored). `mill_yard` is first-party for isort.
@@ -60,6 +67,10 @@ the affected focused diagram and the combined one, then re-render with
 - `model/`: no SimPy here.
   - `scenario.py`: immutable specs (`YardScenario`, `StopSpec`, `PileSpec`, `InfeedSpec`,
     `LoaderSpec`, `UnloadingAreaSpec`).
+  - `configuration.py`: the split-input dataclasses (`YardDesign`, `TruckSchedule`,
+    `InitialConditions`) and `compose_scenario`, which resolves them into a `YardScenario`.
+  - `types.py`: shared value types (`Point`, `Arrival`, `ConfigurationSource`).
+  - `queues.py`: queue and truck-wait helpers shared by policies and metrics.
   - `state.py`: mutable `YardState` and `Assignment`.
   - `feasibility.py`: `candidates`, `reserve`, and `validate_joint`.
   - `timing.py`: travel and handling durations. Policies and execution both use it.
@@ -69,9 +80,11 @@ the affected focused diagram and the combined one, then re-render with
   - `loaders.py`: job phases (travel → handling slot → pickup → travel → slot → deposit).
   - `trucks.py`: area-specific arrivals and bay admission.
   - `consumption.py`: analytical infeed consumption plus boundary/starvation events.
+  - `result.py`: `YardResult`, the value returned by a finished run.
 - `policies/`: one module per policy. `factory.py` is the registry: one `PolicySpec` per name
   (builder, parameter type, FIFO-family flag, automated flag). `POLICY_NAMES` and
-  `create_policy` derive from it. Shared helpers live in `features.py`, `bay_release.py`, and
+  `create_policy` derive from it. Registered names: `threshold`, `random`, `scored`, `human`,
+  `feature-scored`, `fifo`, `empty-queue-first`, `longest-queue-first`. Shared helpers live in `features.py`, `bay_release.py`, and
   `truck_dispatch.py`.
 - `config/`: strict YAML adapters. `loader.py` composes split inputs. `policy.py` loads
   policy/feature YAML. `optimization.py` loads problem YAML (`kind: policy_optimization`,
@@ -97,11 +110,18 @@ the affected focused diagram and the combined one, then re-render with
   policy into `JointProblem` and provides the decomposed formulations (`RestrictedProblem`,
   `alternate`, `NestedProblem`) used to check it. `pareto.py` sweeps the relative objective's
   `alpha` (`mill-yard pareto`), builds the front from every simulated design, and re-scores
-  optima on held-out days.
+  optima on held-out days. `results.py` writes `runs/optimization/...` output, and
+  `plots.py` draws convergence and layout figures (matplotlib).
+- `scenarios/`: scenario generators. `log_yard_2010.py` samples `3areas_quebec` days from the
+  published study's data.
 - `gui/`: two frontends over one shared `session.SimulationSession`. `arcade_*.py` is the
   OpenGL frontend and the default (it needs the `gui` extra). `app.py` is Tkinter, selected with
   `--backend tkinter`. Each frontend is imported only when selected.
   `presentation.py` and `controls.py` hold the shared display and operator-draft logic.
+  `configuration.py` (`ConfigurationDraft`) is the frontend-neutral input-file picker, and
+  `tk_configuration.py` is its Tk dialog. `animation.py` is a headless third frontend: Pillow
+  renders one or more sessions on a shared clock to an animated GIF (`mill-yard gui --gif`,
+  `scripts/record_presentation_gifs.py`); it needs no display or `gui` extra.
 - `cli/`: argparse entry point. `__init__.py` has `main`. `simulate.py` has `run`/`gui`, and
   `optimize.py` has `optimize`. It is a thin adapter over the Python API.
 
@@ -170,7 +190,8 @@ the affected focused diagram and the combined one, then re-render with
   resets warning filters, and seeds NumPy's global RNG) and reads the stop reason from the
   log's final code. Re-check these if you upgrade.
 - A decision-sequence (tree search) benchmark is planned but needs a redesign. Read the lessons
-  in docs/optimization.md before starting.
+  in docs/optimization.md and the design study in
+  [docs/tree_search.md](docs/tree_search.md) before starting.
 
 ## Configuration
 
@@ -182,6 +203,9 @@ Scenarios are composed from three independent YAML files plus an experiment pres
   exact yard variant.
 - `configs/optimization/{policy,layout,joint}/` holds optimization problems that reference the above;
   `configs/optimization/fleet/` holds fleet studies that reference a problem.
+  The top-level `configs/optimization/feature_scored__*trainable_weights.yaml` files are
+  feature-weight spaces (`kind: feature_weight_space`) that policy problems reference.
+- `configs/policies/` holds policy parameter profiles (`legacy/` keeps old versions).
 - `configs/experiments/` holds presets that reference the three files by paths **relative to the
   experiment file**.
 - The `3areas_quebec` family (`experiments/log_yard/`) approximates a real yard from a
@@ -192,7 +216,8 @@ Scenarios are composed from three independent YAML files plus an experiment pres
   with the generator).
 
 Policy choice is deliberately not part of an experiment. Every file, including policy
-parameter files and weight spaces, declares `kind` and `schema_version: 1`. The loader is strict: unknown keys and duplicate keys are errors.
+parameter files and weight spaces, declares `kind` and `schema_version: 1`. The loader is
+strict: unknown keys and duplicate keys are errors.
 Follow the naming convention in [configs/README.md](configs/README.md):
 `<Narea_family>__<variant>`, with three-digit truck counts and horizons. `configs/archive/` is
 historical regression data and is excluded from comparison batches. More detail is in
@@ -200,9 +225,9 @@ historical regression data and is excluded from comparison batches. More detail 
 
 ## Tests
 
-Tests are organized as `tests/{config,evaluations,gui,optimization,policies,scenarios,simulation}/` plus
-`test_cli.py`. The shared
-fixtures in `tests/conftest.py` (`tiny_yard`, `multi_area_yard`) build `YardScenario` objects
+Tests are organized as
+`tests/{config,evaluations,gui,optimization,policies,scenarios,simulation}/` plus
+`test_cli.py`. The shared fixtures in `tests/conftest.py` (`tiny_yard`, `multi_area_yard`) build `YardScenario` objects
 directly in Python. Build small scenarios inline the same way, not from YAML. GUI tests cover the
 session, controls, and presentation logic. The `slow` marker is registered, and markers are strict.
 
@@ -213,6 +238,10 @@ When behaviour changes, update the README and the relevant file in `docs/`:
 - `model_assumptions.md`: the model contract.
 - `discrete_event_simulation.md`
 - the policy docs (`feature_scored_policy.md`, `fifo_policy.md`, `queue_policies.md`).
+- `optimization.md`: problems, solvers, outputs, and lessons learned.
+- `configuration.md`: input ownership, defaults, and the Python configuration API.
+- `log_yard_2010.md`: if the `3areas_quebec` family or its generator changes.
 - `configs/README.md`.
+- the UML diagrams (see Architecture).
 
 If you change saved output fields, bump `SCHEMA_VERSION` in `records/events.py`.

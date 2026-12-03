@@ -882,7 +882,9 @@ The goal is an upper-bound benchmark: for one fixed scenario, find the best
 sequence of dispatch decisions and measure how far the feature-scored policy falls
 short of it. The `ben-dev` branch tried this by giving OMADS a fixed-length vector
 of action codes, which a `DecisionSequencePolicy` replayed. That code was removed
-here, but it is still on `ben-dev`. Lessons for a redesign:
+here, but it is still on `ben-dev`. The redesign options (rollout, beam search,
+MCTS, branch-and-bound, and the engine support each needs) are compared in
+[tree_search.md](tree_search.md). Lessons for a redesign:
 
 - **Action codes are categorical.** Rounding continuous OMADS variables to codes
   means neighbouring codes are unrelated actions, so mesh search behaves like
