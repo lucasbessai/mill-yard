@@ -43,15 +43,43 @@ Held-out (validation) days, 234 trucks:
 | Bound design (0.40, 0.60, 0, 0) | **6.9** | **20.2** | **44.1** | **13.7** | **48.9** | 0 | 2.3 |
 
 - **Every optimized design cuts mean wait by 62–66% and the 95th-percentile wait by
-  50–58% against FIFO** on the held-out days, so the gain is not bought with a long tail.
+  50–58% against FIFO** on the held-out days.
   The bound design is best on every measure, including 11% less travel.
 - **The optimized designs are close to each other**: 6.9–7.8 min mean wait and
   20–24 min 95th percentile, which is within what three held-out days resolve.
-- **The peak day is a different regime.** FIFO waits 126 min per truck there (95th
-  percentile 238) and leaves 33 trucks unfinished; the optimized designs halve the mean
-  (57–61 min) and leave 10–12 unfinished, with no shortfall except the baseline weights'
-  4 t. Their maximum wait is longer than FIFO's (400–540 min against 244), because FIFO
-  never lets one truck fall far behind; see `wait_statistics.json`.
+- **On regular days the tail improves too.** The longest held-out wait falls from 89 min
+  under FIFO to 44–55 min for every optimized design.
+
+**Fairness on the peak day.** On the busiest day the optimized designs still halve the
+mean and the 95th percentile and leave a third as many trucks unfinished, but their single
+longest wait is about twice FIFO's. Peak day 1, 133 trucks; unfinished trucks count with
+their wait so far:
+
+| Design | Mean wait (min) | 95th pct (min) | Max (min) | Unfinished | Shortfall (t) |
+| --- | --- | --- | --- | --- | --- |
+| FIFO | 126.5 | 237.9 | 243.5 | 33 | 0 |
+| Feature-scored, baseline weights | 60.8 | 120.7 | 538.6 | 11 | 4.0 |
+| Policy only, coordinate search | 58.8 | 117.4 | 517.6 | 11 | 0 |
+| Policy only, OMADS seed 42 | 59.7 | 128.1 | 486.0 | 11 | 0 |
+| Policy only, OMADS seed 1 | 58.5 | 114.5 | 400.2 | 10 | 0 |
+| Policy only, OMADS seed 2 | 57.3 | 119.1 | 510.7 | 10 | 0 |
+| Joint, coordinate search | 56.6 | 115.1 | 520.9 | 10 | 0 |
+| Joint, sweep optimum (`alpha = 0.5`) | 56.6 | 115.1 | 520.9 | 10 | 0 |
+| Bound design (0.40, 0.60, 0, 0) | 59.4 | 125.5 | 535.6 | 12 | 0 |
+
+- **FIFO bounds the worst wait; the feature-scored policy does not.** FIFO always serves
+  the oldest truck, so no truck falls far behind. The policy's truck-urgency term
+  `w / (w + W_ref)` (with `W_ref` = 10 min in the log-yard profile) is already 0.86 after an
+  hour and 0.97 after five, so a truck that has waited all morning is barely more urgent
+  than one that has waited an hour. When loaders are scarce it can be passed over for jobs
+  that score better on mill urgency or cost. The area-wait term is also a soft priority,
+  not a guarantee ([feature_scored_policy.md](../../../docs/feature_scored_policy.md)).
+- **The objective cannot see it either**, because it sums waits: one truck waiting 500
+  minutes costs the same as ten waiting 50.
+- **A yard that cares about the worst-off driver on busy days** would need a feature that
+  keeps growing for long waits, a hard cap on any truck's wait (as Beaudoin et al. 2012
+  suggested for empty-queue-first), or the 95th percentile or maximum wait as a constraint.
+  None of the optimized designs here was trained with one.
 
 **FIFO per day** (the log-yard plausibility check):
 

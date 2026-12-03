@@ -446,7 +446,10 @@ problem (four training days, `alpha = 0.5`, shortfall price 0.05).
   once without moving ([policy_slsqp/](policy_slsqp/README.md)).
 - **Per truck, every optimized design cuts held-out wait by 62–66% and the 95th-percentile
   wait by 50–58% against FIFO** (FIFO 20.6 min mean, 48.4 min 95th percentile; the bound
-  design 6.9 and 20.2, with 11% less travel); see [wait_statistics/](wait_statistics/README.md).
+  design 6.9 and 20.2, with 11% less travel). On the peak day they still halve the mean,
+  but their longest single wait (400–540 min) is about twice FIFO's (244 min): FIFO bounds
+  the worst wait and the policy's saturating truck urgency does not; see
+  [wait_statistics/](wait_statistics/README.md#results).
 - **What this means for the studies above.** Their optima are best-found designs at a fixed
   budget, so absolute levels are upper bounds; the comparisons between fleets, `alpha`
   values and training sets were made at equal budgets but have not been re-run from the
