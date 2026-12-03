@@ -235,6 +235,25 @@ runs work without the `gui` extra.
 Save / S writes the committed run under `runs/`. Backward replay and opening saved
 runs remain future work in both interfaces.
 
+### Record an animated GIF
+
+`--gif PATH` renders playback to an animated GIF instead of opening a window. It needs
+no display, OpenGL, or `gui` extra, and works with any automated policy. Each frame
+shows the yard map (queues, trucks coloured by their wait, deck and infeed levels,
+loaders and where they are driving), live totals, and a cumulative truck-wait chart.
+`--speed` is simulation minutes per second of animation (default 20).
+
+```powershell
+uv run mill-yard gui configs/experiments/log_yard/3areas_quebec__081trucks_validation_day1_840min.yaml `
+  --policy fifo --gif runs/fifo.gif --gif-window 240 420 --speed 15 --gif-fps 10 --gif-width 1280
+```
+
+The Python API (`mill_yard.gui.animation.record_gif`) also takes several `Pane`s, one
+simulation each on a shared clock, for side-by-side comparisons; a pane's `reference`
+scenario draws its original pile positions with arrows to the moved ones.
+`scripts/record_presentation_gifs.py` uses it to compare FIFO on the original layout
+with a saved joint optimum.
+
 ### Operate through the terminal
 
 ```powershell

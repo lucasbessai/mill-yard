@@ -126,7 +126,9 @@ digraph MillYardSimulation {
     YardRenderer [label="{YardRenderer|Arcade yard schematic\l}"];
     YardCamera [label="{YardCamera|fit() / zoom_at() / pan()\l}"];
     ScrollList [label="{ScrollList|full history, scroll position\l}"];
-    SimulationSession [label="{SimulationSession|step() / tick() / submit()\l}"];
+    SimulationSession [label="{SimulationSession|step() / tick() / advance_to() / submit()\l}"];
+    GifRecorder [label="{animation.record_gif|Pane per run, shared clock\lPillow frames, no window\l}"];
+    FrameRenderer [label="{FrameRenderer|map, totals, wait chart\l}"];
     ConfigurationDraft [label="{ConfigurationDraft|staged inputs and horizon\lvalidate() / files()\l}"];
     TkConfigurationDialog [label="{tk_configuration.ConfigurationDialog|native input selectors\l}"];
     ArcadeConfigurationDialog [label="{arcade_dialogs.ConfigurationDialog|input selectors and nested browser\l}"];
@@ -136,6 +138,8 @@ digraph MillYardSimulation {
     ArcadeYardWindow -> ArcadeConfigurationDialog;
     YardApplication -> SimulationSession;
     ArcadeYardWindow -> SimulationSession;
+    GifRecorder -> SimulationSession;
+    GifRecorder -> FrameRenderer;
     ArcadeYardWindow -> {YardRenderer YardCamera ScrollList};
     ArcadeYardWindow -> ScenarioDialog;
     ArcadeYardWindow -> MetricDialog;

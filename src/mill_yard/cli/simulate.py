@@ -6,7 +6,12 @@ from math import isfinite
 from mill_yard.config.loader import select_scenario_files
 from mill_yard.config.policy import load_feature_policy_parameters, load_fifo_policy_parameters
 from mill_yard.evaluations.metrics import summary
-from mill_yard.policies.factory import OPERATOR_POLICY_NAMES, POLICY_NAMES, create_policy
+from mill_yard.policies.factory import (
+    OPERATOR_POLICY_NAMES,
+    POLICY_NAMES,
+    create_policy,
+    policy_spec,
+)
 from mill_yard.policies.feature_scored import FeatureScoredParameters
 from mill_yard.policies.features import FeatureWeights
 from mill_yard.policies.fifo import FifoParameters
@@ -93,9 +98,25 @@ def add_arguments(run, gui):
     gui.add_argument(
         "--speed",
         type=float,
-        default=5.0,
-        help="Playback speed in simulation minutes per real second",
+        default=None,
+        help="Playback speed in simulation minutes per real second "
+        "(default: 5 in a window, 20 in a GIF)",
     )
+    gui.add_argument(
+        "--gif",
+        metavar="PATH",
+        help="Record playback to an animated GIF instead of opening a window "
+        "(automated policies only; no display needed)",
+    )
+    gui.add_argument(
+        "--gif-window",
+        nargs=2,
+        type=float,
+        metavar=("START", "END"),
+        help="Simulation minutes to record (default: the whole horizon)",
+    )
+    gui.add_argument("--gif-fps", type=int, default=10, help="GIF frames per second")
+    gui.add_argument("--gif-width", type=int, default=1280, help="GIF width in pixels")
 
 
 def execute(args, parser) -> int:
@@ -170,8 +191,15 @@ def execute(args, parser) -> int:
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
     if args.command == "gui":
+        gif_options = (args.gif_window is not None, args.gif_fps != 10, args.gif_width != 1280)
+        if args.gif is None and any(gif_options):
+            parser.error("GIF options require --gif")
+        if args.speed is None:
+            args.speed = 20.0 if args.gif else 5.0
         if not isfinite(args.speed) or args.speed <= 0:
             parser.error("Playback speed must be positive and finite")
+        if args.gif:
+            return _record(args, parser, parameters)
         try:
             if args.backend == "arcade":
                 from mill_yard.gui.arcade_app import launch
@@ -251,4 +279,53 @@ def execute(args, parser) -> int:
     )
     if args.save:
         print(f"Saved run: {save_run(result, run_path=path)}")
+    return 0
+
+
+def _record(args, parser, parameters) -> int:
+    """Render the run to a GIF with the headless recorder (no window, no display)."""
+    from functools import partial
+
+    from mill_yard.gui.animation import Pane, record_gif
+
+    if not policy_spec(args.policy).automated:
+        parser.error(f"--gif needs an automated policy; {args.policy} needs an operator")
+    overrides = {
+        key: value
+        for key, value in (("wake_mode", args.wake_mode), ("wake_interval", args.wake_interval))
+        if value is not None
+    }
+    try:
+        files = select_scenario_files(
+            args.scenario,
+            yard=args.yard,
+            truck_schedule=args.truck_schedule,
+            initial_conditions=args.initial_conditions,
+            horizon=args.horizon,
+            **overrides,
+        )
+        scenario = files.load()
+        start, end = args.gif_window if args.gif_window else (0.0, None)
+        source = files.experiment or files.legacy or files.truck_schedule
+        frames = record_gif(
+            [
+                Pane(
+                    scenario,
+                    partial(create_policy, args.policy, seed=args.seed, parameters=parameters),
+                    f"Policy: {args.policy}",
+                    args.policy,
+                    str(source),
+                )
+            ],
+            args.gif,
+            title=f"{len(scenario.arrivals)} trucks, {scenario.horizon / 60:g}-hour day",
+            start=start,
+            end=end,
+            speed=args.speed,
+            fps=args.gif_fps,
+            width=args.gif_width,
+        )
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(f"Wrote {frames} frames to {args.gif}")
     return 0

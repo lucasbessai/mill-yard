@@ -91,6 +91,30 @@ class SimulationSession:
                 self.simulation.state.time, min(target, self.simulation.next_time)
             )
 
+    def advance_to(self, time):
+        """Pause, then show `time` (capped at the horizon), or stop early for operator input.
+
+        Unlike tick, there is no per-call step budget: recorders use it to place
+        every frame at an exact time.
+        """
+        self.playing = False
+        target = min(self.scenario.horizon, time)
+        while (
+            self.simulation.next_time <= target
+            and not self.simulation.finished
+            and self.simulation.pending_decision is None
+        ):
+            self.simulation.step()
+        self._sync_decision()
+        if self.decision is not None or self.simulation.finished:
+            self.display_time = self.simulation.state.time
+        else:
+            self.display_time = max(
+                self.display_time,
+                self.simulation.state.time,
+                min(target, self.simulation.next_time),
+            )
+
     def submit(self, *, wait=False, resume=True):
         """Commit the draft or choose to idle, then resume if requested."""
         if self.decision is None:
