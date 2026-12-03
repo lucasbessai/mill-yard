@@ -21,7 +21,7 @@ uv run python -u scripts/studies/cost_weight_bound.py --workers 11
   variables and on the three weight coordinates only.
 - **Runtime:** about 5 minutes with 11 workers. Deterministic apart from the timings;
   `git_revision` in each file records the code.
-- **Code version:** commit `e78cc49`, recorded in each file. `git_dirty` is true because
+- **Code version:** commit `3f9f341`, recorded in each file. `git_dirty` is true because
   the results READMEs were being edited during the run; no code changed. A first run of
   the same studies (before the scripts were split into `scripts/studies/`) produced
   identical files.

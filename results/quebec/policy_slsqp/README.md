@@ -22,7 +22,7 @@ uv run --extra optimization python -u scripts/studies/policy_slsqp.py --workers 
   (0.50, 0.30, 0.05, 0.15) and mill-led (0.20, 0.55, 0.05, 0.20).
 - **Solver:** SLSQP with forward differences of `1e-4` and `1e-2` in the stick
   coordinates (which span [0, 1]), `maxiter` 20, `ftol` 1e-6, no design budget.
-- **Code version:** commit `4c7326f`. About 7 minutes. Deterministic apart from timings.
+- **Code version:** commit `dfb7a9b`. About 7 minutes. Deterministic apart from timings.
 
 ## Results
 

@@ -16,7 +16,7 @@ uv run python -u scripts/studies/timing.py
   log-yard profile, greedy search) on each training day, three repeats; FIFO once.
 - **Scaling:** one batch of 24 simulations (six seeded random feasible designs on the
   four training days) with 1, 2, 4, 6, 8, 10 and 12 worker processes.
-- **Code version:** commit `e78cc49`. `git_dirty` is true because the results READMEs
+- **Code version:** commit `3f9f341`. `git_dirty` is true because the results READMEs
   were being edited during the run; no code changed. Timings vary from run to run
   (an earlier run of the same script gave 0.84–0.91 s per regular day and 1.5 s per peak
   day); nothing else in the output does.

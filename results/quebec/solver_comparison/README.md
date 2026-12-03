@@ -15,7 +15,7 @@ uv run --extra optimization python -u scripts/studies/solver_comparison.py --run
 uv run --extra optimization python -u scripts/studies/solver_comparison.py --runs omads1 --workers 3
 uv run --extra optimization python -u scripts/studies/solver_comparison.py --runs omads2 --workers 3
 uv run --extra optimization python -u scripts/studies/solver_comparison.py --runs mads42 --workers 3
-# Added later (commit 4c7326f), the three dispatch-only OMADS runs side by side:
+# Added later (commit dfb7a9b), the three dispatch-only OMADS runs side by side:
 uv run --extra optimization python -u scripts/studies/solver_comparison.py --runs policy_omads42 --workers 3
 uv run --extra optimization python -u scripts/studies/solver_comparison.py --runs policy_omads1 --workers 3
 uv run --extra optimization python -u scripts/studies/solver_comparison.py --runs policy_omads2 --workers 3
@@ -32,7 +32,7 @@ uv run --extra optimization python -u scripts/studies/solver_comparison.py --run
 - **Held-out check:** each result re-scored on validation days 1–3.
 - **Runtime:** under 10 minutes on the laptop of [timing](../timing/README.md).
   Deterministic apart from the timings.
-- **Code version:** commit `e78cc49` for the first eight runs and `4c7326f` for the
+- **Code version:** commit `3f9f341` for the first eight runs and `dfb7a9b` for the
   `policy_omads` runs (which only added those runs to the script), recorded in each file. `git_dirty` is true because
   the results READMEs were being edited during the run; no code changed. A first run of
   the same studies (before the scripts were split into `scripts/studies/`) produced

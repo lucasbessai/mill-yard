@@ -69,3 +69,19 @@ still show the old paths.
 | `scripts/run_policy_slsqp.py` | `scripts/studies/policy_slsqp.py`, which now uses the general `slsqp` solver (`mill_yard/optimization/slsqp.py`) |
 | `scripts/record_presentation_gifs.py` | `scripts/presentation/record_gifs.py` |
 | `docs/images/quebec_fleet_fronts.png` | `results/quebec/fleet_pareto/fleet_fronts.png` |
+
+## Rewritten commits
+
+On 2026-12-03 the commit messages of `feature/mdo` from `1e4da84` onward were rewritten to
+remove co-author trailers; the files are unchanged, but those commits have new hashes.
+Saved outputs written before then (`git_revision` in `.json` files, `run_log.txt`) still
+show the old hashes. The ones cited in this folder:
+
+| Old | New | Commit |
+| --- | --- | --- |
+| `1e4da84` | `4aee8d4` | Check Quebec optima on held-out peak days and compare queue rules with the paper |
+| `dc256f7` | `286058e` | Add the SLSQP polish study script |
+| `8b53547` | `57b0ff1` | Record the SLSQP polish study on the joint Quebec problem |
+| `e78cc49` | `3f9f341` | Add the timing, landscape, solver comparison and cost-weight bound studies |
+| `4c7326f` | `dfb7a9b` | Add dispatch-only OMADS runs, per-truck wait statistics and the dispatch search study |
+

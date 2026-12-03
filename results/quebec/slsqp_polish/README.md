@@ -25,7 +25,7 @@ summarized in [the Quebec findings](../README.md#other-studies).
 uv run --extra optimization python -u scripts/studies/slsqp_polish.py --workers 12
 ```
 
-The run took about 8 minutes with 12 workers on 2026-12-02, at commit `dc256f7`.
+The run took about 8 minutes with 12 workers on 2026-12-02, at commit `286058e`.
 `designs.json` records `git_dirty: true` because the results index was being edited
 during the run; no code had changed since that commit. Apart from the timings, the
 run is deterministic.

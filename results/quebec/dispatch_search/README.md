@@ -21,7 +21,7 @@ uv run python -u scripts/studies/dispatch_search.py --workers 6
   of [timing](../timing/README.md).
 - **Fleets:** the current fleet (2 heavy + 1 light) and heavy3+light1 on reference days
   1–3; heavy3+light2 timed on reference day 1 only.
-- **Code version:** commit `4c7326f`. About 3 minutes. Decisions are deterministic;
+- **Code version:** commit `dfb7a9b`. About 3 minutes. Decisions are deterministic;
   timings vary.
 
 ## Results

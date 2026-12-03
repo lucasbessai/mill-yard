@@ -24,7 +24,7 @@ uv run python -u scripts/studies/wait_statistics.py --workers 11
 - **Wait** is time in the yard minus time being unloaded; trucks still present at the
   horizon count with their wait so far. The 95th percentile uses linear interpolation,
   as in `evaluations.metrics`. **Cycle** is time in the yard of completed trucks.
-- **Code version:** commit `4c7326f`. About 1 minute with 11 workers. Deterministic.
+- **Code version:** commit `dfb7a9b`. About 1 minute with 11 workers. Deterministic.
 
 ## Results
 

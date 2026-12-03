@@ -28,7 +28,7 @@ uv run python -u scripts/studies/landscape.py --workers 11
   (101 points).
 - **Runtime:** about 25 minutes with 11 workers on the laptop of [timing](../timing/README.md).
   Deterministic.
-- **Code version:** commit `e78cc49`, recorded in each file. `git_dirty` is true because
+- **Code version:** commit `3f9f341`, recorded in each file. `git_dirty` is true because
   the results READMEs were being edited during the run; no code changed. A first run of
   the same studies (before the scripts were split into `scripts/studies/`) produced
   identical files.

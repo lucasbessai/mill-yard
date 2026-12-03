@@ -50,7 +50,7 @@ branch is deleted. To look at them: `git log feature/mdo..archive/feature-mdo-sm
 
 | Commit | What it holds | Status on `feature/mdo` |
 | --- | --- | --- |
-| `3ee84ff` Set up multi-scenario Quebec optimization cases | Standalone layout problems over several experiments (`experiments:` list, `LayoutProblem.scenarios(x)`), and a policy problem over the three reference days, the reference morning, and the peak day | Rebuilt in `419ee7b` on the current code: layout files take `experiments`, with per-day IDs and relative baselines. The policy problem is superseded by `training4days`. |
-| `5d2adc7` Add policy and layout objective landscape sweeps | `optimization/sweeps.py` and `scripts/sweep_landscape.py`: one- and two-dimensional slices of the policy or layout objective | Cherry-picked as `5268eda`, adapted to the `training4days` problems. |
+| `3ee84ff` Set up multi-scenario Quebec optimization cases | Standalone layout problems over several experiments (`experiments:` list, `LayoutProblem.scenarios(x)`), and a policy problem over the three reference days, the reference morning, and the peak day | Rebuilt in `312a3dd` on the current code: layout files take `experiments`, with per-day IDs and relative baselines. The policy problem is superseded by `training4days`. |
+| `5d2adc7` Add policy and layout objective landscape sweeps | `optimization/sweeps.py` and `scripts/sweep_landscape.py`: one- and two-dimensional slices of the policy or layout objective | Cherry-picked as `7d5b44f`, adapted to the `training4days` problems. |
 | `ee9247e` Add SLSQP policy optimization experiments | The SLSQP runner and its helper module | Brought over in `9d53ce8`; now `scripts/studies/policy_slsqp.py`. |
-| `71f0846` Record Quebec dispatch policy comparison results | The study's results | Brought over in `979054f`; now [results/archive/quebec_policy_slsqp/](../results/archive/quebec_policy_slsqp/README.md). |
+| `71f0846` Record Quebec dispatch policy comparison results | The study's results | Brought over in `9219c68`; now [results/archive/quebec_policy_slsqp/](../results/archive/quebec_policy_slsqp/README.md). |
