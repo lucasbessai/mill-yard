@@ -1,0 +1,515 @@
+{
+ "git_revision": "4c7326f",
+ "git_dirty": false,
+ "day_sets": {
+  "training_regular": [
+   "3areas_quebec__070trucks_reference_day1_840min",
+   "3areas_quebec__068trucks_reference_day2_840min",
+   "3areas_quebec__073trucks_reference_day3_840min"
+  ],
+  "training_peak": [
+   "3areas_quebec__133trucks_peak_day1_840min"
+  ],
+  "validation": [
+   "3areas_quebec__081trucks_validation_day1_840min",
+   "3areas_quebec__078trucks_validation_day2_840min",
+   "3areas_quebec__075trucks_validation_day3_840min"
+  ]
+ },
+ "designs": {
+  "FIFO": null,
+  "Feature-scored, baseline weights": [
+   -150,
+   140,
+   -400,
+   200,
+   -75,
+   225,
+   0.3,
+   0.6428571428571429,
+   0.0
+  ],
+  "Policy only, coordinate search": [
+   -150.0,
+   140.0,
+   -400.0,
+   200.0,
+   -75.0,
+   225.0,
+   0.3,
+   0.9553571428571429,
+   0.0
+  ],
+  "Policy only, OMADS seed 42": [
+   -150.0,
+   140.0,
+   -400.0,
+   200.0,
+   -75.0,
+   225.0,
+   0.20864257812499998,
+   0.990570591517857,
+   0.0065625000000000015
+  ],
+  "Policy only, OMADS seed 1": [
+   -150.0,
+   140.0,
+   -400.0,
+   200.0,
+   -75.0,
+   225.0,
+   0.27841796874999997,
+   0.942320033482143,
+   0.0
+  ],
+  "Policy only, OMADS seed 2": [
+   -150.0,
+   140.0,
+   -400.0,
+   200.0,
+   -75.0,
+   225.0,
+   0.33484375,
+   0.993745814732143,
+   0.0020410156250000003
+  ],
+  "Joint, coordinate search": [
+   -150.0,
+   200.0,
+   -400.0,
+   200.0,
+   -65.0,
+   217.5,
+   0.3625,
+   0.9553571428571429,
+   0.0
+  ],
+  "Joint, sweep optimum (alpha 0.5)": [
+   -150.0,
+   200.0,
+   -400.0,
+   196.25,
+   -65.0,
+   213.75,
+   0.3625,
+   0.9553571428571429,
+   0.0
+  ],
+  "Bound design (0.40, 0.60, 0, 0)": [
+   -150,
+   140,
+   -400,
+   200,
+   -75,
+   225,
+   0.4,
+   1.0,
+   0.0
+  ]
+ },
+ "pooled": {
+  "FIFO": {
+   "training_regular": {
+    "days": 3,
+    "trucks": 211,
+    "wait_mean": 13.980221614586776,
+    "wait_p95": 39.3196447218437,
+    "wait_max": 56.04185923820427,
+    "cycle_mean_completed": 20.50708165254155,
+    "travel_km_per_day": 46.72039039604595,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 1.0
+   },
+   "training_peak": {
+    "days": 1,
+    "trucks": 133,
+    "wait_mean": 126.53128101448847,
+    "wait_p95": 237.944222360641,
+    "wait_max": 243.50357117884334,
+    "cycle_mean_completed": 132.3140666409197,
+    "travel_km_per_day": 73.44312983137625,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 33.0
+   },
+   "validation": {
+    "days": 3,
+    "trucks": 234,
+    "wait_mean": 20.5551260191307,
+    "wait_p95": 48.42797486950483,
+    "wait_max": 89.10942493797893,
+    "cycle_mean_completed": 27.63449399785969,
+    "travel_km_per_day": 54.84425218050374,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 2.6666666666666665
+   }
+  },
+  "Feature-scored, baseline weights": {
+   "training_regular": {
+    "days": 3,
+    "trucks": 211,
+    "wait_mean": 7.175905201225411,
+    "wait_p95": 17.57007398376237,
+    "wait_max": 40.76062689267627,
+    "cycle_mean_completed": 13.591997472972649,
+    "travel_km_per_day": 46.08580969701429,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 0.6666666666666666
+   },
+   "training_peak": {
+    "days": 1,
+    "trucks": 133,
+    "wait_mean": 60.75881261258175,
+    "wait_p95": 120.67549897598629,
+    "wait_max": 538.5790702029823,
+    "cycle_mean_completed": 67.28245238692584,
+    "travel_km_per_day": 71.9926054938196,
+    "shortfall_t_per_day": 4.000000000000122,
+    "unfinished_per_day": 11.0
+   },
+   "validation": {
+    "days": 3,
+    "trucks": 234,
+    "wait_mean": 9.60425530308143,
+    "wait_p95": 27.65784025968853,
+    "wait_max": 55.23370035187207,
+    "cycle_mean_completed": 16.263538725551662,
+    "travel_km_per_day": 53.04815554593005,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 2.6666666666666665
+   }
+  },
+  "Policy only, coordinate search": {
+   "training_regular": {
+    "days": 3,
+    "trucks": 211,
+    "wait_mean": 5.208402575745053,
+    "wait_p95": 16.69940993221809,
+    "wait_max": 34.179644733823636,
+    "cycle_mean_completed": 11.627666947145562,
+    "travel_km_per_day": 43.88389529997698,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 0.3333333333333333
+   },
+   "training_peak": {
+    "days": 1,
+    "trucks": 133,
+    "wait_mean": 58.76009974779567,
+    "wait_p95": 117.38270303784229,
+    "wait_max": 517.5500774191942,
+    "cycle_mean_completed": 65.11535082904442,
+    "travel_km_per_day": 71.17845566732507,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 11.0
+   },
+   "validation": {
+    "days": 3,
+    "trucks": 234,
+    "wait_mean": 7.04324072874356,
+    "wait_p95": 22.564178017801115,
+    "wait_max": 50.5362800396706,
+    "cycle_mean_completed": 13.713763321707862,
+    "travel_km_per_day": 53.294125469869044,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 2.3333333333333335
+   }
+  },
+  "Policy only, OMADS seed 42": {
+   "training_regular": {
+    "days": 3,
+    "trucks": 211,
+    "wait_mean": 4.727447743645519,
+    "wait_p95": 16.014049428338915,
+    "wait_max": 33.78130306137052,
+    "cycle_mean_completed": 11.154045846865502,
+    "travel_km_per_day": 43.47560714721076,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 0.3333333333333333
+   },
+   "training_peak": {
+    "days": 1,
+    "trucks": 133,
+    "wait_mean": 59.653714415744346,
+    "wait_p95": 128.07072122033512,
+    "wait_max": 486.0055534537414,
+    "cycle_mean_completed": 66.07421419315904,
+    "travel_km_per_day": 74.40664317650698,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 11.0
+   },
+   "validation": {
+    "days": 3,
+    "trucks": 234,
+    "wait_mean": 7.83359819581897,
+    "wait_p95": 23.643894077201672,
+    "wait_max": 54.0811737906829,
+    "cycle_mean_completed": 14.547496773027213,
+    "travel_km_per_day": 52.18538380807157,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 2.3333333333333335
+   }
+  },
+  "Policy only, OMADS seed 1": {
+   "training_regular": {
+    "days": 3,
+    "trucks": 211,
+    "wait_mean": 4.985953222635634,
+    "wait_p95": 15.869455663289102,
+    "wait_max": 32.98203308450712,
+    "cycle_mean_completed": 11.406697993941973,
+    "travel_km_per_day": 43.13316184555796,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 0.3333333333333333
+   },
+   "training_peak": {
+    "days": 1,
+    "trucks": 133,
+    "wait_mean": 58.51525498154763,
+    "wait_p95": 114.53463030422385,
+    "wait_max": 400.18406658697086,
+    "cycle_mean_completed": 65.09864297095055,
+    "travel_km_per_day": 73.97306187810155,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 10.0
+   },
+   "validation": {
+    "days": 3,
+    "trucks": 234,
+    "wait_mean": 7.282806034160434,
+    "wait_p95": 23.983032392104988,
+    "wait_max": 45.79480965025488,
+    "cycle_mean_completed": 13.950477766216435,
+    "travel_km_per_day": 52.45403460862047,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 2.3333333333333335
+   }
+  },
+  "Policy only, OMADS seed 2": {
+   "training_regular": {
+    "days": 3,
+    "trucks": 211,
+    "wait_mean": 4.822322512985532,
+    "wait_p95": 14.967823873798622,
+    "wait_max": 35.8229047447669,
+    "cycle_mean_completed": 11.251694683842992,
+    "travel_km_per_day": 43.515586491016904,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 0.3333333333333333
+   },
+   "training_peak": {
+    "days": 1,
+    "trucks": 133,
+    "wait_mean": 57.331092921567915,
+    "wait_p95": 119.10547139402732,
+    "wait_max": 510.6502100465872,
+    "cycle_mean_completed": 63.84556625511749,
+    "travel_km_per_day": 71.73192721409451,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 10.0
+   },
+   "validation": {
+    "days": 3,
+    "trucks": 234,
+    "wait_mean": 7.321287374213667,
+    "wait_p95": 21.75457486196308,
+    "wait_max": 49.057371667087295,
+    "cycle_mean_completed": 14.007992813017045,
+    "travel_km_per_day": 53.838180532362436,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 2.3333333333333335
+   }
+  },
+  "Joint, coordinate search": {
+   "training_regular": {
+    "days": 3,
+    "trucks": 211,
+    "wait_mean": 5.068975043540767,
+    "wait_p95": 16.549288330538133,
+    "wait_max": 38.50365072334989,
+    "cycle_mean_completed": 11.486630090277497,
+    "travel_km_per_day": 44.23585277829529,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 0.3333333333333333
+   },
+   "training_peak": {
+    "days": 1,
+    "trucks": 133,
+    "wait_mean": 56.59672053114948,
+    "wait_p95": 115.12688525078201,
+    "wait_max": 520.9060622793792,
+    "cycle_mean_completed": 63.038925029391315,
+    "travel_km_per_day": 70.96278261964088,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 10.0
+   },
+   "validation": {
+    "days": 3,
+    "trucks": 234,
+    "wait_mean": 7.193173018869364,
+    "wait_p95": 20.557743128626836,
+    "wait_max": 47.33307330861936,
+    "cycle_mean_completed": 13.890339606681115,
+    "travel_km_per_day": 53.13807111381135,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 2.3333333333333335
+   }
+  },
+  "Joint, sweep optimum (alpha 0.5)": {
+   "training_regular": {
+    "days": 3,
+    "trucks": 211,
+    "wait_mean": 5.088275461940197,
+    "wait_p95": 16.693726099483598,
+    "wait_max": 42.04846648808689,
+    "cycle_mean_completed": 11.503181230698148,
+    "travel_km_per_day": 43.56708468762435,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 0.3333333333333333
+   },
+   "training_peak": {
+    "days": 1,
+    "trucks": 133,
+    "wait_mean": 56.595080404015164,
+    "wait_p95": 115.13057423006326,
+    "wait_max": 520.9022081852876,
+    "cycle_mean_completed": 63.03708616549593,
+    "travel_km_per_day": 70.98960566048176,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 10.0
+   },
+   "validation": {
+    "days": 3,
+    "trucks": 234,
+    "wait_mean": 7.316754894643543,
+    "wait_p95": 24.149950852549633,
+    "wait_max": 49.28268296216402,
+    "cycle_mean_completed": 13.99670707112104,
+    "travel_km_per_day": 53.19678944548048,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 2.3333333333333335
+   }
+  },
+  "Bound design (0.40, 0.60, 0, 0)": {
+   "training_regular": {
+    "days": 3,
+    "trucks": 211,
+    "wait_mean": 4.706056058113905,
+    "wait_p95": 15.719626597759145,
+    "wait_max": 30.223818706056193,
+    "cycle_mean_completed": 11.156735385047066,
+    "travel_km_per_day": 38.90170629479547,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 0.3333333333333333
+   },
+   "training_peak": {
+    "days": 1,
+    "trucks": 133,
+    "wait_mean": 59.39145472061772,
+    "wait_p95": 125.46859396074511,
+    "wait_max": 535.6436493031223,
+    "cycle_mean_completed": 66.05797750993979,
+    "travel_km_per_day": 72.8795669365508,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 12.0
+   },
+   "validation": {
+    "days": 3,
+    "trucks": 234,
+    "wait_mean": 6.943963613772997,
+    "wait_p95": 20.190484042702174,
+    "wait_max": 44.05440262150955,
+    "cycle_mean_completed": 13.659651206234743,
+    "travel_km_per_day": 48.919450524806344,
+    "shortfall_t_per_day": 0.0,
+    "unfinished_per_day": 2.3333333333333335
+   }
+  }
+ },
+ "fifo_per_day": {
+  "3areas_quebec__070trucks_reference_day1_840min": {
+   "days": 1,
+   "trucks": 70,
+   "wait_mean": 10.424711243903404,
+   "wait_p95": 35.40225427913526,
+   "wait_max": 56.04185923820427,
+   "cycle_mean_completed": 16.7737288721066,
+   "travel_km_per_day": 44.442262952551495,
+   "shortfall_t_per_day": 0.0,
+   "unfinished_per_day": 1.0
+  },
+  "3areas_quebec__068trucks_reference_day2_840min": {
+   "days": 1,
+   "trucks": 68,
+   "wait_mean": 14.12032642722155,
+   "wait_p95": 36.32994401261116,
+   "wait_max": 45.538296666247646,
+   "cycle_mean_completed": 20.682890529785634,
+   "travel_km_per_day": 48.10640854782671,
+   "shortfall_t_per_day": 0.0,
+   "unfinished_per_day": 0.0
+  },
+  "3areas_quebec__073trucks_reference_day3_840min": {
+   "days": 1,
+   "trucks": 73,
+   "wait_mean": 17.25910652813022,
+   "wait_p95": 40.36399916778889,
+   "wait_max": 44.319480902105965,
+   "cycle_mean_completed": 23.966889232786816,
+   "travel_km_per_day": 47.612499687759644,
+   "shortfall_t_per_day": 0.0,
+   "unfinished_per_day": 2.0
+  },
+  "3areas_quebec__133trucks_peak_day1_840min": {
+   "days": 1,
+   "trucks": 133,
+   "wait_mean": 126.53128101448847,
+   "wait_p95": 237.944222360641,
+   "wait_max": 243.50357117884334,
+   "cycle_mean_completed": 132.3140666409197,
+   "travel_km_per_day": 73.44312983137625,
+   "shortfall_t_per_day": 0.0,
+   "unfinished_per_day": 33.0
+  },
+  "3areas_quebec__081trucks_validation_day1_840min": {
+   "days": 1,
+   "trucks": 81,
+   "wait_mean": 20.493155897562023,
+   "wait_p95": 39.10789619210493,
+   "wait_max": 45.77617396394376,
+   "cycle_mean_completed": 27.799180646153314,
+   "travel_km_per_day": 57.40035768398872,
+   "shortfall_t_per_day": 0.0,
+   "unfinished_per_day": 4.0
+  },
+  "3areas_quebec__078trucks_validation_day2_840min": {
+   "days": 1,
+   "trucks": 78,
+   "wait_mean": 19.726085184755124,
+   "wait_p95": 43.60852406618859,
+   "wait_max": 60.59259569375911,
+   "cycle_mean_completed": 26.47554228327306,
+   "travel_km_per_day": 49.68767154058561,
+   "shortfall_t_per_day": 0.0,
+   "unfinished_per_day": 3.0
+  },
+  "3areas_quebec__075trucks_validation_day3_840min": {
+   "days": 1,
+   "trucks": 75,
+   "wait_mean": 21.48425621817547,
+   "wait_p95": 66.00410749341734,
+   "wait_max": 89.10942493797893,
+   "cycle_mean_completed": 28.637744088067645,
+   "travel_km_per_day": 57.444727316936884,
+   "shortfall_t_per_day": 0.0,
+   "unfinished_per_day": 1.0
+  }
+ },
+ "fifo_travel_split": {
+  "day": "3areas_quebec__070trucks_reference_day1_840min",
+  "km": {
+   "empty": 31.039999061342755,
+   "truck_to_pile": 6.884999999999992,
+   "pile_to_infeed": 6.517263891208779,
+   "total_including_partial_legs": 44.442262952551495
+  }
+ }
+}

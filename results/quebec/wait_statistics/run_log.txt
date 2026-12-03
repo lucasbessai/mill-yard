@@ -1,0 +1,12 @@
+63 simulations
+FIFO                                 validation: wait 20.6 (p95 48.4) min/truck, cycle 27.6, travel 54.8 km/day, shortfall 0.00
+Feature-scored, baseline weights     validation: wait 9.6 (p95 27.7) min/truck, cycle 16.3, travel 53.0 km/day, shortfall 0.00
+Policy only, coordinate search       validation: wait 7.0 (p95 22.6) min/truck, cycle 13.7, travel 53.3 km/day, shortfall 0.00
+Policy only, OMADS seed 42           validation: wait 7.8 (p95 23.6) min/truck, cycle 14.5, travel 52.2 km/day, shortfall 0.00
+Policy only, OMADS seed 1            validation: wait 7.3 (p95 24.0) min/truck, cycle 14.0, travel 52.5 km/day, shortfall 0.00
+Policy only, OMADS seed 2            validation: wait 7.3 (p95 21.8) min/truck, cycle 14.0, travel 53.8 km/day, shortfall 0.00
+Joint, coordinate search             validation: wait 7.2 (p95 20.6) min/truck, cycle 13.9, travel 53.1 km/day, shortfall 0.00
+Joint, sweep optimum (alpha 0.5)     validation: wait 7.3 (p95 24.1) min/truck, cycle 14.0, travel 53.2 km/day, shortfall 0.00
+Bound design (0.40, 0.60, 0, 0)      validation: wait 6.9 (p95 20.2) min/truck, cycle 13.7, travel 48.9 km/day, shortfall 0.00
+FIFO travel split on 3areas_quebec__070trucks_reference_day1_840min: {'empty': 31.039999061342755, 'truck_to_pile': 6.884999999999992, 'pile_to_infeed': 6.517263891208779, 'total_including_partial_legs': 44.442262952551495}
+wrote runs/wait-statistics/wait_statistics.json

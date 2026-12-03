@@ -452,6 +452,12 @@ with the exhaustive choice at every state the exhaustive policy visited:
 | 3 heavy + 1 light | `sequential` | 3% (near-ties) | 21–34× faster |
 | 3 heavy + 1 light | `beam`, width 1 / 4 / 8 | 5–9% / 4–5% / 1–2% | 21–34× / 12–18× / 8–12× faster |
 
+A saved, reproducible version of the sequential-against-exhaustive comparison (decisions
+and timings for three fleets) is in
+[results/quebec/dispatch_search](../results/quebec/dispatch_search/README.md): 0–1.3% of
+decisions differ, and greedy is 2–3×, 10–14× and 86× faster with three, four and five
+loaders on a 6-core laptop. The table above was measured earlier on another machine.
+
 With 3 heavy + 2 light loaders, one day's exhaustive search took about 160 s of CPU,
 against about 3 s with `sequential`. Day-level outcomes (wait, travel, objective)
 differed by a few percent in either direction: a per-decision score is myopic, so a

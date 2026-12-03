@@ -25,7 +25,10 @@ hand; re-run the study instead.
 | [quebec/solver_comparison/](quebec/solver_comparison/README.md) | How do coordinate search, OMADS (three seeds, with and without search) and SLSQP compare on the joint problem at the same budget? | `solver_comparison.py` |
 | [quebec/cost_weight_bound/](quebec/cost_weight_bound/README.md) | Is the design on the zero-cost-weight bound, found by the landscape sweep, better than the optimizers' results, and a local minimum? | `cost_weight_bound.py` |
 | [quebec/timing/](quebec/timing/README.md) | How long does one simulated day take, and how does a batch scale with worker processes? | `timing.py` |
-| [archive/quebec_policy_slsqp/](archive/quebec_policy_slsqp/README.md) | (Archived, earlier objective) Tuned FIFO, MADS, and SLSQP dispatch policies. | Run on `feature-mdo-smoothness`; the current runner is `policy_slsqp.py` |
+| [quebec/wait_statistics/](quebec/wait_statistics/README.md) | What do FIFO and each cited design do per truck: mean, 95th-percentile and maximum wait, cycle time, travel? | `wait_statistics.py` |
+| [quebec/dispatch_search/](quebec/dispatch_search/README.md) | How often does greedy dispatch search pick a different set than exhaustive search, and how much faster is it? | `dispatch_search.py` |
+| [quebec/policy_slsqp/](quebec/policy_slsqp/README.md) | Does SLSQP work on the dispatch weights (current objective), and how much does it depend on start and step? | `policy_slsqp.py` |
+| [archive/quebec_policy_slsqp/](archive/quebec_policy_slsqp/README.md) | (Archived, earlier objective) Tuned FIFO, MADS, and SLSQP dispatch policies; superseded by `quebec/policy_slsqp/`. | Run on `feature-mdo-smoothness`; the current runner is `policy_slsqp.py` |
 
 ## Adding a study
 

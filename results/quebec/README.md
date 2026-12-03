@@ -440,6 +440,13 @@ problem (four training days, `alpha = 0.5`, shortfall price 0.05).
   active); moving the decks from it gains 0.003 on training and loses 0.013 held out.
   Compass and mesh steps from the baseline weights cannot land exactly on the bound, and
   the objective jumps down *at* the bound (0.623 at zero cost weight, 0.712 at 0.025).
+- **On the dispatch weights alone the solvers agree.** OMADS with three seeds converges
+  to 0.663–0.668 (held out 0.657–0.670) and coordinate search to 0.676 (0.659). SLSQP from
+  three starts and two steps reports convergence every time but never gets below 0.76,
+  once without moving ([policy_slsqp/](policy_slsqp/README.md)).
+- **Per truck, every optimized design cuts held-out wait by 62–66% and the 95th-percentile
+  wait by 50–58% against FIFO** (FIFO 20.6 min mean, 48.4 min 95th percentile; the bound
+  design 6.9 and 20.2, with 11% less travel); see [wait_statistics/](wait_statistics/README.md).
 - **What this means for the studies above.** Their optima are best-found designs at a fixed
   budget, so absolute levels are upper bounds; the comparisons between fleets, `alpha`
   values and training sets were made at equal budgets but have not been re-run from the
@@ -459,6 +466,10 @@ These have their own write-ups in their folders:
   FIFO and the optimized policy, and truck time valued at the paper's rate.
 - [timing/](timing/README.md): 0.84–0.88 s per regular day and 1.4 s per peak day on a
   6-core laptop; process parallelism saturates at about 5× at the physical cores.
+- [dispatch_search/](dispatch_search/README.md): greedy dispatch search picks a different
+  set than exhaustive search at 0–0.5% of decisions with three loaders and 0.8–1.3% with
+  four (near-ties, score loss at most 0.0015), and is 2–3×, 10–14× and 86× faster with
+  three, four and five loaders.
 - [slsqp_polish/](slsqp_polish/README.md): the gradient-based `slsqp` method from
   the current fleet's joint optimum and from the baseline. From the optimum it gains
   0.4% at most on training; from the baseline it stops early at about 0.75, against

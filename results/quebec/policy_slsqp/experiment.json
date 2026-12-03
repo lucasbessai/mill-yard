@@ -1,0 +1,211 @@
+{
+  "config": {
+    "kind": "policy_optimization",
+    "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/optimization/policy/3areas_quebec__training4days__4weights.yaml",
+    "sha256": "5607e27fc340f3071389d49f451fe76fc88b920a5bb68cff862b3109cc9213f3"
+  },
+  "problem": {
+    "kind": "policy_parameters",
+    "policy": "feature-scored",
+    "scenarios": {
+      "3areas_quebec__070trucks_reference_day1_840min": [
+        {
+          "kind": "experiment",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/experiments/log_yard/3areas_quebec__070trucks_reference_day1_840min.yaml",
+          "sha256": "cc0692a40fde1d92d7d3cf79f1f1eff5af02424e0e671ad1dc192df585e155c8"
+        },
+        {
+          "kind": "yard",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml",
+          "sha256": "44e79885ade59280a24a42c712d7e5bfb0f8afc4376616fa7673e0e74dd455ce"
+        },
+        {
+          "kind": "truck_schedule",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/truck_schedules/3areas_quebec__070trucks_reference_day1_840min.yaml",
+          "sha256": "0efce5da68ca40e9522f11ae761aff24374f771aa5114f2775d9b823e5e4acb3"
+        },
+        {
+          "kind": "initial_conditions",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml",
+          "sha256": "e4b54157fc10b3e56119756a1a7e7e4afeb09e9fded35c36413df203fd228096"
+        }
+      ],
+      "3areas_quebec__068trucks_reference_day2_840min": [
+        {
+          "kind": "experiment",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/experiments/log_yard/3areas_quebec__068trucks_reference_day2_840min.yaml",
+          "sha256": "16aa9890a28e47d9041b33a4c44d85a03c35d04e9ca9589b8846dfc2e20d8e79"
+        },
+        {
+          "kind": "yard",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml",
+          "sha256": "44e79885ade59280a24a42c712d7e5bfb0f8afc4376616fa7673e0e74dd455ce"
+        },
+        {
+          "kind": "truck_schedule",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/truck_schedules/3areas_quebec__068trucks_reference_day2_840min.yaml",
+          "sha256": "b7f9dfb0b206f27d24bc72e4c20a9aa12517dc2a613757da5809ef88288793af"
+        },
+        {
+          "kind": "initial_conditions",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml",
+          "sha256": "e4b54157fc10b3e56119756a1a7e7e4afeb09e9fded35c36413df203fd228096"
+        }
+      ],
+      "3areas_quebec__073trucks_reference_day3_840min": [
+        {
+          "kind": "experiment",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/experiments/log_yard/3areas_quebec__073trucks_reference_day3_840min.yaml",
+          "sha256": "8f553a7e45f4e1ebd10ad5fcb867d977401e960aad1cb94e9533736ab8a8dbcf"
+        },
+        {
+          "kind": "yard",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml",
+          "sha256": "44e79885ade59280a24a42c712d7e5bfb0f8afc4376616fa7673e0e74dd455ce"
+        },
+        {
+          "kind": "truck_schedule",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/truck_schedules/3areas_quebec__073trucks_reference_day3_840min.yaml",
+          "sha256": "c5f3d408f919179d3a8c0a9e767f199f7c896985dbafe9ca1e64dcdab78b97b7"
+        },
+        {
+          "kind": "initial_conditions",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml",
+          "sha256": "e4b54157fc10b3e56119756a1a7e7e4afeb09e9fded35c36413df203fd228096"
+        }
+      ],
+      "3areas_quebec__133trucks_peak_day1_840min": [
+        {
+          "kind": "experiment",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/experiments/log_yard/3areas_quebec__133trucks_peak_day1_840min.yaml",
+          "sha256": "091e3e18420bdd760d6f3fb667c3064c7093dcd4b2ae3cd39f58b43818f4c117"
+        },
+        {
+          "kind": "yard",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/yards/3areas_quebec__5bays_4piles_2mills_3loaders_mixed.yaml",
+          "sha256": "44e79885ade59280a24a42c712d7e5bfb0f8afc4376616fa7673e0e74dd455ce"
+        },
+        {
+          "kind": "truck_schedule",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/truck_schedules/3areas_quebec__133trucks_peak_day1_840min.yaml",
+          "sha256": "a451b32475e3335b8bdf98b380e0cf487ded779db4097a34fb5357c24abc985c"
+        },
+        {
+          "kind": "initial_conditions",
+          "path": "/home/fpiadmin/projects/mech559/mill-yard/configs/initial_conditions/3areas_quebec__5bays_4piles_2mills_3loaders_mixed__winter_stock.yaml",
+          "sha256": "e4b54157fc10b3e56119756a1a7e7e4afeb09e9fded35c36413df203fd228096"
+        }
+      ]
+    },
+    "seeds": [
+      0
+    ],
+    "space": {
+      "type": "feature_weights",
+      "trainable_weights": [
+        "truck",
+        "mill",
+        "inventory",
+        "cost"
+      ],
+      "fixed_weights": {
+        "bay_release": 0.0
+      },
+      "trainable_budget": 1.0
+    },
+    "policy_parameters": {
+      "weights": {
+        "truck": 0.3,
+        "mill": 0.45,
+        "inventory": 0.0,
+        "cost": 0.25,
+        "bay_release": 0.0
+      },
+      "features": {
+        "wait_reference": 10.0,
+        "queue_reference": 3.0,
+        "mill_time_reference": 60.0,
+        "inventory_reference": 35.0,
+        "cost_reference": 120.0,
+        "truck_wait_share": 0.75,
+        "mill_stockout_share": 0.75,
+        "pile_lead_time": 30.0,
+        "yard_safety_stock": 10000.0,
+        "residence_time": 60.0,
+        "distance_cost": 0.01,
+        "active_time_cost": 1.0,
+        "holding_cost": 0.0,
+        "bay_time_reference": 30.0,
+        "bay_queue_reference": 5.0,
+        "truck_area_wait_share": 0.2,
+        "area_wait_reference": 10.0
+      },
+      "feature_version": 4,
+      "search": "sequential",
+      "beam_width": 8
+    },
+    "objective": {
+      "alpha": 0.5,
+      "shortfall_price": 0.05,
+      "baselines": {
+        "3areas_quebec__070trucks_reference_day1_840min": {
+          "truck_wait_minutes": 729.7297870732383,
+          "travel_metres": 44442.26295255149,
+          "shortfall_tonnes": 6.111322385649043e-15
+        },
+        "3areas_quebec__068trucks_reference_day2_840min": {
+          "truck_wait_minutes": 960.1821970510654,
+          "travel_metres": 48106.40854782671,
+          "shortfall_tonnes": 6.4931133386680885e-15
+        },
+        "3areas_quebec__073trucks_reference_day3_840min": {
+          "truck_wait_minutes": 1259.9147765535063,
+          "travel_metres": 47612.49968775964,
+          "shortfall_tonnes": 5.678075197523835e-15
+        },
+        "3areas_quebec__133trucks_peak_day1_840min": {
+          "truck_wait_minutes": 16828.660374926967,
+          "travel_metres": 73443.12983137625,
+          "shortfall_tonnes": 4.399020210599236e-15
+        }
+      },
+      "baseline_policy": "fifo",
+      "baseline_parameters": {
+        "low_fraction": 0.25,
+        "target_fraction": 0.65,
+        "max_refill_fraction": 0.75,
+        "buffer_cycles": 2.0,
+        "full_pile_fraction": 1.0
+      }
+    }
+  },
+  "scipy_version": "1.18.1",
+  "python_version": "3.12.3",
+  "starts": {
+    "baseline": {
+      "truck": 0.3,
+      "mill": 0.45,
+      "inventory": 0.0,
+      "cost": 0.25
+    },
+    "truck_led": {
+      "truck": 0.5,
+      "mill": 0.3,
+      "inventory": 0.05,
+      "cost": 0.15
+    },
+    "mill_led": {
+      "truck": 0.2,
+      "mill": 0.55,
+      "inventory": 0.05,
+      "cost": 0.2
+    }
+  },
+  "steps": [
+    0.0001,
+    0.01
+  ],
+  "maxiter": 20,
+  "ftol": 1e-06,
+  "workers": 3
+}

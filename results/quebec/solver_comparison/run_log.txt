@@ -51,3 +51,15 @@
 [mads42] Running OMADS (search + poll)
 [mads42] Stopped: evaluation_budget after 150 evaluations
 [mads42] joint: 0.8036 -> 0.7156 in 150 designs (evaluation_budget), validation 0.7068, 319 s
+[policy_omads1] Baseline: objective=0.803619, violation=0
+[policy_omads1] Running OMADS (poll)
+[policy_omads1] Stopped: mesh_tolerance after 102 evaluations
+[policy_omads1] policy only: 0.8036 -> 0.6681 in 102 designs (mesh_tolerance), validation 0.6572, 344 s
+[policy_omads2] Baseline: objective=0.803619, violation=0
+[policy_omads2] Running OMADS (poll)
+[policy_omads2] Stopped: mesh_tolerance after 142 evaluations
+[policy_omads2] policy only: 0.8036 -> 0.6631 in 142 designs (mesh_tolerance), validation 0.6704, 446 s
+[policy_omads42] Baseline: objective=0.803619, violation=0
+[policy_omads42] Running OMADS (poll)
+[policy_omads42] Stopped: mesh_tolerance after 136 evaluations
+[policy_omads42] policy only: 0.8036 -> 0.6648 in 136 designs (mesh_tolerance), validation 0.6685, 455 s

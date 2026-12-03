@@ -1,0 +1,13 @@
+Running baseline with step 0.0001
+converged: Optimization terminated successfully (improved=True, evaluations=14)
+Running baseline with step 0.01
+converged: Optimization terminated successfully (improved=True, evaluations=22)
+Running truck_led with step 0.0001
+converged: Optimization terminated successfully (improved=False, evaluations=4)
+Running truck_led with step 0.01
+converged: Optimization terminated successfully (improved=True, evaluations=46)
+Running mill_led with step 0.0001
+converged: Optimization terminated successfully (improved=True, evaluations=17)
+Running mill_led with step 0.01
+converged: Optimization terminated successfully (improved=True, evaluations=22)
+Saved results and plots in runs/policy-slsqp

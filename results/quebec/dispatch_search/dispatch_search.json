@@ -1,0 +1,93 @@
+{
+ "git_revision": "4c7326f",
+ "git_dirty": false,
+ "weights": {
+  "truck": 0.3,
+  "mill": 0.45,
+  "inventory": 0.0,
+  "cost": 0.24999999999999994,
+  "bay_release": 0.0
+ },
+ "fleets": {
+  "heavy2+light1 (current)": {
+   "3areas_quebec__070trucks_reference_day1_840min": {
+    "decisions": 649,
+    "different": 0,
+    "score_losses": [],
+    "seconds_exhaustive": 2.2961320639878977,
+    "seconds_sequential": 0.9757069099869113
+   },
+   "3areas_quebec__068trucks_reference_day2_840min": {
+    "decisions": 634,
+    "different": 3,
+    "score_losses": [
+     6.082147768670526e-05,
+     -6.938893903907228e-18,
+     0.0
+    ],
+    "seconds_exhaustive": 2.38322877700557,
+    "seconds_sequential": 0.8938387300004251
+   },
+   "3areas_quebec__073trucks_reference_day3_840min": {
+    "decisions": 687,
+    "different": 1,
+    "score_losses": [
+     6.938893903907228e-18
+    ],
+    "seconds_exhaustive": 2.0751395740080625,
+    "seconds_sequential": 0.9646997509989887
+   }
+  },
+  "heavy3+light1": {
+   "3areas_quebec__070trucks_reference_day1_840min": {
+    "decisions": 635,
+    "different": 6,
+    "score_losses": [
+     6.938893903907228e-18,
+     0.001470320209145795,
+     0.0,
+     0.0,
+     0.0,
+     0.0005780202379618918
+    ],
+    "seconds_exhaustive": 11.874953780992655,
+    "seconds_sequential": 1.1827456309983972
+   },
+   "3areas_quebec__068trucks_reference_day2_840min": {
+    "decisions": 618,
+    "different": 8,
+    "score_losses": [
+     6.938893903907228e-18,
+     0.0,
+     0.0,
+     -0.005095616072881004,
+     0.0,
+     6.938893903907228e-18,
+     -1.3877787807814457e-17,
+     0.0
+    ],
+    "seconds_exhaustive": 16.352338512981078,
+    "seconds_sequential": 1.1353375939943362
+   },
+   "3areas_quebec__073trucks_reference_day3_840min": {
+    "decisions": 652,
+    "different": 5,
+    "score_losses": [
+     0.0,
+     6.938893903907228e-18,
+     0.0,
+     0.001470320209145795,
+     0.0
+    ],
+    "seconds_exhaustive": 11.454822048021015,
+    "seconds_sequential": 1.1474786440085154
+   }
+  },
+  "heavy3+light2": {
+   "3areas_quebec__070trucks_reference_day1_840min": {
+    "seconds_exhaustive": 125.28091695701005,
+    "seconds_sequential": 1.4535804029728752
+   }
+  }
+ }
+}
